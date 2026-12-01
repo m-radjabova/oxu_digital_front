@@ -1,21 +1,10 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import AuthContext from '../../context/AuthContext'
-import { ApiError, api, setAccessToken } from '../../lib/api'
+import { ApiError, api } from '../../lib/api'
 import { connectRealtime, disconnectRealtime } from '../../lib/realtime'
 import type { User } from '../../types'
 
-const storedToken = () => localStorage.getItem('oxu-token') || sessionStorage.getItem('oxu-token')
 const AUTH_TIMEOUT_MS = 8000
-
-function isExpiredToken(token: string) {
-  try {
-    const payload = JSON.parse(atob(token.split('.')[1].replace(/-/g, '+').replace(/_/g, '/'))) as { exp?: unknown }
-    return typeof payload.exp === 'number' && payload.exp * 1000 <= Date.now()
-  } catch {
-    // The server remains responsible for validating malformed or untrusted tokens.
-    return false
-  }
-}
 
 type TelegramWebAppWindow = Window & {
   Telegram?: {
@@ -31,9 +20,7 @@ type TelegramWebAppWindow = Window & {
 export default function AuthProvider({ children }: { children: ReactNode }) {
   const [user, setUser] = useState<User | null>(null)
   const [authError, setAuthError] = useState<string | null>(null)
-  const [isLoading, setIsLoading] = useState(() =>
-    Boolean(storedToken() || (window as TelegramWebAppWindow).Telegram?.WebApp?.initData),
-  )
+  const [isLoading, setIsLoading] = useState(true)
   const userId = user?.id
 
   const handleAuthFailure = useCallback((error: unknown) => {
@@ -44,30 +31,19 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
     localStorage.removeItem('oxu-token')
     sessionStorage.removeItem('oxu-token')
     localStorage.removeItem('oxu-telegram-id')
-    setAccessToken(null)
     disconnectRealtime()
     setUser(null)
   }, [])
 
   useEffect(() => {
     if (!userId) return
-    const token = storedToken()
-    if (!token) return
-    return connectRealtime(token)
+    return connectRealtime()
   }, [userId])
 
   useEffect(() => {
-    let token = storedToken()
-    if (token && isExpiredToken(token)) {
-      localStorage.removeItem('oxu-token')
-      sessionStorage.removeItem('oxu-token')
-      localStorage.removeItem('oxu-telegram-id')
-      setAccessToken(null)
-      token = null
-    }
+    localStorage.removeItem('oxu-token')
+    sessionStorage.removeItem('oxu-token')
     const webApp = (window as TelegramWebAppWindow).Telegram?.WebApp
-    const telegramUserId = webApp?.initDataUnsafe?.user?.id
-    const linkedTelegramUserId = localStorage.getItem('oxu-telegram-id')
     const controller = new AbortController()
     let active = true
     const timeout = window.setTimeout(() => controller.abort(), AUTH_TIMEOUT_MS)
@@ -83,23 +59,10 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
       window.clearTimeout(timeout)
       controller.abort()
     }
-    if (
-      token &&
-      telegramUserId !== undefined &&
-      linkedTelegramUserId === String(telegramUserId)
-    ) {
-      setAccessToken(token)
-      api<User>('/auth/me', { signal: controller.signal })
-        .then((result) => { if (active) setUser(result) })
-        .catch(fail)
-        .finally(finish)
-      return cleanup
-    }
-
     if (webApp?.initData) {
       webApp.ready?.()
       webApp.expand?.()
-      api<{ token: string; user: User; telegramUserId: string }>('/auth/telegram-webapp', {
+      api<{ user: User; telegramUserId: string }>('/auth/telegram-webapp', {
         method: 'POST',
         body: JSON.stringify({ initData: webApp.initData }),
         auth: false,
@@ -107,22 +70,14 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
       })
         .then((result) => {
           if (!active) return
-          localStorage.setItem('oxu-token', result.token)
           localStorage.setItem('oxu-telegram-id', result.telegramUserId)
-          setAccessToken(result.token)
           setUser(result.user)
         })
         .catch(fail)
         .finally(finish)
       return cleanup
     }
-    if (!token) {
-      finish()
-      return cleanup
-    }
-
-    setAccessToken(token)
-    api<User>('/auth/me', { signal: controller.signal })
+    api<User>('/auth/me', { signal: controller.signal, silent: true })
       .then((result) => { if (active) setUser(result) })
       .catch(fail)
       .finally(finish)
@@ -131,16 +86,15 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
 
   const login = useCallback(async (email: string, password: string, remember = true) => {
     setAuthError(null)
-    const result = await api<{ token: string; user: User }>('/auth/login', {
+    const result = await api<{ user: User }>('/auth/login', {
       method: 'POST',
-      body: JSON.stringify({ email, password }),
+      body: JSON.stringify({ email, password, remember }),
       auth: false,
     })
     localStorage.removeItem('oxu-token')
     sessionStorage.removeItem('oxu-token')
-    ;(remember ? localStorage : sessionStorage).setItem('oxu-token', result.token)
     localStorage.removeItem('oxu-telegram-id')
-    setAccessToken(result.token)
+    sessionStorage.removeItem('oxu-telegram-prompt')
     setUser(result.user)
     setAuthError(null)
   }, [])
@@ -149,8 +103,8 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
     localStorage.removeItem('oxu-token')
     sessionStorage.removeItem('oxu-token')
     localStorage.removeItem('oxu-telegram-id')
-    setAccessToken(null)
     disconnectRealtime()
+    void api('/auth/logout', { method: 'POST', auth: false }).catch(() => {})
     setUser(null)
     setAuthError(null)
   }, [])

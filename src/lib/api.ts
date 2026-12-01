@@ -2,7 +2,6 @@ const configuredApiOrigin = import.meta.env.VITE_API_ORIGIN?.trim()
 const API_ORIGIN = import.meta.env.DEV
   ? ''
   : (configuredApiOrigin || '').replace(/\/+$/, '')
-let accessToken: string | null = null
 const inFlightRequests = new Map<string, Promise<unknown>>()
 const allowedApiPath = /^\/(?:open-lessons|auth|academic-structure|attendance|users|groups|subjects|lessons|buildings|rooms|teacher-availability|telegram|articles|department-head|research|workspace)(?:\/|$)/
 
@@ -35,10 +34,6 @@ function getErrorMessage(status: number, message?: string, auth = true) {
   return message || 'So‘rovni bajarib bo‘lmadi. Qayta urinib ko‘ring.'
 }
 
-export function setAccessToken(token: string | null) {
-  accessToken = token
-}
-
 export class ApiError extends Error {
   status: number
 
@@ -51,9 +46,9 @@ export class ApiError extends Error {
 
 export function api<T = void>(
   path: string,
-  options: RequestInit & { auth?: boolean; dedupe?: boolean } = {},
+  options: RequestInit & { auth?: boolean; dedupe?: boolean; silent?: boolean } = {},
 ): Promise<T> {
-  const { auth = true, dedupe = true, headers, ...requestOptions } = options
+  const { auth = true, dedupe = true, silent = false, headers, ...requestOptions } = options
   const apiBase = new URL(API_ORIGIN || window.location.origin)
   let url: URL
   try {
@@ -71,7 +66,6 @@ export function api<T = void>(
   const method = (requestOptions.method || 'GET').toUpperCase()
   const requestHeaders = new Headers()
   if (requestOptions.body) requestHeaders.set('Content-Type', 'application/json')
-  if (auth && accessToken) requestHeaders.set('Authorization', `Bearer ${accessToken}`)
   new Headers(headers).forEach((value, name) => requestHeaders.set(name, value))
   const canShareRequest = dedupe
     && !requestOptions.signal
@@ -81,7 +75,7 @@ export function api<T = void>(
     ? JSON.stringify([
       url.href,
       method,
-      auth ? accessToken : null,
+      auth,
       Array.from(requestHeaders.entries()).sort(([left], [right]) => left.localeCompare(right)),
       requestOptions.body ?? null,
     ])
@@ -92,7 +86,7 @@ export function api<T = void>(
     if (existingRequest) return existingRequest as Promise<T>
   }
 
-  const request = sendRequest<T>(url.href, method, requestHeaders, requestOptions, auth)
+  const request = sendRequest<T>(url.href, method, requestHeaders, requestOptions, auth, silent)
   if (!requestKey) return request
 
   const sharedRequest = request.finally(() => {
@@ -110,11 +104,13 @@ async function sendRequest<T>(
   headers: Headers,
   requestOptions: RequestInit,
   auth: boolean,
+  silent: boolean,
 ): Promise<T> {
   let response: Response
   try {
     response = await fetch(url, {
       ...requestOptions,
+      credentials: 'include',
       method,
       headers,
     })
@@ -135,7 +131,6 @@ async function sendRequest<T>(
     if (response.status === 401 && auth) {
       localStorage.removeItem('oxu-token')
       sessionStorage.removeItem('oxu-token')
-      accessToken = null
     }
     const message = getErrorMessage(response.status, data?.message, auth)
     const route = response.status === 401 && auth
@@ -145,7 +140,7 @@ async function sendRequest<T>(
         : response.status >= 500 && response.status !== 503
           ? '/500'
           : undefined
-    notifyApiError(response.status, message, route)
+    if (!silent) notifyApiError(response.status, message, route)
     throw new ApiError(message, response.status)
   }
   return data as T
@@ -156,7 +151,7 @@ export async function apiDownload(path: string): Promise<Blob> {
   const base = new URL(API_ORIGIN || window.location.origin)
   const url = new URL(path, base)
   if (url.origin !== base.origin) throw new ApiError('Noto‘g‘ri yuklab olish manzili.', 400)
-  const response = await fetch(url, { headers: accessToken ? { Authorization: `Bearer ${accessToken}` } : {} })
+  const response = await fetch(url, { credentials: 'include' })
   if (!response.ok) {
     const body = await response.json().catch(() => null) as { message?: string } | null
     throw new ApiError(getErrorMessage(response.status, body?.message), response.status)

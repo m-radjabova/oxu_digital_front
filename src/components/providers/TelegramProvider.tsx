@@ -14,8 +14,7 @@ const POLL_INTERVAL = 3000
 
 // Har bir yangi kirish (yangi token) uchun taklif qayta ko‘rsatiladi.
 function promptDismissKey() {
-  const token = localStorage.getItem('oxu-token') || ''
-  return `oxu-telegram-prompt:${token.slice(-24)}`
+  return 'oxu-telegram-prompt'
 }
 
 function errorMessage(error: unknown, fallback: string) {

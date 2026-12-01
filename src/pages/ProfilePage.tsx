@@ -467,6 +467,7 @@ function InfoRow({ icon, label, value }: { icon: ReactNode; label: string; value
 
 function SecuritySection() {
   const toast = useToast()
+  const { logout } = useAuth()
   const {
     register,
     handleSubmit,
@@ -496,8 +497,9 @@ function SecuritySection() {
           newPassword: values.newPassword,
         }),
       })
-      toast.success('Parol muvaffaqiyatli yangilandi.', 'Xavfsizlik')
+      toast.success('Parol yangilandi. Qayta kiring.', 'Xavfsizlik')
       reset()
+      logout()
     } catch (requestError) {
       toast.error(requestError instanceof Error ? requestError.message : 'Parolni yangilab bo‘lmadi.')
     }

@@ -37,12 +37,12 @@ export function subscribeToRealtime(listener: RealtimeListener) {
   }
 }
 
-export function connectRealtime(token: string) {
+export function connectRealtime() {
   disconnectRealtime()
   const configuredOrigin = import.meta.env.VITE_API_ORIGIN?.trim()
   const socket = io(import.meta.env.DEV ? undefined : configuredOrigin || undefined, {
     path: '/socket.io',
-    auth: { token },
+    withCredentials: true,
     autoConnect: false,
     reconnection: true,
   })

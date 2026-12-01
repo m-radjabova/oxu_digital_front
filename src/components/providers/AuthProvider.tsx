@@ -89,8 +89,8 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
         .finally(finish)
       return cleanup
     }
-    api<User>('/auth/me', { signal: controller.signal, silent: true })
-      .then((result) => { if (active) setUser(result) })
+    api<{ user: User | null }>('/auth/session', { signal: controller.signal, silent: true })
+      .then((result) => { if (active) setUser(result.user) })
       .catch(fail)
       .finally(finish)
     return cleanup

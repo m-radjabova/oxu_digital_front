@@ -59,6 +59,11 @@ export default function AttendancePage() {
       setIsLoading(false)
       return
     }
+    if (!/^\d{4}-\d{2}-\d{2}$/.test(date)) {
+      setError('Davomat sanasi ko‘rsatilmagan yoki noto‘g‘ri. Dars jadvalidan qayta oching.')
+      setIsLoading(false)
+      return
+    }
     setIsLoading(true)
     setError('')
     try {

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useState, type ReactNode } from 'react'
 import AuthContext from '../../context/AuthContext'
-import { ApiError, api } from '../../lib/api'
+import { API_ERROR_EVENT, ApiError, api, type ApiErrorNotification } from '../../lib/api'
 import { connectRealtime, disconnectRealtime } from '../../lib/realtime'
 import type { User } from '../../types'
 
@@ -33,6 +33,18 @@ export default function AuthProvider({ children }: { children: ReactNode }) {
     localStorage.removeItem('oxu-telegram-id')
     disconnectRealtime()
     setUser(null)
+  }, [])
+
+  useEffect(() => {
+    function onApiError(event: Event) {
+      const { status, route } = (event as CustomEvent<ApiErrorNotification>).detail
+      if (status !== 401 || route !== '/401') return
+      disconnectRealtime()
+      setUser(null)
+      setAuthError(null)
+    }
+    window.addEventListener(API_ERROR_EVENT, onApiError)
+    return () => window.removeEventListener(API_ERROR_EVENT, onApiError)
   }, [])
 
   useEffect(() => {

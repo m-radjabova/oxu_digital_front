@@ -1,7 +1,4 @@
-const configuredApiOrigin = import.meta.env.VITE_API_ORIGIN?.trim()
-const API_ORIGIN = import.meta.env.DEV
-  ? ''
-  : (configuredApiOrigin || '').replace(/\/+$/, '')
+const API_PREFIX = import.meta.env.DEV ? '' : '/api'
 const inFlightRequests = new Map<string, Promise<unknown>>()
 const allowedApiPath = /^\/(?:open-lessons|auth|academic-structure|attendance|users|groups|subjects|lessons|buildings|rooms|teacher-availability|telegram|articles|department-head|research|workspace)(?:\/|$)/
 
@@ -49,17 +46,17 @@ export function api<T = void>(
   options: RequestInit & { auth?: boolean; dedupe?: boolean; silent?: boolean } = {},
 ): Promise<T> {
   const { auth = true, dedupe = true, silent = false, headers, ...requestOptions } = options
-  const apiBase = new URL(API_ORIGIN || window.location.origin)
+  const apiBase = new URL(window.location.origin)
   let url: URL
   try {
     if (!path.startsWith('/') || path.startsWith('//')) {
       throw new Error('API path must be absolute and same-origin.')
     }
-    url = new URL(path, apiBase)
+    url = new URL(`${API_PREFIX}${path}`, apiBase)
   } catch {
     throw new ApiError('Noto‘g‘ri API manzili.', 400)
   }
-  if (url.origin !== apiBase.origin || !allowedApiPath.test(url.pathname)) {
+  if (url.origin !== apiBase.origin || !allowedApiPath.test(url.pathname.slice(API_PREFIX.length))) {
     throw new ApiError('Bu API manziliga so‘rov yuborishga ruxsat yo‘q.', 400)
   }
 
@@ -148,8 +145,8 @@ async function sendRequest<T>(
 
 export async function apiDownload(path: string): Promise<Blob> {
   if (!/^\/open-lessons\/[a-f0-9]{24}\/file$/.test(path) && !path.startsWith('/lessons/my-workload/export?') && !/^\/articles\/[a-f0-9]{24}\/file$/.test(path) && !/^\/research\/documents\/[a-f0-9]{24}\/file$/.test(path)) throw new ApiError('Noto‘g‘ri yuklab olish manzili.', 400)
-  const base = new URL(API_ORIGIN || window.location.origin)
-  const url = new URL(path, base)
+  const base = new URL(window.location.origin)
+  const url = new URL(`${API_PREFIX}${path}`, base)
   if (url.origin !== base.origin) throw new ApiError('Noto‘g‘ri yuklab olish manzili.', 400)
   const response = await fetch(url, { credentials: 'include' })
   if (!response.ok) {

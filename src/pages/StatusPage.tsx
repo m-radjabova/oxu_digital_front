@@ -46,13 +46,14 @@ const STATUS_CONTENT: Record<StatusCode, {
 
 export default function StatusPage({ status }: { status: StatusCode }) {
   const navigate = useNavigate()
-  const { user } = useAuth()
+  const { user, logout } = useAuth()
   const content = STATUS_CONTENT[status]
   const homePath = user ? `/${user.role}/dashboard` : '/login'
   const isServerError = status === 500
 
   function handlePrimaryAction() {
     if (status === 401) {
+      if (user) logout()
       navigate('/login', { replace: true })
       return
     }

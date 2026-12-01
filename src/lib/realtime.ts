@@ -16,6 +16,7 @@ type RealtimeListener = (event: RealtimeEvent) => void
 
 const listeners = new Set<RealtimeListener>()
 let activeSocket: Socket | null = null
+let fallbackTimer: number | null = null
 
 function isRealtimeEvent(value: unknown): value is RealtimeEvent {
   if (!value || typeof value !== 'object' || !('type' in value)) return false
@@ -39,9 +40,9 @@ export function subscribeToRealtime(listener: RealtimeListener) {
 
 export function connectRealtime() {
   disconnectRealtime()
-  const configuredOrigin = import.meta.env.VITE_API_ORIGIN?.trim()
-  const socket = io(import.meta.env.DEV ? undefined : configuredOrigin || undefined, {
-    path: '/socket.io',
+  const socket = io(undefined, {
+    path: import.meta.env.DEV ? '/socket.io' : '/api/socket.io',
+    ...(import.meta.env.PROD ? { transports: ['polling'] } : {}),
     withCredentials: true,
     autoConnect: false,
     reconnection: true,
@@ -50,12 +51,19 @@ export function connectRealtime() {
     if (isRealtimeEvent(value)) publish(value)
   })
   socket.on('connect', () => {
+    if (fallbackTimer !== null) window.clearInterval(fallbackTimer)
+    fallbackTimer = null
     publish({ type: 'reconnected' })
   })
+  const startFallback = () => {
+    if (fallbackTimer === null) fallbackTimer = window.setInterval(() => publish({ type: 'reconnected' }), 30000)
+  }
   socket.on('disconnect', (reason) => {
+    startFallback()
     if (reason === 'io server disconnect') socket.connect()
   })
   socket.on('connect_error', (error) => {
+    startFallback()
     if (error.message === 'Authentication failed.' || error.message === 'Authentication required.') {
       socket.disconnect()
     }
@@ -65,12 +73,16 @@ export function connectRealtime() {
   socket.connect()
 
   return () => {
-    if (activeSocket === socket) activeSocket = null
-    socket.disconnect()
+    if (activeSocket === socket) disconnectRealtime()
+    else socket.disconnect()
   }
 }
 
 export function disconnectRealtime() {
-  activeSocket?.disconnect()
+  const socket = activeSocket
   activeSocket = null
+  socket?.removeAllListeners()
+  socket?.disconnect()
+  if (fallbackTimer !== null) window.clearInterval(fallbackTimer)
+  fallbackTimer = null
 }

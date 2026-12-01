@@ -24,7 +24,7 @@ export const TONE_GLOW: Record<DashboardTone, string> = {
   indigo: 'bg-indigo-200/50',
 }
 
-const FALLBACK_COLOR = '#6a3ce0'
+const FALLBACK_COLOR = '#3B82F6'
 
 export function subjectColor(color?: string) {
   return color && /^#[0-9a-fA-F]{6}$/.test(color) ? color : FALLBACK_COLOR

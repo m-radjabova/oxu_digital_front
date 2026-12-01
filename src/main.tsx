@@ -2,8 +2,8 @@ import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { BrowserRouter } from 'react-router-dom'
 import App from './App'
-import ThemeProvider from './components/ThemeProvider'
-import ToastProvider from './components/ToastProvider'
+import ThemeProvider from './components/providers/ThemeProvider'
+import ToastProvider from './components/providers/ToastProvider'
 import './index.css'
 
 createRoot(document.getElementById('root')!).render(

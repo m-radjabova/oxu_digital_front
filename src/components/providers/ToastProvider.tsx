@@ -5,7 +5,7 @@ import ErrorOutlineRoundedIcon from '@mui/icons-material/ErrorOutlineRounded'
 import InfoOutlinedIcon from '@mui/icons-material/InfoOutlined'
 import WarningAmberRoundedIcon from '@mui/icons-material/WarningAmberRounded'
 import CloseRoundedIcon from '@mui/icons-material/CloseRounded'
-import ToastContext, { type ToastApi, type ToastOptions, type ToastVariant } from '../context/ToastContext'
+import ToastContext, { type ToastApi, type ToastOptions, type ToastVariant } from '../../context/ToastContext'
 
 interface ToastItem {
   id: number

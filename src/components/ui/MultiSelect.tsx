@@ -126,7 +126,7 @@ export default function MultiSelect({
                           option.disabled
                             ? 'border-slate-200 bg-slate-100 text-transparent'
                             : checked
-                              ? 'border-brand-600 bg-brand-600 text-white'
+                              ? 'border-brand-600 bg-action-primary text-white'
                               : 'border-slate-300 bg-surface text-transparent'
                         }`}
                       >

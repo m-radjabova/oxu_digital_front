@@ -1,6 +1,6 @@
 import { NavLink } from 'react-router-dom'
 import MenuRoundedIcon from '@mui/icons-material/MenuRounded'
-import type { Role } from '../types'
+import type { Role } from '../../types'
 import { navItemsFor } from './navigation'
 
 const MAX_TABS = 4
@@ -10,7 +10,7 @@ export default function MobileTabBar({ role, onMenu }: { role: Role; onMenu: () 
 
   return (
     <nav
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-slate-200/80 bg-surface/90 pb-[env(safe-area-inset-bottom)] backdrop-blur-xl lg:hidden"
+      className="oxu-mobile-nav fixed inset-x-3 bottom-3 z-30 rounded-3xl border border-slate-200/80 bg-surface/95 pb-[env(safe-area-inset-bottom)] shadow-pop backdrop-blur-xl lg:hidden"
       aria-label="Pastki menyu"
     >
       <ul className="mx-auto grid max-w-lg" style={{ gridTemplateColumns: `repeat(${tabs.length + 1}, minmax(0, 1fr))` }}>

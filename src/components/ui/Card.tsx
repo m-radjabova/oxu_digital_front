@@ -2,7 +2,7 @@ import type { HTMLAttributes, ReactNode } from 'react'
 import IconTile from './IconTile'
 
 export default function Card({ className = '', ...rest }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={`min-w-0 rounded-2xl border border-slate-200/80 bg-surface shadow-card ${className}`} {...rest} />
+  return <div className={`oxu-surface min-w-0 rounded-2xl border border-slate-200/80 bg-surface shadow-card ${className}`} {...rest} />
 }
 
 export function SectionHeader({
@@ -25,7 +25,7 @@ export function SectionHeader({
           </IconTile>
         )}
         <div className="min-w-0">
-          <h2 className="text-base font-bold text-slate-900">{title}</h2>
+          <h2 className="text-sm font-bold text-slate-900 sm:text-base">{title}</h2>
           {description && <p className="mt-1 text-sm leading-6 text-slate-500">{description}</p>}
         </div>
       </div>

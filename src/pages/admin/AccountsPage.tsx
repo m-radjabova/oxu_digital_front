@@ -1,3 +1,5 @@
+import { useColumnTable } from '../../hooks/useColumnTable'
+import TableFilters from '../../components/ui/TableFilters'
 import MetricCard from '../../components/ui/MetricCard'
 import PersonRoundedIcon from '@mui/icons-material/PersonRounded'
 import BadgeRoundedIcon from '@mui/icons-material/BadgeRounded'
@@ -26,7 +28,7 @@ import type { Direction, Subject, User } from '../../types'
 import useToast from '../../hooks/useToast'
 import PageHeading from '../../components/PageHeading'
 import Badge from '../../components/ui/Badge'
-import Button from '../../components/ui/Button'
+import Button, { Spinner } from '../../components/ui/Button'
 import Card, { SectionHeader } from '../../components/ui/Card'
 import ConfirmDialog from '../../components/ui/ConfirmDialog'
 import CreateAccountDialog from '../../components/CreateAccountDialog'
@@ -36,7 +38,7 @@ import { inputBase } from '../../components/ui/fieldStyles'
 import { RowAction, SegmentedFilter, StatusPill, Table, TableSkeleton, Td, Th, Tr } from '../../components/ui/Table'
 import Pagination from '../../components/Pagination'
 
-type RoleFilter = 'all' | 'teacher' | 'student'
+type RoleFilter = 'all' | 'teacher' | 'student' | 'department_head'
 
 const COLUMNS = 6
 
@@ -44,9 +46,10 @@ export default function AccountsPage() {
   const toast = useToast()
   const { data: groups } = useGroups()
   const { data: subjects } = useSubjects()
-  const { directions } = useAcademicStructure()
+  const { directions, departments } = useAcademicStructure()
   const [page, setPage] = useState(1)
   const [roleFilter, setRoleFilter] = useState<RoleFilter>('all')
+  const [activeFilter, setActiveFilter] = useState('')
   const [searchInput, setSearchInput] = useState('')
   const [search, setSearch] = useState('')
   const {
@@ -57,15 +60,26 @@ export default function AccountsPage() {
     createUser,
     updateUser,
     setUserActive,
-  } = usePaginatedUsers(roleFilter === 'all' ? undefined : roleFilter, page, { search })
-  const users = usersPage.items
+  } = usePaginatedUsers(roleFilter === 'all' ? undefined : roleFilter, page, { search, isActive: activeFilter })
+  const tableModel = useColumnTable(usersPage.items, [
+    {id:'search',label:'Ism yoki email',value:r=>`${r.name} ${r.email}`},
+    {id:'role',label:'Rol',value:r=>r.role,kind:'select',options:[{value:'teacher',label:'O‘qituvchi'},{value:'student',label:'Talaba'},{value:'department_head',label:'Kafedra mudiri'}]},
+    {id:'active',label:'Holat',value:r=>String(r.isActive),kind:'select',options:[{value:'true',label:'Faol'},{value:'false',label:'Nofaol'}]},
+  ],()=>setPage(1),{filters:[...(search?[{id:'search',value:search}]:[]),...(roleFilter!=='all'?[{id:'role',value:roleFilter}]:[]),...(activeFilter?[{id:'active',value:activeFilter}]:[])],onFiltersChange:(filters)=>{
+    const nextSearch=String(filters.find(f=>f.id==='search')?.value||'')
+    setSearch(nextSearch);setSearchInput(nextSearch)
+    setRoleFilter((filters.find(f=>f.id==='role')?.value||'all') as RoleFilter)
+    setActiveFilter(String(filters.find(f=>f.id==='active')?.value||''))
+  }})
+  const users = tableModel.rows
   const counts = usersPage.counts
   const [isCreating, setIsCreating] = useState(false)
   const [editingAccount, setEditingAccount] = useState<User | null>(null)
   const [statusTarget, setStatusTarget] = useState<User | null>(null)
   const [isSaving, setIsSaving] = useState(false)
   const [isUpdatingStatus, setIsUpdatingStatus] = useState(false)
-  const hasFilters = Boolean(search) || roleFilter !== 'all'
+  const updating = isLoading || searchInput.trim() !== search
+  const hasFilters = Boolean(search) || roleFilter !== 'all' || Boolean(activeFilter)
 
   // Qidiruv har bir harfda emas, yozish to'xtaganidan keyin serverga yuboriladi
   useEffect(() => {
@@ -84,6 +98,7 @@ export default function AccountsPage() {
   }
 
   function clearFilters() {
+    setActiveFilter('')
     setSearchInput('')
     setSearch('')
     setRoleFilter('all')
@@ -134,9 +149,9 @@ export default function AccountsPage() {
 
       <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
         <StatTile icon={<PeopleAltRoundedIcon sx={{ fontSize: 18 }} />} label="Jami hisoblar" value={counts?.total ?? usersPage.total} tone="brand" />
-        <StatTile icon={<SchoolRoundedIcon sx={{ fontSize: 18 }} />} label="O‘qituvchilar" value={counts?.teachers ?? 0} hint="Dars beruvchilar" tone="info" />
-        <StatTile icon={<BadgeOutlinedIcon sx={{ fontSize: 18 }} />} label="Talabalar" value={counts?.students ?? 0} hint="Guruhlarga biriktirilgan" tone="warning" />
-        <StatTile icon={<PersonOffOutlinedIcon sx={{ fontSize: 18 }} />} label="Nofaol" value={counts?.inactive ?? 0} hint="Tizimga kira olmaydi" tone="neutral" />
+        <StatTile icon={<SchoolRoundedIcon sx={{ fontSize: 18 }} />} label="O‘qituvchilar" value={counts?.teachers ?? '—'} hint="Dars beruvchilar" tone="info" />
+        <StatTile icon={<BadgeOutlinedIcon sx={{ fontSize: 18 }} />} label="Talabalar" value={counts?.students ?? '—'} hint="Guruhlarga biriktirilgan" tone="warning" />
+        <StatTile icon={<PersonOffOutlinedIcon sx={{ fontSize: 18 }} />} label="Nofaol" value={counts?.inactive ?? '—'} hint="Tizimga kira olmaydi" tone="neutral" />
       </div>
 
       <Card className="overflow-hidden">
@@ -147,7 +162,7 @@ export default function AccountsPage() {
             description={`${usersPage.total} ta hisob · sahifada ${PAGE_SIZE} tagacha`}
             action={
               <div className="flex items-center gap-3">
-                {isLoading && users.length > 0 && <span className="text-xs font-medium text-brand-600">yangilanmoqda…</span>}
+                {updating && <span role="status" className="inline-flex items-center gap-2 text-xs font-medium text-brand-600"><Spinner /> Natijalar yangilanmoqda...</span>}
                 <Button startIcon={<PersonAddAltRoundedIcon sx={{ fontSize: 18 }} />} onClick={() => setIsCreating(true)}>
                   Yangi hisob
                 </Button>
@@ -184,6 +199,7 @@ export default function AccountsPage() {
                 { value: 'all', label: 'Barchasi', count: counts?.total },
                 { value: 'teacher', label: 'O‘qituvchilar', count: counts?.teachers },
                 { value: 'student', label: 'Talabalar', count: counts?.students },
+                { value: 'department_head', label: 'Kafedra mudirlari' },
               ]}
             />
           </div>
@@ -198,13 +214,14 @@ export default function AccountsPage() {
           </div>
         )}
 
-        {isLoading && users.length === 0 ? (
+        <TableFilters model={tableModel} />
+        {updating && users.length === 0 ? (
           <Table caption="Hisoblar yuklanmoqda" minWidth="min-w-[880px]">
             <AccountsTableHead />
             <TableSkeleton rows={8} columns={COLUMNS} />
           </Table>
         ) : users.length ? (
-          <div className={`transition-opacity ${isLoading ? 'opacity-60' : ''}`}>
+          <div aria-busy={updating} inert={updating} className={`transition-opacity ${updating ? 'opacity-60' : ''}`}>
             <Table caption="Hisoblar ro‘yxati" minWidth="min-w-[880px]">
               <AccountsTableHead />
               <tbody>
@@ -222,7 +239,7 @@ export default function AccountsPage() {
               </tbody>
             </Table>
           </div>
-        ) : (
+        ) : !error ? (
           <EmptyState
             icon={<PeopleAltRoundedIcon />}
             title={hasFilters ? 'Mos hisob topilmadi' : 'Hali hisoblar yo‘q'}
@@ -237,9 +254,9 @@ export default function AccountsPage() {
               </Button>
             )}
           />
-        )}
+        ) : null}
 
-        {usersPage.totalPages > 1 && (
+        {!updating && !error && usersPage.totalPages > 1 && (
           <div className="border-t border-slate-100 bg-slate-50/60 px-5 py-3.5 sm:px-6">
             <Pagination page={page} totalPages={usersPage.totalPages} total={usersPage.total} limit={usersPage.limit} onPageChange={setPage} />
           </div>
@@ -251,6 +268,7 @@ export default function AccountsPage() {
           groups={groups}
           subjects={subjects}
           directions={directions}
+          departments={departments}
           onClose={() => setIsCreating(false)}
           onCreate={createUser}
         />
@@ -262,6 +280,7 @@ export default function AccountsPage() {
           groups={groups}
           subjects={subjects}
           directions={directions}
+          departments={departments}
           busy={isSaving}
           onClose={() => setEditingAccount(null)}
           onSave={handleUpdateAccount}
@@ -318,7 +337,7 @@ function AccountRow({
   onEdit: () => void
   onToggleStatus: () => void
 }) {
-  const isTeacher = account.role === 'teacher'
+  const isTeacher = account.role !== 'student'
   const directionNames = (account.directionIds || [])
     .map((id) => directions.find((direction) => direction.id === id)?.name)
     .filter((name): name is string => Boolean(name))
@@ -347,7 +366,7 @@ function AccountRow({
       <Td>
         <Badge tone={isTeacher ? 'brand' : 'warning'} className="whitespace-nowrap">
           {isTeacher ? <SchoolRoundedIcon sx={{ fontSize: 13 }} /> : <PeopleAltRoundedIcon sx={{ fontSize: 13 }} />}
-          {isTeacher ? 'O‘qituvchi' : 'Talaba'}
+          {account.role === 'department_head' ? 'Kafedra mudiri' : isTeacher ? 'O‘qituvchi' : 'Talaba'}
         </Badge>
       </Td>
       <Td>
@@ -426,7 +445,7 @@ function StatTile({
 }: {
   icon: ReactNode
   label: string
-  value: number
+  value: number | string
   hint?: string
   tone: 'brand' | 'info' | 'warning' | 'neutral'
 }) {

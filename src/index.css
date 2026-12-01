@@ -107,31 +107,38 @@
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
 
-  --color-canvas: #f3f4fa;
+  --color-canvas: #f5f7fb;
   --color-surface: #ffffff;
-  --color-action-primary: #6a3ce0;
-  --color-action-primary-hover: #582cc0;
-  --color-action-danger: #e11d48;
-  --color-action-danger-hover: #be123c;
-  --color-action-success: #059669;
-  --color-action-success-hover: #047857;
-
-  --color-brand-50: #f4f2ff;
-  --color-brand-100: #ebe7ff;
-  --color-brand-200: #d9d1ff;
-  --color-brand-300: #bfaeff;
-  --color-brand-400: #9d82ff;
-  --color-brand-500: #7f5af5;
-  --color-brand-600: #6a3ce0;
-  --color-brand-700: #582cc0;
-  --color-brand-800: #49279c;
-  --color-brand-900: #3d247d;
+  --color-surface-muted: #eff3ff;
+  --color-action-primary: #2563EB;
+  --color-action-primary-hover: #1d4ed8;
+  --color-action-danger: #ef4444;
+  --color-action-danger-hover: #dc2626;
+  --color-action-success: #16a34a;
+  --color-action-success-hover: #15803d;
+  --color-accent-soft: #eff3ff;
+  --color-accent-ink: #1e3a8a;
+  --color-sidebar-start: #163060;
+  --color-sidebar-end: #0e2147;
+  --color-sidebar-active: #2563eb;
+  --color-brand-text: #1e3a8a;
+  --color-brand-50: #eff3ff;
+  --color-brand-100: #dbeafe;
+  --color-brand-200: #bfdbfe;
+  --color-brand-300: #93c5fd;
+  --color-brand-400: #60a5fa;
+  --color-brand-500: #3b82f6;
+  --color-brand-600: #2563eb;
+  --color-brand-700: #1d4ed8;
+  --color-brand-800: #1e40af;
+  --color-brand-900: #1e3a8a;
+  --color-brand-950: #172554;
 
   /* Soya ranglari tungi rejimda quyuqlashadi (--shadow-ink-*: theme-palette.css) */
-  --shadow-card: 0 1px 2px var(--shadow-ink-faint), 0 10px 30px -18px var(--shadow-ink-soft);
+  --shadow-card: 0 1px 3px var(--shadow-ink-faint), 0 8px 24px -12px var(--shadow-ink-soft), 0 20px 48px -32px var(--shadow-ink-soft);
   --shadow-card-hover: 0 2px 4px var(--shadow-ink-faint), 0 18px 40px -22px var(--shadow-ink-medium);
   --shadow-pop: 0 24px 60px -20px var(--shadow-ink-strong);
-  --shadow-glow: 0 10px 30px -12px rgb(106 60 224 / 0.55);
+  --shadow-glow: 0 10px 30px -12px rgb(37 99 235 / 0.25);
 
   --animate-fade-in: fade-in 0.3s ease-out both;
   --animate-slide-up: slide-up 0.38s cubic-bezier(0.16, 1, 0.3, 1) both;
@@ -197,6 +204,24 @@
 }
 
 @layer base {
+  button,
+  a[href],
+  [role="button"],
+  select,
+  summary,
+  input:is([type="button"], [type="submit"], [type="reset"], [type="checkbox"], [type="radio"], [type="file"]),
+  input::file-selector-button {
+    cursor: pointer;
+  }
+
+  button:disabled,
+  input:disabled,
+  select:disabled,
+  textarea:disabled,
+  [aria-disabled="true"] {
+    cursor: not-allowed;
+  }
+
   html {
     -webkit-tap-highlight-color: transparent;
     text-size-adjust: 100%;
@@ -318,12 +343,12 @@
   }
 
   .auth-backdrop {
-    background-color: #3d247d;
+    background-color: var(--color-sidebar-start);
     background-image:
-      radial-gradient(ellipse 60% 50% at 15% 15%, rgb(127 90 245 / 0.55), transparent),
-      radial-gradient(ellipse 55% 45% at 90% 20%, rgb(56 189 248 / 0.28), transparent),
-      radial-gradient(ellipse 70% 60% at 60% 100%, rgb(232 121 249 / 0.25), transparent),
-      linear-gradient(160deg, #2a1758 0%, #1c1038 100%);
+      radial-gradient(ellipse 60% 50% at 15% 15%, rgb(34 62 85 / 0.55), transparent),
+      radial-gradient(ellipse 55% 45% at 90% 20%, rgb(167 184 198 / 0.18), transparent),
+      radial-gradient(ellipse 70% 60% at 60% 100%, rgb(217 164 65 / 0.15), transparent),
+      linear-gradient(160deg, var(--color-sidebar-start) 0%, var(--color-sidebar-end) 100%);
   }
 
   .auth-dots {
@@ -340,3 +365,15 @@
   }
 }
 
+
+/* White primary actions remain distinct on blue page headings. */
+.page-heading-actions .oxu-button-primary {
+  background: white;
+  color: var(--color-blue-800);
+  border: 1px solid rgb(255 255 255 / .8);
+  box-shadow: 0 3px 12px rgb(15 23 42 / .12);
+}
+.page-heading-actions .oxu-button-primary:hover:not(:disabled) {
+  background: var(--color-blue-50);
+  color: var(--color-blue-900);
+}

@@ -25,7 +25,7 @@ import { lessonGroupNames, lessonTypeLabel } from '../utils/lessons'
 import type { Lesson, Role } from '../types'
 import PageHeading from './PageHeading'
 import Badge from './ui/Badge'
-import Button from './ui/Button'
+import Button, { Spinner } from './ui/Button'
 import { buttonClass } from './ui/buttonStyles'
 import Card from './ui/Card'
 import EmptyState from './ui/EmptyState'
@@ -198,7 +198,7 @@ export default function PersonalScheduleWeek({ role }: { role: ScheduleRole }) {
               {formatWeekRange(monday, addDays(monday, 5))}
             </h2>
             {isCurrentWeek && <Badge tone="success" dot>Joriy hafta</Badge>}
-            {isLoading && !firstLoad && <span className="text-xs font-semibold text-brand-600">yangilanmoqda…</span>}
+            {isLoading && !firstLoad && <span role="status" aria-label="Yangilanmoqda" className="inline-flex items-center text-brand-600"><Spinner /></span>}
           </div>
           <p className="mt-0.5 truncate text-xs text-slate-500">{statLine.join('  ·  ')}</p>
         </div>
@@ -302,7 +302,7 @@ export default function PersonalScheduleWeek({ role }: { role: ScheduleRole }) {
                 >
                   <header
                     className={`mb-2.5 flex items-center justify-between rounded-xl px-3 py-2.5 ${
-                      isToday ? 'theme-fixed bg-brand-600 text-white shadow-glow' : 'bg-slate-100 text-slate-700'
+                      isToday ? 'theme-fixed bg-action-primary text-white shadow-glow' : 'bg-slate-100 text-slate-700'
                     }`}
                   >
                     <div>
@@ -459,14 +459,14 @@ function FocusCard({
             <CheckCircleRoundedIcon sx={{ fontSize: 18 }} />
             Davomat olingan
           </span>
-        ) : (
+        ) : live ? (
           <Link
             to={`/teacher/attendance/${lesson.id}?date=${todayDate}`}
             className="inline-flex items-center justify-center rounded-xl bg-white px-5 py-2.5 text-sm font-bold text-slate-900 transition hover:bg-brand-50 focus-visible:outline focus-visible:outline-2 focus-visible:outline-white"
           >
             Davomat olish
           </Link>
-        ))}
+        ) : <span className="rounded-xl bg-white/15 px-4 py-2.5 text-sm font-semibold">Davomat dars boshlanganda ochiladi</span>)}
     </div>
   )
 }
@@ -532,14 +532,14 @@ function LessonCard({
             <CheckCircleRoundedIcon sx={{ fontSize: 15 }} />
             Davomat olingan
           </span>
-        ) : (
+        ) : live ? (
           <Link
-            className={`${buttonClass({ size: 'sm', variant: done ? 'secondary' : undefined })} mt-3 w-full`}
+            className={`${buttonClass({ size: 'sm' })} mt-3 w-full`}
             to={`/teacher/attendance/${lesson.id}?date=${todayDate}`}
           >
             Davomat olish
           </Link>
-        ))}
+        ) : <span className="mt-3 block rounded-lg bg-slate-100 px-3 py-2 text-center text-xs font-semibold text-slate-500">{done ? 'Davomat vaqti tugagan' : 'Dars boshlanganda ochiladi'}</span>)}
     </article>
   )
 }

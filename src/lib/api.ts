@@ -4,22 +4,14 @@ const API_ORIGIN = import.meta.env.DEV
   : (configuredApiOrigin || '').replace(/\/+$/, '')
 let accessToken: string | null = null
 const inFlightRequests = new Map<string, Promise<unknown>>()
-const allowedApiPath = /^\/(?:auth|academic-structure|attendance|users|groups|subjects|lessons|buildings|rooms|teacher-availability|telegram)(?:\/|$)/
+const allowedApiPath = /^\/(?:open-lessons|auth|academic-structure|attendance|users|groups|subjects|lessons|buildings|rooms|teacher-availability|telegram|articles|department-head|research|workspace)(?:\/|$)/
 
-export const REQUEST_STATE_EVENT = 'oxu:request-state'
 export const API_ERROR_EVENT = 'oxu:api-error'
 
 export interface ApiErrorNotification {
   status: number
   message: string
   route?: '/401' | '/403' | '/500'
-}
-
-let pendingRequests = 0
-
-function setPendingRequests(next: number) {
-  pendingRequests = Math.max(0, next)
-  window.dispatchEvent(new CustomEvent<number>(REQUEST_STATE_EVENT, { detail: pendingRequests }))
 }
 
 function notifyApiError(status: number, message: string, route?: ApiErrorNotification['route']) {
@@ -35,8 +27,9 @@ function getErrorMessage(status: number, message?: string, auth = true) {
       : 'Email yoki parol noto‘g‘ri. Ma’lumotlarni tekshirib, qayta urinib ko‘ring.'
   }
   if (status === 403) return 'Bu amalni bajarish uchun ruxsatingiz yetarli emas.'
-  if (status === 404) return 'Kerakli ma’lumot topilmadi.'
+  if (status === 404) return message || 'Kerakli ma’lumot topilmadi.'
   if (status === 429) return 'Juda ko‘p urinish bo‘ldi. Biroz kutib, qayta urinib ko‘ring.'
+  if (status === 503 && message) return message
   if (status >= 500) return 'Kutilmagan muammo yuz berdi. Birozdan keyin qayta urinib ko‘ring.'
   if (status === 400 && !message) return 'Kiritilgan ma’lumotlarni tekshirib, qayta urinib ko‘ring.'
   return message || 'So‘rovni bajarib bo‘lmadi. Qayta urinib ko‘ring.'
@@ -118,48 +111,48 @@ async function sendRequest<T>(
   requestOptions: RequestInit,
   auth: boolean,
 ): Promise<T> {
-  setPendingRequests(pendingRequests + 1)
+  let response: Response
   try {
-    let response: Response
-    try {
-      response = await fetch(url, {
-        ...requestOptions,
-        method,
-        headers,
-      })
-    } catch {
-      const message = 'Ulanishda vaqtinchalik muammo yuz berdi. Internet aloqasini tekshirib, qayta urinib ko‘ring.'
-      notifyApiError(503, message, '/500')
-      throw new ApiError(message, 0)
-    }
-
-    if (response.status === 204) return undefined as T
-    const data = await response.json().catch(() => null) as { message?: string } | null
-    if (!response.ok) {
-      if (response.status === 401 && auth) {
-        localStorage.removeItem('oxu-token')
-        sessionStorage.removeItem('oxu-token')
-        accessToken = null
-      }
-      const message = getErrorMessage(response.status, data?.message, auth)
-      const route = response.status === 401 && auth
-        ? '/401'
-        : response.status === 403
-          ? '/403'
-          : response.status >= 500
-            ? '/500'
-            : undefined
-      notifyApiError(response.status, message, route)
-      throw new ApiError(message, response.status)
-    }
-    return data as T
-  } finally {
-    setPendingRequests(pendingRequests - 1)
+    response = await fetch(url, {
+      ...requestOptions,
+      method,
+      headers,
+    })
+  } catch {
+    const message = 'Ulanishda vaqtinchalik muammo yuz berdi. Internet aloqasini tekshirib, qayta urinib ko‘ring.'
+    if (!requestOptions.signal?.aborted) notifyApiError(503, message, '/500')
+    throw new ApiError(message, 0)
   }
+
+  if (response.status === 204) return undefined as T
+  const data = await response.json().catch(() => {
+    if (requestOptions.signal?.aborted) {
+      throw new ApiError('Ulanishda vaqtinchalik muammo yuz berdi. Internet aloqasini tekshirib, qayta urinib ko‘ring.', 0)
+    }
+    return null
+  }) as { message?: string } | null
+  if (!response.ok) {
+    if (response.status === 401 && auth) {
+      localStorage.removeItem('oxu-token')
+      sessionStorage.removeItem('oxu-token')
+      accessToken = null
+    }
+    const message = getErrorMessage(response.status, data?.message, auth)
+    const route = response.status === 401 && auth
+      ? '/401'
+      : response.status === 403
+        ? '/403'
+        : response.status >= 500 && response.status !== 503
+          ? '/500'
+          : undefined
+    notifyApiError(response.status, message, route)
+    throw new ApiError(message, response.status)
+  }
+  return data as T
 }
 
 export async function apiDownload(path: string): Promise<Blob> {
-  if (!path.startsWith('/lessons/my-workload/export?')) throw new ApiError('Noto‘g‘ri yuklab olish manzili.', 400)
+  if (!/^\/open-lessons\/[a-f0-9]{24}\/file$/.test(path) && !path.startsWith('/lessons/my-workload/export?') && !/^\/articles\/[a-f0-9]{24}\/file$/.test(path) && !/^\/research\/documents\/[a-f0-9]{24}\/file$/.test(path)) throw new ApiError('Noto‘g‘ri yuklab olish manzili.', 400)
   const base = new URL(API_ORIGIN || window.location.origin)
   const url = new URL(path, base)
   if (url.origin !== base.origin) throw new ApiError('Noto‘g‘ri yuklab olish manzili.', 400)

@@ -1,3 +1,5 @@
+import GroupProgressNotice from '../../components/GroupProgressNotice'
+import { MiniBar, StackedStrip } from '../../components/charts/Charts'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import TodayRoundedIcon from '@mui/icons-material/TodayRounded'
@@ -40,7 +42,7 @@ import EmptyState from '../../components/ui/EmptyState'
 import { SkeletonRows } from '../../components/ui/Skeleton'
 
 const TIMELINE_LIMIT = 8
-const TYPE_COLORS: Record<string, string> = { lecture: '#6a3ce0', practice: '#0ea5e9', lab: '#f59e0b' }
+const TYPE_COLORS: Record<string, string> = { lecture: 'var(--color-chart-primary)', practice: 'var(--color-chart-secondary)', lab: 'var(--color-chart-accent)' }
 
 interface Totals {
   teachers: number
@@ -49,6 +51,7 @@ interface Totals {
 
 function useAccountTotals() {
   const [totals, setTotals] = useState<Totals | null>(null)
+  const [failed, setFailed] = useState(false)
   useEffect(() => {
     let active = true
     Promise.all([
@@ -59,11 +62,11 @@ function useAccountTotals() {
         if (active) setTotals({ teachers: teachers.total, students: students.total })
       })
       .catch(() => {
-        if (active) setTotals({ teachers: 0, students: 0 })
+        if (active) setFailed(true)
       })
     return () => { active = false }
   }, [])
-  return totals
+  return { totals, failed }
 }
 
 export default function AdminOverviewPage() {
@@ -78,7 +81,7 @@ export default function AdminOverviewPage() {
     api<typeof progressAlerts>('/subjects/progress-alerts').then((items) => { if (active) setProgressAlerts(items) }).catch(() => {})
     return () => { active = false }
   }, [])
-  const totals = useAccountTotals()
+  const { totals, failed: totalsFailed } = useAccountTotals()
   const { data: groups, isLoading: groupsLoading } = useGroups()
   const { data: subjects, isLoading: subjectsLoading } = useSubjects()
   const { data: fetched, isLoading, error, refresh } = useLessons(true, { weekStart })
@@ -118,13 +121,6 @@ export default function AdminOverviewPage() {
 
   return (
     <div className="mx-auto w-full max-w-[1500px] space-y-4 px-3 pb-5 sm:px-4 lg:px-5 lg:pb-6">
-      {progressAlerts.length > 0 && (
-        <div role="status" className="rounded-2xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-900">
-          <p className="font-bold">Guruhlar orasida o‘tilgan soatlar farqi bor</p>
-          <p className="mt-1 text-xs">Bir fanga biriktirilgan guruhlarning bugungacha jadvaldagi soatlari solishtirildi.</p>
-          <ul className="mt-2 space-y-1">{progressAlerts.map((item) => <li key={`${item.subject}-${item.group}`}>{item.group} · {item.subject}: {item.hours} soat, eng ko‘p o‘tgan guruhda {item.maximum} soat</li>)}</ul>
-        </div>
-      )}
       <DashboardHero
         name={user.name}
         now={now}
@@ -159,6 +155,8 @@ export default function AdminOverviewPage() {
         }
       />
 
+      <GroupProgressNotice items={progressAlerts} />
+
       <TelegramBanner />
 
       {error && (
@@ -171,8 +169,8 @@ export default function AdminOverviewPage() {
       )}
 
       <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-        <StatCard icon={<SchoolRoundedIcon />} label="O‘qituvchilar" value={totals?.teachers ?? 0} hint="Faol va nofaol hisoblar" tone="brand" to="/admin/accounts" loading={!totals} />
-        <StatCard icon={<PeopleAltRoundedIcon />} label="Talabalar" value={totals?.students ?? 0} hint="Barcha guruhlarda" tone="sky" to="/admin/accounts" loading={!totals} delay={60} />
+        <StatCard icon={<SchoolRoundedIcon />} label="O‘qituvchilar" value={totals?.teachers ?? '—'} hint={totalsFailed ? 'Ma’lumot yuklanmadi' : 'Faol va nofaol hisoblar'} tone="brand" to="/admin/accounts" loading={!totals && !totalsFailed} />
+        <StatCard icon={<PeopleAltRoundedIcon />} label="Talabalar" value={totals?.students ?? '—'} hint={totalsFailed ? 'Ma’lumot yuklanmadi' : 'Barcha guruhlarda'} tone="sky" to="/admin/accounts" loading={!totals && !totalsFailed} delay={60} />
         <StatCard icon={<GroupsRoundedIcon />} label="Faol guruhlar" value={activeGroups} hint={`Jami ${groups.length} ta guruh`} tone="indigo" to="/admin/groups" loading={groupsLoading && !groups.length} delay={120} />
         <StatCard icon={<MenuBookRoundedIcon />} label="Fanlar" value={subjects.length} hint={`Shu hafta ${lessons.length} ta dars`} tone="emerald" to="/admin/subjects" loading={subjectsLoading && !subjects.length} delay={180} />
       </div>
@@ -225,15 +223,7 @@ export default function AdminOverviewPage() {
 
           <Card className="p-3 sm:p-4">
             <SectionHeader icon={<DonutSmallRoundedIcon sx={{ fontSize: 20 }} />} title="Dars turlari va fanlar" description="Shu hafta bo‘yicha" />
-            <div className="mt-5 flex h-3 overflow-hidden rounded-full bg-slate-100">
-              {lessons.length > 0 && typeStats.map((type) => (
-                <span
-                  key={type.value}
-                  className="h-full transition-all duration-700"
-                  style={{ width: `${(type.count / lessons.length) * 100}%`, backgroundColor: TYPE_COLORS[type.value] }}
-                />
-              ))}
-            </div>
+            <div className="mt-5"><StackedStrip title="Dars turlari" data={typeStats.map((type) => ({ name: type.label, value: type.count, color: TYPE_COLORS[type.value] }))} /></div>
             <ul className="mt-3 flex flex-wrap gap-x-4 gap-y-1.5 text-xs">
               {typeStats.map((type) => (
                 <li key={type.value} className="inline-flex items-center gap-1.5 text-slate-600">
@@ -254,12 +244,7 @@ export default function AdminOverviewPage() {
                       </span>
                       <span className="shrink-0 font-bold text-slate-500">{subject.count} ta</span>
                     </div>
-                    <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100">
-                      <span
-                        className="block h-full rounded-full transition-all duration-700"
-                        style={{ width: `${(subject.count / topMax) * 100}%`, backgroundColor: subjectColor(subject.color) }}
-                      />
-                    </div>
+                    <div className="mt-1.5"><MiniBar value={subject.count} max={topMax} color={subjectColor(subject.color)} height={8} title={subject.name} /></div>
                   </li>
                 ))}
               </ul>

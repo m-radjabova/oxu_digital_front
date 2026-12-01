@@ -12,7 +12,7 @@ import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined
 import WarningAmberRoundedIcon from '@mui/icons-material/WarningAmberRounded'
 import CheckCircleRoundedIcon from '@mui/icons-material/CheckCircleRounded'
 import ContentCopyRoundedIcon from '@mui/icons-material/ContentCopyRounded'
-import type { Direction, Group, Subject } from '../types'
+import type { Department, Direction, Group, Subject } from '../types'
 import type { UserInput } from '../hooks/usePaginatedUsers'
 import useToast from '../hooks/useToast'
 import Modal from './ui/Modal'
@@ -25,8 +25,9 @@ interface AccountValues {
   name: string
   email: string
   password: string
-  role: 'teacher' | 'student'
+  role: 'teacher' | 'student' | 'department_head'
   groupId: string
+  managedDepartmentId: string
 }
 
 interface Credentials {
@@ -39,12 +40,14 @@ export default function CreateAccountDialog({
   groups,
   subjects,
   directions,
+  departments,
   onClose,
   onCreate,
 }: {
   groups: Group[]
   subjects: Subject[]
   directions: Direction[]
+  departments: Department[]
   onClose: () => void
   onCreate: (values: UserInput) => Promise<unknown>
 }) {
@@ -62,7 +65,7 @@ export default function CreateAccountDialog({
     clearErrors,
     control,
     formState: { errors, isSubmitting },
-  } = useForm<AccountValues>({ defaultValues: { name: '', email: '', password: '', role: 'teacher', groupId: '' } })
+  } = useForm<AccountValues>({ defaultValues: { name: '', email: '', password: '', role: 'teacher', groupId: '', managedDepartmentId: '' } })
 
   const role = useWatch({ control, name: 'role' }) || 'teacher'
   const activeGroups = groups.filter((group) => group.isActive !== false)
@@ -94,6 +97,7 @@ export default function CreateAccountDialog({
       setError('root', { type: 'manual', message: 'O‘qituvchi uchun kamida bitta yo‘nalishni tanlang.' })
       return
     }
+    if (values.role === 'department_head' && !values.managedDepartmentId) { setError('managedDepartmentId', { message: 'Kafedrani tanlang.' }); return }
     if (values.role === 'student' && !values.groupId) {
       setError('groupId', { type: 'manual', message: 'Talaba uchun guruh tanlang.' })
       return
@@ -105,6 +109,7 @@ export default function CreateAccountDialog({
         email: values.email.trim(),
         password: values.password,
         role: values.role,
+        managedDepartmentId: values.role === 'department_head' ? values.managedDepartmentId : undefined,
         groupId: values.role === 'student' ? values.groupId : undefined,
         subjectIds: values.role === 'teacher' ? subjectIds : undefined,
         directionIds: values.role === 'teacher' ? directionIds : undefined,
@@ -117,7 +122,7 @@ export default function CreateAccountDialog({
   }
 
   function startAnother() {
-    reset({ name: '', email: '', password: '', role, groupId: '' })
+    reset({ name: '', email: '', password: '', role, groupId: '', managedDepartmentId: '' })
     setSubjectIds([])
     setDirectionIds([])
     setShowPassword(false)
@@ -171,7 +176,7 @@ export default function CreateAccountDialog({
         <div className="grid gap-5 px-6 py-6 sm:px-8 sm:py-7">
           <div>
             <span className="block text-[13px] font-semibold text-slate-700">Foydalanuvchi turi</span>
-            <div className="mt-2 grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1" role="group" aria-label="Foydalanuvchi turi">
+            <div className="mt-2 grid grid-cols-1 gap-1 rounded-xl bg-slate-100 sm:grid-cols-3 p-1" role="group" aria-label="Foydalanuvchi turi">
               <RoleOption
                 active={role === 'teacher'}
                 tone="text-brand-700"
@@ -180,6 +185,7 @@ export default function CreateAccountDialog({
                 disabled={isSubmitting}
                 onClick={() => { setValue('role', 'teacher'); clearErrors() }}
               />
+              <RoleOption active={role === 'department_head'} tone="text-emerald-700" icon={<SchoolRoundedIcon sx={{ fontSize: 17 }} />} label="Kafedra mudiri" disabled={isSubmitting} onClick={() => { setValue('role', 'department_head'); clearErrors() }} />
               <RoleOption
                 active={role === 'student'}
                 tone="text-amber-700"
@@ -310,6 +316,8 @@ export default function CreateAccountDialog({
               </FormField>
             </>
           )}
+
+          {role === 'department_head' && <FormField label="Boshqariladigan kafedra" required error={errors.managedDepartmentId?.message}><select className={selectClass} {...register('managedDepartmentId')}><option value="">Kafedrani tanlang</option>{departments.filter((d) => d.isActive).map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select></FormField>}
 
           {role === 'student' && (
             <FormField icon={<GroupsRoundedIcon />} label="Guruh" htmlFor="create-account-group" required error={errors.groupId?.message}>

@@ -1,7 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
-import TelegramContext, { type TelegramStatus } from '../context/TelegramContext'
-import useToast from '../hooks/useToast'
-import { api } from '../lib/api'
+import TelegramContext, { type TelegramStatus } from '../../context/TelegramContext'
+import useToast from '../../hooks/useToast'
+import { api } from '../../lib/api'
 
 interface TelegramLinkCode {
   url: string

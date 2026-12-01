@@ -59,6 +59,7 @@ interface TabItem {
 }
 
 const ROLE_LABELS: Record<Role, string> = {
+  department_head: 'Kafedra mudiri',
   admin: 'Administrator',
   teacher: "O‘qituvchi",
   student: 'Talaba',
@@ -93,7 +94,7 @@ function getInitials(name: string) {
 export default function ProfilePage() {
   const { user, logout } = useAuth()
   const { status: telegramStatus } = useTelegram()
-  const isTeacher = user?.role === 'teacher'
+  const isTeacher = user?.role === 'teacher' || user?.role === 'department_head'
   const { data: lessons, isLoading: lessonsLoading } = useLessons(isTeacher)
   const { data: catalogSubjects, isLoading: catalogSubjectsLoading } = useSubjects(isTeacher)
   const [searchParams, setSearchParams] = useSearchParams()
@@ -234,7 +235,7 @@ function ProfileHero({
 
   return (
     <Card className="overflow-hidden">
-      <div className="theme-fixed relative h-28 overflow-hidden bg-gradient-to-br from-[#2a2559] via-[#3a2f86] to-[#5b46c9] sm:h-36">
+      <div className="theme-fixed relative h-28 overflow-hidden bg-gradient-to-br from-[var(--color-sidebar-start)] via-[var(--color-action-primary)] to-[var(--color-action-primary)] sm:h-36">
         <div
           className="absolute inset-0 opacity-60"
           style={{
@@ -267,7 +268,7 @@ function ProfileHero({
 
       <div className="px-5 pb-5 sm:px-7 sm:pb-6">
         <div className="flex items-end justify-between gap-3">
-          <span className="relative -mt-12 grid size-24 shrink-0 place-items-center rounded-[28px] bg-gradient-to-br from-brand-500 to-indigo-600 font-display text-3xl font-black text-white shadow-lg shadow-brand-600/25 ring-[5px] ring-surface sm:-mt-14 sm:size-28 sm:text-4xl">
+          <span className="relative -mt-12 grid size-24 shrink-0 place-items-center rounded-[28px] bg-gradient-to-br from-brand-500 to-action-primary font-display text-3xl font-black text-white shadow-lg shadow-brand-600/25 ring-[5px] ring-surface sm:-mt-14 sm:size-28 sm:text-4xl">
             {getInitials(user.name)}
             <span
               className="absolute -bottom-0.5 -right-0.5 size-5 rounded-full bg-emerald-500 ring-4 ring-surface"
@@ -344,7 +345,7 @@ function ProfileTabs({ tabs, active, onChange }: { tabs: TabItem[]; active: TabI
               aria-selected={isActive}
               className={`inline-flex h-10 shrink-0 items-center gap-2 rounded-xl px-3.5 text-sm font-semibold transition ${focusRing} ${
                 isActive
-                  ? 'bg-brand-600 text-white shadow-glow'
+                  ? 'bg-action-primary text-white shadow-glow'
                   : 'border border-slate-200 bg-surface text-slate-600 hover:bg-slate-50'
               }`}
               onClick={() => onChange(tab.id)}
@@ -373,10 +374,10 @@ function ProfileTabs({ tabs, active, onChange }: { tabs: TabItem[]; active: TabI
                 }`}
                 onClick={() => onChange(tab.id)}
               >
-                {isActive && <span className="absolute inset-y-2.5 left-0 w-1 rounded-r-full bg-brand-600" aria-hidden="true" />}
+                {isActive && <span className="absolute inset-y-2.5 left-0 w-1 rounded-r-full bg-action-primary" aria-hidden="true" />}
                 <span
                   className={`grid size-9 shrink-0 place-items-center rounded-lg transition ${
-                    isActive ? 'bg-brand-600 text-white shadow-glow' : 'bg-slate-100 text-slate-500 group-hover:text-slate-700'
+                    isActive ? 'bg-action-primary text-white shadow-glow' : 'bg-slate-100 text-slate-500 group-hover:text-slate-700'
                   }`}
                 >
                   {tab.icon}
@@ -701,7 +702,7 @@ function AppearanceSection() {
             >
               <ThemePreview variant={option.value} />
               <span className="flex items-center gap-2.5 px-1.5 pb-1 pt-3">
-                <span className={`grid size-8 shrink-0 place-items-center rounded-lg ${active ? 'bg-brand-600 text-white' : 'bg-slate-100 text-slate-500'}`}>
+                <span className={`grid size-8 shrink-0 place-items-center rounded-lg ${active ? 'bg-action-primary text-white' : 'bg-slate-100 text-slate-500'}`}>
                   {option.icon}
                 </span>
                 <span className="min-w-0 flex-1">
@@ -728,8 +729,8 @@ function AppearanceSection() {
 }
 
 const PREVIEW_PALETTES = {
-  light: { bg: '#f3f4fa', panel: '#ffffff', sidebar: '#2a2559', line: '#e2e5f0', accent: '#6a3ce0', soft: '#ebe7ff' },
-  dark: { bg: '#15132e', panel: '#1f1c40', sidebar: '#0f0d24', line: '#312d57', accent: '#9d82ff', soft: '#2d2660' },
+  light: { bg: '#f5f7fb', panel: '#ffffff', sidebar: '#123d68', line: '#e2e8f0', accent: '#2563eb', soft: '#eff3ff' },
+  dark: { bg: '#101e29', panel: '#172937', sidebar: '#162b3c', line: '#334b5c', accent: '#41677f', soft: '#3b3425' },
 }
 
 /** Rejimning kichik "skrinshoti" — ranglar ataylab qat'iy, joriy mavzuga bog'liq emas. */

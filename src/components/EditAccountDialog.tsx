@@ -10,7 +10,7 @@ import PeopleAltRoundedIcon from '@mui/icons-material/PeopleAltRounded'
 import VisibilityOutlinedIcon from '@mui/icons-material/VisibilityOutlined'
 import VisibilityOffOutlinedIcon from '@mui/icons-material/VisibilityOffOutlined'
 import WarningAmberRoundedIcon from '@mui/icons-material/WarningAmberRounded'
-import type { Direction, Group, Subject, User } from '../types'
+import type { Department, Direction, Group, Subject, User } from '../types'
 import type { UserUpdateInput } from '../hooks/usePaginatedUsers'
 import Modal from './ui/Modal'
 import Button from './ui/Button'
@@ -22,8 +22,9 @@ interface AccountValues {
   name: string
   email: string
   password: string
-  role: 'teacher' | 'student'
+  role: 'teacher' | 'student' | 'department_head'
   groupId: string
+  managedDepartmentId: string
   directionIds: string[]
 }
 
@@ -32,6 +33,7 @@ export default function EditAccountDialog({
   groups,
   subjects,
   directions,
+  departments,
   busy = false,
   onClose,
   onSave,
@@ -40,6 +42,7 @@ export default function EditAccountDialog({
   groups: Group[]
   subjects: Subject[]
   directions: Direction[]
+  departments: Department[]
   busy?: boolean
   onClose: () => void
   onSave: (values: UserUpdateInput) => void | Promise<void>
@@ -59,7 +62,8 @@ export default function EditAccountDialog({
       name: account.name,
       email: account.email,
       password: '',
-      role: account.role === 'student' ? 'student' : 'teacher',
+      role: account.role === 'department_head' ? 'department_head' : account.role === 'student' ? 'student' : 'teacher',
+      managedDepartmentId: account.managedDepartmentId || '',
       groupId: account.group?.id || '',
     },
   })
@@ -78,6 +82,7 @@ export default function EditAccountDialog({
       setError('directionIds', { type: 'manual', message: 'Kamida bitta yo‘nalishni tanlang.' })
       return
     }
+    if (values.role === 'department_head' && !values.managedDepartmentId) { setError('managedDepartmentId', { message: 'Kafedrani tanlang.' }); return }
     if (values.role === 'student' && !values.groupId) {
       setError('groupId', { type: 'manual', message: 'Talaba uchun guruh tanlang.' })
       return
@@ -87,10 +92,11 @@ export default function EditAccountDialog({
       name: values.name,
       email: values.email,
       role: values.role,
+      managedDepartmentId: values.role === 'department_head' ? values.managedDepartmentId : undefined,
       groupId: values.role === 'student' ? values.groupId : undefined,
       password: values.password ? values.password : undefined,
-      subjectIds: values.role === 'teacher' ? subjectIds : [],
-      directionIds: values.role === 'teacher' ? directionIds : [],
+      subjectIds: values.role === 'department_head' && account.role !== 'department_head' ? undefined : values.role !== 'student' ? subjectIds : [],
+      directionIds: values.role === 'department_head' && account.role !== 'department_head' ? undefined : values.role !== 'student' ? directionIds : [],
     })
   }
 
@@ -170,7 +176,7 @@ export default function EditAccountDialog({
 
           <div>
             <span className="block text-[13px] font-semibold text-slate-700">Foydalanuvchi turi</span>
-            <div className="mt-2 grid grid-cols-2 gap-1 rounded-xl bg-slate-100 p-1" role="group" aria-label="Foydalanuvchi turi">
+            <div className="mt-2 grid grid-cols-1 gap-1 rounded-xl bg-slate-100 sm:grid-cols-3 p-1" role="group" aria-label="Foydalanuvchi turi">
               <button
                 type="button"
                 aria-pressed={role === 'teacher'}
@@ -183,6 +189,7 @@ export default function EditAccountDialog({
                 <SchoolRoundedIcon sx={{ fontSize: 17 }} />
                 O‘qituvchi
               </button>
+              <button type="button" aria-pressed={role === 'department_head'} disabled={pending} className={`rounded-lg px-2 text-sm font-semibold ${role === 'department_head' ? 'bg-surface text-emerald-700 shadow-sm' : 'text-slate-500'}`} onClick={() => setValue('role', 'department_head')}>Kafedra mudiri</button>
               <button
                 type="button"
                 aria-pressed={role === 'student'}
@@ -198,7 +205,7 @@ export default function EditAccountDialog({
             </div>
           </div>
 
-          {roleChanged && (
+          {roleChanged && role === 'student' && (
             <p className="flex items-start gap-2 rounded-xl border border-amber-200 bg-amber-50 p-3 text-xs leading-5 text-amber-800">
               <WarningAmberRoundedIcon sx={{ fontSize: 16 }} className="mt-0.5 shrink-0" />
               <span>
@@ -209,11 +216,11 @@ export default function EditAccountDialog({
             </p>
           )}
 
-          {role === 'teacher' && (
+          {(role === 'teacher' || (role === 'department_head' && account.role === 'department_head')) && (
             <FormField icon={<MenuBookRoundedIcon />}
               label="Yo‘nalishlar"
               error={errors.directionIds?.message}
-              hint="O‘qituvchi bir nechta yo‘nalishda dars berishi mumkin."
+              hint={role === 'department_head' ? 'Ixtiyoriy — keyin ham biriktirish mumkin.' : 'O‘qituvchi bir nechta yo‘nalishda dars berishi mumkin.'}
             >
               <MultiSelect
                 options={directions.map((direction) => ({
@@ -230,10 +237,10 @@ export default function EditAccountDialog({
             </FormField>
           )}
 
-          {role === 'teacher' && (
+          {(role === 'teacher' || (role === 'department_head' && account.role === 'department_head')) && (
             <FormField icon={<GroupsRoundedIcon />}
               label="Fanlar"
-              hint="Bir nechta fanni tanlang — dars biriktirishda faqat shu fanlar ko‘rinadi."
+              hint={role === 'department_head' ? 'Ixtiyoriy — keyin ham biriktirish mumkin.' : 'Bir nechta fanni tanlang — dars biriktirishda faqat shu fanlar ko‘rinadi.'}
             >
               <MultiSelect
                 options={subjects.map((subject) => ({ id: subject.id, label: subject.name }))}
@@ -246,6 +253,8 @@ export default function EditAccountDialog({
               />
             </FormField>
           )}
+
+          {role === 'department_head' && <FormField label="Boshqariladigan kafedra" required error={errors.managedDepartmentId?.message}><select className={selectClass} {...register('managedDepartmentId')}><option value="">Kafedrani tanlang</option>{departments.filter((d) => d.isActive).map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select></FormField>}
 
           {role === 'student' && (
             <FormField

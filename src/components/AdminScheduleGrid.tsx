@@ -31,7 +31,7 @@ import type { LessonInput } from '../hooks/useLessons'
 import LessonDialog from './LessonDialog'
 import PageHeading from './PageHeading'
 import Pagination from './Pagination'
-import Button from './ui/Button'
+import Button, { Spinner } from './ui/Button'
 import Badge from './ui/Badge'
 import Card from './ui/Card'
 import EmptyState from './ui/EmptyState'
@@ -127,10 +127,25 @@ export default function AdminScheduleGrid() {
   const isCurrentWeek = startOfWeek(today).getTime() === monday.getTime()
   const todayDay = ((today.getDay() + 6) % 7) + 1
 
-  const visibleTeachers = useMemo(
+  const visibleTeachersSource = useMemo(
     () => teachers.filter((teacher) => !teacherFilter || teacher.id === teacherFilter),
     [teacherFilter, teachers],
   )
+  const [teacherName, setTeacherName] = useState('')
+  const [teacherEmail, setTeacherEmail] = useState('')
+  const [teacherStatus, setTeacherStatus] = useState('')
+  const [teacherSort, setTeacherSort] = useState('')
+  const visibleTeachers = visibleTeachersSource.filter((teacher) =>
+    teacher.name.toLocaleLowerCase().includes(teacherName.trim().toLocaleLowerCase()) &&
+    teacher.email.toLocaleLowerCase().includes(teacherEmail.trim().toLocaleLowerCase()) &&
+    (!teacherStatus || (teacher.isActive === false ? 'inactive' : 'active') === teacherStatus),
+  ).sort((a, b) => {
+    if (!teacherSort) return 0
+    const [field, direction] = teacherSort.split(':')
+    const value = (teacher: User) => field === 'name' ? teacher.name : field === 'email' ? teacher.email : teacher.isActive === false ? 'Nofaol' : 'Faol'
+    return value(a).localeCompare(value(b), 'uz') * (direction === 'desc' ? -1 : 1)
+  })
+
   const visibleLessons = useMemo(
     () => lessons.filter((lesson) => !groupFilter || lesson.groups.some((group) => group.id === groupFilter)),
     [groupFilter, lessons],
@@ -426,7 +441,7 @@ export default function AdminScheduleGrid() {
           <StatCard icon={<PeopleAltRoundedIcon sx={{ fontSize: 18 }} />} label="O‘qituvchilar" value={teachersPage.total} hint="Jami hisoblar" tone="brand" />
           <StatCard icon={<ClassRoundedIcon sx={{ fontSize: 18 }} />} label="Darslar" value={visibleLessons.length} hint={groupFilter ? 'Tanlangan guruh bo‘yicha' : 'Tanlangan haftada'} tone="info" />
           <StatCard icon={<GroupsRoundedIcon sx={{ fontSize: 18 }} />} label="Guruhlar" value={groupCount} hint="Dars biriktirilgan" tone="warning" />
-          <div className="theme-fixed col-span-2 flex items-center gap-3 rounded-2xl bg-gradient-to-br from-brand-600 to-indigo-700 p-4 text-white shadow-glow lg:col-span-1">
+          <div className="theme-fixed col-span-2 flex items-center gap-3 rounded-2xl bg-gradient-to-br from-action-primary to-action-primary p-4 text-white shadow-glow lg:col-span-1">
             <span className="grid size-10 shrink-0 place-items-center rounded-xl bg-white/15">
               <CalendarMonthRoundedIcon sx={{ fontSize: 20 }} />
             </span>
@@ -444,7 +459,7 @@ export default function AdminScheduleGrid() {
               <h2 className="text-base font-bold text-slate-900 sm:text-lg">Haftalik jadval</h2>
               <p className="mt-1 text-xs text-slate-500 sm:text-sm">
                 {visibleTeachers.length} ta o‘qituvchi / {teachersPage.total} jami · {visibleLessons.length} ta dars
-                {lessonsLoading && teachers.length > 0 && <span className="ml-2 text-brand-600">yangilanmoqda…</span>}
+                {(teachersLoading || lessonsLoading || availabilityLoading) && <span role="status" className="ml-2 inline-flex items-center gap-2 text-brand-600"><Spinner /> Jadval yangilanmoqda...</span>}
                 {!lessonsLoading && fetchedLessons.length === 0 && (
                   <span className="ml-2 font-semibold text-amber-600">· bu haftada dars yo‘q, katakni bosib qo‘shing</span>
                 )}
@@ -463,6 +478,16 @@ export default function AdminScheduleGrid() {
             </div>
           </div>
 
+          <details className="table-filters" aria-label="Jadval ustunlari bo‘yicha filtrlar">
+            <summary>Qo‘shimcha filtrlar</summary>
+            <div className="table-filter-fields">
+              <label><span>O‘qituvchi</span><input aria-label="O‘qituvchi bo‘yicha qidirish" value={teacherName} onChange={(event) => setTeacherName(event.target.value)} /></label>
+              <label><span>Email</span><input aria-label="Email bo‘yicha qidirish" value={teacherEmail} onChange={(event) => setTeacherEmail(event.target.value)} /></label>
+              <label><span>Holat</span><select aria-label="Holat bo‘yicha filtrlash" value={teacherStatus} onChange={(event) => setTeacherStatus(event.target.value)}><option value="">Barchasi</option><option value="active">Faol</option><option value="inactive">Nofaol</option></select></label>
+              <label><span>Saralash</span><select aria-label="Jadvalni saralash" value={teacherSort} onChange={(event) => setTeacherSort(event.target.value)}><option value="">Asl tartib</option>{[['name', 'O‘qituvchi'], ['email', 'Email'], ['status', 'Holat']].flatMap(([field, label]) => [<option key={`${field}:asc`} value={`${field}:asc`}>{label} ↑</option>, <option key={`${field}:desc`} value={`${field}:desc`}>{label} ↓</option>])}</select></label>
+            </div>
+            <div className="table-filter-footer"><small>{visibleTeachers.length} / {visibleTeachersSource.length} ta natija</small><button type="button" disabled={!teacherName && !teacherEmail && !teacherStatus && !teacherSort} onClick={() => { setTeacherName(''); setTeacherEmail(''); setTeacherStatus(''); setTeacherSort('') }}>Filtrlarni tozalash</button></div>
+          </details>
           {firstLoad ? (
             <TableSkeleton groups={filteredGroups.length} />
           ) : teachers.length === 0 ? (
@@ -470,7 +495,7 @@ export default function AdminScheduleGrid() {
               icon={<PeopleAltRoundedIcon />}
               title="Hali o‘qituvchi hisobi yo‘q"
               description="Jadvalni shakllantirish uchun avval “Hisoblar” bo‘limidan o‘qituvchi yarating."
-              action={<Link to="/admin/accounts" className="inline-flex h-10 items-center rounded-xl bg-brand-600 px-4 text-sm font-semibold text-white shadow-glow transition hover:bg-brand-700 dark:hover:bg-brand-400">Hisob yaratish</Link>}
+              action={<Link to="/admin/accounts" className="inline-flex h-10 items-center rounded-xl bg-action-primary px-4 text-sm font-semibold text-white shadow-glow transition hover:bg-action-primary dark:hover:bg-brand-400">Hisob yaratish</Link>}
             />
           ) : visibleTeachers.length === 0 ? (
             <EmptyState
@@ -544,7 +569,7 @@ export default function AdminScheduleGrid() {
                     <tr key={teacher.id} className="group border-b border-slate-100 last:border-b-0 hover:bg-slate-50/70">
                       <th scope="row" className="sticky left-0 z-[1] border-r border-slate-200 bg-surface px-4 py-2.5 text-left group-hover:bg-slate-50">
                         <span className="flex items-center gap-3">
-                          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-brand-500 to-indigo-600 text-xs font-bold text-white">
+                          <span className="grid size-9 shrink-0 place-items-center rounded-full bg-gradient-to-br from-brand-500 to-action-primary text-xs font-bold text-white">
                             {teacher.name.slice(0, 1).toUpperCase()}
                           </span>
                           <span className="min-w-0">
@@ -575,7 +600,7 @@ export default function AdminScheduleGrid() {
                         const isPastOrToday = slotDateKey <= todayDateKey
                         const canClick = !busySlot && belongsToGroupFilter && (!isPastOrToday || Boolean(lesson))
 
-                        if (lessonsLoading || availabilityLoading) {
+                        if (teachersLoading || lessonsLoading || availabilityLoading) {
                           return (
                             <td key={`${day.value}-${period.number}`} className={`border-r border-slate-100 p-0.5 ${isToday ? 'bg-brand-50/30' : ''}`}>
                               <Skeleton className="h-9 w-full rounded-md" />

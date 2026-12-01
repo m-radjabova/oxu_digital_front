@@ -1,4 +1,4 @@
-export type Role = 'admin' | 'teacher' | 'student'
+export type Role = 'admin' | 'teacher' | 'student' | 'department_head'
 
 export interface Group {
   id: string
@@ -109,6 +109,7 @@ export interface User {
   role: Role
   group: Group | null
   isActive: boolean
+  managedDepartmentId?: string | null
   subjectIds?: string[]
   directionIds?: string[]
 }

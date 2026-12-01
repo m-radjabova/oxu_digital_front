@@ -1,11 +1,11 @@
 export type ButtonVariant = 'primary' | 'secondary' | 'soft' | 'ghost' | 'danger' | 'dangerSoft' | 'dangerGhost' | 'success' | 'telegram'
 export type ButtonSize = 'sm' | 'md' | 'lg'
 
-const BASE = 'inline-flex select-none items-center justify-center gap-2 rounded-xl font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-200 active:scale-[.985] disabled:cursor-not-allowed disabled:opacity-55 disabled:active:scale-100'
+const BASE = 'oxu-button relative isolate inline-flex select-none items-center justify-center gap-2 rounded-xl font-semibold transition-all duration-200 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-200 active:scale-[.985] disabled:cursor-not-allowed disabled:opacity-55 disabled:active:scale-100'
 
 const VARIANTS: Record<ButtonVariant, string> = {
-  primary: 'bg-action-primary text-white shadow-sm hover:bg-action-primary-hover',
-  secondary: 'border border-slate-200 bg-surface text-slate-700 shadow-sm hover:border-slate-300 hover:bg-slate-50',
+  primary: 'oxu-button-primary bg-action-primary text-white shadow-sm hover:bg-action-primary-hover',
+  secondary: 'oxu-button-secondary border border-slate-200 bg-surface text-slate-700 shadow-sm hover:border-slate-300 hover:bg-slate-50',
   soft: 'bg-brand-50 text-brand-700 hover:bg-brand-100',
   ghost: 'text-slate-600 hover:bg-slate-100 hover:text-slate-900',
   danger: 'bg-action-danger text-white shadow-sm hover:bg-action-danger-hover',

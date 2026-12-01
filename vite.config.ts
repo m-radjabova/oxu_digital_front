@@ -21,6 +21,11 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
     proxy: {
+      '/open-lessons': 'http://127.0.0.1:5050',
+      '/workspace': 'http://127.0.0.1:5050',
+      '/research': 'http://127.0.0.1:5050',
+      '/department-head': 'http://127.0.0.1:5050',
+      '/articles': 'http://127.0.0.1:5050',
       '/auth': 'http://127.0.0.1:5050',
       '/academic-structure': 'http://127.0.0.1:5050',
       '/attendance': 'http://127.0.0.1:5050',

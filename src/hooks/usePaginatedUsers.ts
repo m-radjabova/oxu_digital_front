@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from 'react'
+import { useCallback, useEffect, useRef, useState } from 'react'
 import { api } from '../lib/api'
 import type { User } from '../types'
 
@@ -27,7 +27,8 @@ export interface UserInput {
   name: string
   email: string
   password: string
-  role: 'teacher' | 'student'
+  role: 'teacher' | 'student' | 'department_head'
+  managedDepartmentId?: string
   groupId?: string
   subjectIds?: string[]
   directionIds?: string[]
@@ -36,7 +37,8 @@ export interface UserInput {
 export interface UserUpdateInput {
   name: string
   email: string
-  role: 'teacher' | 'student'
+  role: 'teacher' | 'student' | 'department_head'
+  managedDepartmentId?: string
   groupId?: string
   password?: string
   subjectIds?: string[]
@@ -46,50 +48,61 @@ export interface UserUpdateInput {
 const EMPTY_PAGE: UserPageResult = { items: [], page: 1, limit: PAGE_SIZE, total: 0, totalPages: 0 }
 
 export function usePaginatedUsers(
-  role: 'teacher' | 'student' | undefined,
+  role: 'teacher' | 'student' | 'department_head' | undefined,
   page: number,
-  filters: { facultyId?: string; departmentId?: string; directionId?: string; search?: string } = {},
+  filters: { facultyId?: string; departmentId?: string; directionId?: string; search?: string; isActive?: string } = {},
 ) {
   const params = new URLSearchParams({ page: String(page), limit: String(PAGE_SIZE) })
   if (role) params.set('role', role)
+  if (filters.isActive) params.set('isActive', filters.isActive)
   if (filters.facultyId) params.set('facultyId', filters.facultyId)
   if (filters.departmentId) params.set('departmentId', filters.departmentId)
   if (filters.directionId) params.set('directionId', filters.directionId)
   if (filters.search?.trim()) params.set('search', filters.search.trim())
   const path = `/users?${params}`
   const [data, setData] = useState<UserPageResult>(EMPTY_PAGE)
-  const [isLoading, setIsLoading] = useState(true)
+  const [loading, setLoading] = useState(true)
+  const [settledPath, setSettledPath] = useState('')
   const [error, setError] = useState('')
+  const requestSequence = useRef(0)
+  const currentPath = useRef(path)
 
   const refresh = useCallback(async () => {
-    setIsLoading(true)
+    if (currentPath.current !== path) return
+    const sequence = ++requestSequence.current
+    setLoading(true)
     setError('')
     try {
-      setData(await api<UserPageResult>(path))
+      const result = await api<UserPageResult>(path)
+      if (requestSequence.current === sequence) setData(result)
     } catch (requestError) {
-      setError(requestError instanceof Error ? requestError.message : 'Ma’lumotlarni yuklab bo‘lmadi.')
+      if (requestSequence.current === sequence) setError(requestError instanceof Error ? requestError.message : 'Ma’lumotlarni yuklab bo‘lmadi.')
     } finally {
-      setIsLoading(false)
+      if (requestSequence.current === sequence) {
+        setSettledPath(path)
+        setLoading(false)
+      }
     }
   }, [path])
 
   useEffect(() => {
-    let active = true
+    currentPath.current = path
+    const sequence = ++requestSequence.current
     async function loadPage() {
-      setIsLoading(true)
-      setError('')
       try {
         const result = await api<UserPageResult>(path)
-        if (active) setData(result)
+        if (requestSequence.current === sequence) { setData(result); setError('') }
       } catch (requestError) {
-        if (active) setError(requestError instanceof Error ? requestError.message : 'Ma’lumotlarni yuklab bo‘lmadi.')
+        if (requestSequence.current === sequence) setError(requestError instanceof Error ? requestError.message : 'Ma’lumotlarni yuklab bo‘lmadi.')
       } finally {
-        if (active) setIsLoading(false)
+        if (requestSequence.current === sequence) { setSettledPath(path); setLoading(false) }
       }
     }
     void loadPage()
-    return () => { active = false }
+    return () => { requestSequence.current += 1 }
   }, [path])
+
+  const isLoading = loading || settledPath !== path
 
   const createUser = useCallback(async (values: UserInput) => {
     const user = await api<User>('/users', { method: 'POST', body: JSON.stringify(values) })
@@ -109,5 +122,5 @@ export function usePaginatedUsers(
     return user
   }, [refresh])
 
-  return { data, isLoading, error, refresh, createUser, updateUser, setUserActive }
+  return { data, isLoading, error: settledPath === path ? error : '', refresh, createUser, updateUser, setUserActive }
 }

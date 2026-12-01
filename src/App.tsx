@@ -1,15 +1,17 @@
+import CalendarPage from './pages/CalendarPage'
 import { Suspense, lazy, useEffect } from 'react'
 import { Navigate, Route, Routes, useNavigate } from 'react-router-dom'
-import AuthProvider from './components/AuthProvider'
+import AuthProvider from './components/providers/AuthProvider'
 import ProtectedRoute from './components/ProtectedRoute'
-import AppLayout from './components/AppLayout'
+import AppLayout from './components/layout/AppLayout'
 import HomeRedirect from './components/HomeRedirect'
 import PageLoader from './components/PageLoader'
 import useToast from './hooks/useToast'
 import { API_ERROR_EVENT, type ApiErrorNotification } from './lib/api'
 
-const LoginPage = lazy(() => import('./pages/LoginPage'))
-const ResetPasswordPage = lazy(() => import('./pages/ResetPasswordPage'))
+const OpenLessonsPage = lazy(() => import('./pages/OpenLessonsPage'))
+const LoginPage = lazy(() => import('./pages/auth/LoginPage'))
+const ResetPasswordPage = lazy(() => import('./pages/auth/ResetPasswordPage'))
 const StatusPage = lazy(() => import('./pages/StatusPage'))
 const AdminOverviewPage = lazy(() => import('./pages/admin/OverviewPage'))
 const AdminDashboardPage = lazy(() => import('./pages/admin/DashboardPage'))
@@ -19,6 +21,12 @@ const SubjectsPage = lazy(() => import('./pages/admin/SubjectsPage'))
 const AcademicLoadPage = lazy(() => import('./pages/admin/AcademicLoadPage'))
 const StructurePage = lazy(() => import('./pages/admin/StructurePage'))
 const BuildingsPage = lazy(() => import('./pages/admin/BuildingsPage'))
+const ResearchDocumentsPage = lazy(() => import('./pages/teacher/ResearchDocumentsPage'))
+const ResearchRatingPage = lazy(() => import('./pages/teacher/ResearchRatingPage'))
+const ResearchReviewPage = lazy(() => import('./pages/admin/ResearchReviewPage'))
+const DocumentsPage = lazy(() => import('./pages/teacher/DocumentsPage'))
+const DepartmentLimitsPage = lazy(() => import('./pages/department/DepartmentLimitsPage'))
+const DepartmentDashboard = lazy(() => import('./pages/department/DepartmentDashboard'))
 const TeacherWorkloadPage = lazy(() => import('./pages/teacher/WorkloadPage'))
 const TeacherOverviewPage = lazy(() => import('./pages/teacher/OverviewPage'))
 const TeacherDashboardPage = lazy(() => import('./pages/teacher/DashboardPage'))
@@ -71,8 +79,11 @@ export default function App() {
               <Route element={<AppLayout />}>
                 <Route index element={<Navigate to="dashboard" replace />} />
                 <Route path="dashboard" element={<AdminOverviewPage />} />
+                <Route path="calendar" element={<CalendarPage />} />
                 <Route path="schedule" element={<Navigate to="groups" replace />} />
                 <Route path="schedule/:view" element={<AdminDashboardPage />} />
+                <Route path="research" element={<ResearchReviewPage />} />
+                <Route path="open-lessons" element={<OpenLessonsPage admin />} />
                 <Route path="accounts" element={<AccountsPage />} />
                 <Route path="groups" element={<GroupsPage />} />
                 <Route path="subjects" element={<SubjectsPage />} />
@@ -83,13 +94,36 @@ export default function App() {
                 <Route path="profile" element={<ProfilePage />} />
               </Route>
             </Route>
-            <Route path="/teacher" element={<ProtectedRoute roles={['teacher']} />}>
+            <Route path="/department_head" element={<ProtectedRoute roles={['department_head']} />}>
+              <Route element={<AppLayout />}>
+                <Route index element={<Navigate to="dashboard" replace />} />
+                <Route path="dashboard" element={<DepartmentDashboard />} />
+                <Route path="limits" element={<DepartmentLimitsPage />} />
+                <Route path="calendar" element={<CalendarPage />} />
+                <Route path="open-lessons" element={<OpenLessonsPage />} />
+                <Route path="my-teaching" element={<Navigate to="/teacher/dashboard" replace />} />
+                <Route path="schedule" element={<Navigate to="/teacher/schedule" replace />} />
+                <Route path="availability" element={<Navigate to="/teacher/availability" replace />} />
+                <Route path="workload" element={<Navigate to="/teacher/workload" replace />} />
+                <Route path="research-documents" element={<Navigate to="/teacher/research-documents" replace />} />
+                <Route path="research-rating" element={<Navigate to="/department_head/dashboard" replace />} />
+                <Route path="documents/*" element={<DocumentsPage />} />
+                <Route path="attendance/:lessonId" element={<AttendancePage />} />
+                <Route path="profile" element={<ProfilePage />} />
+              </Route>
+            </Route>
+            <Route path="/teacher" element={<ProtectedRoute roles={['teacher', 'department_head']} />}>
               <Route element={<AppLayout />}>
                 <Route index element={<Navigate to="dashboard" replace />} />
                 <Route path="dashboard" element={<TeacherOverviewPage />} />
+                <Route path="calendar" element={<CalendarPage />} />
                 <Route path="schedule" element={<TeacherDashboardPage />} />
                 <Route path="availability" element={<AvailabilityPage />} />
+                <Route path="open-lessons" element={<OpenLessonsPage />} />
                 <Route path="workload" element={<TeacherWorkloadPage />} />
+                <Route path="research-documents" element={<ResearchDocumentsPage />} />
+                <Route path="research-rating" element={<ResearchRatingPage />} />
+                <Route path="documents/*" element={<DocumentsPage />} />
                 <Route path="attendance/:lessonId" element={<AttendancePage />} />
                 <Route path="profile" element={<ProfilePage />} />
               </Route>
@@ -98,6 +132,7 @@ export default function App() {
               <Route element={<AppLayout />}>
                 <Route index element={<Navigate to="dashboard" replace />} />
                 <Route path="dashboard" element={<StudentOverviewPage />} />
+                <Route path="calendar" element={<CalendarPage />} />
                 <Route path="schedule" element={<StudentDashboardPage />} />
                 <Route path="attendance" element={<StudentAttendancePage />} />
                 <Route path="profile" element={<ProfilePage />} />

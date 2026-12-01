@@ -4,11 +4,10 @@ import ThemeContext, {
   type ResolvedTheme,
   type ThemeContextValue,
   type ThemePreference,
-} from '../context/ThemeContext'
+} from '../../context/ThemeContext'
 
 const DARK_QUERY = '(prefers-color-scheme: dark)'
 /** Brauzer paneli rangi (mobil) — sidebar foni bilan bir xil */
-const THEME_COLORS: Record<ResolvedTheme, string> = { light: '#2a2559', dark: '#1b1944' }
 
 function readPreference(): ThemePreference {
   try {
@@ -47,7 +46,8 @@ export default function ThemeProvider({ children }: { children: ReactNode }) {
 
   useLayoutEffect(() => {
     applyTheme(theme)
-    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', THEME_COLORS[theme])
+    const browserColor = getComputedStyle(document.documentElement).getPropertyValue('--color-sidebar-start').trim()
+    document.querySelector('meta[name="theme-color"]')?.setAttribute('content', browserColor || '#1E3A8A')
   }, [theme])
 
   // Boshqa tabda o'zgartirilsa shu tab ham ergashadi

@@ -16,7 +16,7 @@ export function Table({
 }) {
   return (
     <div className="min-w-0 max-w-full overflow-x-auto overscroll-x-contain">
-      <table className={`w-full ${minWidth} border-separate border-spacing-0 text-left text-sm`}>
+      <table className={`oxu-data-table w-full ${minWidth} border-separate border-spacing-0 text-left text-sm`}>
         {caption && <caption className="sr-only">{caption}</caption>}
         {children}
       </table>

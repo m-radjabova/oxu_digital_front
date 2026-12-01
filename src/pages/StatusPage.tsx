@@ -9,6 +9,7 @@ import useAuth from '../hooks/useAuth'
 
 type StatusCode = 401 | 403 | 500
 
+
 const STATUS_CONTENT: Record<StatusCode, {
   label: string
   title: string
@@ -17,27 +18,31 @@ const STATUS_CONTENT: Record<StatusCode, {
   iconClass: string
 }> = {
   401: {
-    label: 'QAYTA KIRISH KERAK',
-    title: 'Sessiyangiz tugagan bo‘lishi mumkin',
-    description: 'Davom etish uchun hisobingizga qayta kiring.',
+    label: 'TIZIMGA KIRISH',
+    title: 'Tizimga qayta kiring',
+    description:
+      'Xavfsizlik sababli tizimdan chiqib ketdingiz. Davom etish uchun qayta kiring.',
     icon: <LockOutlinedIcon sx={{ fontSize: 34 }} />,
     iconClass: 'bg-amber-50 text-amber-600 ring-amber-100',
   },
   403: {
-    label: 'KIRISH CHEKLANGAN',
-    title: 'Bu bo‘lim siz uchun yopiq',
-    description: 'Bosh sahifaga qayting. Kerak bo‘lsa, mas’ul xodimdan yordam so‘rang.',
+    label: 'RUXSAT YO‘Q',
+    title: 'Bu sahifaga kirish mumkin emas',
+    description:
+      'Sizda ushbu sahifani ko‘rish uchun ruxsat yo‘q. Agar bu xatolik deb o‘ylasangiz, mas’ul xodimga murojaat qiling.',
     icon: <HomeRoundedIcon sx={{ fontSize: 34 }} />,
     iconClass: 'bg-brand-50 text-brand-600 ring-brand-100',
   },
   500: {
-    label: 'BIR OZ KUTING',
-    title: 'Kutilmagan muammo yuz berdi',
-    description: 'So‘rovingizni hozir bajara olmadik. Birozdan keyin qayta urinib ko‘ring.',
+    label: 'VAQTINCHALIK MUAMMO',
+    title: 'Nimadir noto‘g‘ri ketdi',
+    description:
+      'Hozir tizimda vaqtinchalik muammo bor. Iltimos, birozdan keyin qayta urinib ko‘ring.',
     icon: <ErrorOutlineRoundedIcon sx={{ fontSize: 34 }} />,
     iconClass: 'bg-rose-50 text-rose-600 ring-rose-100',
   },
 }
+
 
 export default function StatusPage({ status }: { status: StatusCode }) {
   const navigate = useNavigate()
@@ -68,7 +73,7 @@ export default function StatusPage({ status }: { status: StatusCode }) {
         className="relative w-full max-w-xl rounded-[2rem] border border-white/80 bg-surface px-6 py-10 text-center shadow-pop sm:px-12 sm:py-12"
       >
         <div className="mx-auto flex w-fit items-center gap-2">
-          <span className="grid size-10 place-items-center rounded-xl bg-brand-600 text-lg font-black text-white shadow-glow">
+          <span className="grid size-10 place-items-center rounded-xl bg-action-primary text-lg font-black text-white shadow-glow">
             O
           </span>
           <span className="text-left text-sm font-extrabold tracking-wide text-slate-900">

@@ -1,3 +1,4 @@
+import TeacherFeedback from '../../components/research/TeacherFeedback'
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import EventNoteRoundedIcon from '@mui/icons-material/EventNoteRounded'
@@ -38,7 +39,7 @@ import { SkeletonRows } from '../../components/ui/Skeleton'
 
 export default function TeacherOverviewPage() {
   const { user } = useAuth()
-  const currentTime = useNow()
+  const currentTime = useNow(5_000)
   const now = useMemo(() => tashkentWallTime(currentTime), [currentTime])
   const weekStart = toDateKey(startOfWeek(now))
   const todayKey = toDateKey(now)
@@ -87,6 +88,7 @@ export default function TeacherOverviewPage() {
         aside={<NextLessonCard upcoming={upcoming} loading={firstLoad} />}
       />
 
+      <TeacherFeedback />
       <TelegramBanner />
 
       {error && (
@@ -140,6 +142,7 @@ export default function TeacherOverviewPage() {
                       </Link>
                     )
                   }
+                  if (status !== 'live') return <span className="text-xs font-medium text-slate-500">{status === 'done' ? 'Davomat vaqti tugagan' : 'Dars boshlanganda ochiladi'}</span>
                   return (
                     <Link
                       to={`/teacher/attendance/${lesson.id}?date=${todayKey}`}

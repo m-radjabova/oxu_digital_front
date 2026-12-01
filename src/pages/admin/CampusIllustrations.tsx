@@ -132,7 +132,7 @@ function IsoBuilding({ inactive }: { inactive: boolean }) {
 
       {/* kirish: eshik, soyabon, zina */}
       <path d="M82 90 98 82V84L82 92Z" fill="#f1e9d6" />
-      <path d="M84 84 96 78V62L84 68Z" fill="#35527e" stroke="#f1e9d6" strokeWidth="1" strokeLinejoin="round" />
+      <path d="M84 84 96 78V62L84 68Z" fill="var(--color-brand-700)" stroke="#f1e9d6" strokeWidth="1" strokeLinejoin="round" />
       <path d="M90 81V65" stroke="#f1e9d6" strokeWidth="0.7" />
       <path d="M81 68.5 99 59.5V63L81 72Z" fill="#6a4f3a" />
 
@@ -141,16 +141,16 @@ function IsoBuilding({ inactive }: { inactive: boolean }) {
       <path d="M60 60 120 30V32.5L60 62.5Z" fill="#e8d8b0" />
 
       {/* tom */}
-      <path d="M60 0 120 30 60 60 0 30Z" fill="#59668f" />
-      <path d="M60 6 108 30 60 54 12 30Z" fill="#7d8ab8" />
-      <path d="M60 14 92 30 60 46 28 30Z" fill="#a9b5de" opacity="0.9" />
+      <path d="M60 0 120 30 60 60 0 30Z" fill="var(--color-brand-600)" />
+      <path d="M60 6 108 30 60 54 12 30Z" fill="var(--color-brand-500)" />
+      <path d="M60 14 92 30 60 46 28 30Z" fill="var(--color-brand-300)" opacity="0.9" />
       <path d="M60 0 120 30 60 60 0 30Z" fill="none" stroke="#f3e9cf" strokeWidth="1.6" strokeLinejoin="round" />
 
       {/* tom ustidagi blok */}
       <path d="M48 26 60 32V40L48 34Z" fill="#cdb98a" />
       <path d="M60 32 72 26V34L60 40Z" fill="#b39f72" />
-      <path d="M60 20 72 26 60 32 48 26Z" fill="#8b97c4" />
-      <circle cx="60" cy="26" r="1.6" fill="#59668f" />
+      <path d="M60 20 72 26 60 32 48 26Z" fill="var(--color-brand-400)" />
+      <circle cx="60" cy="26" r="1.6" fill="var(--color-brand-600)" />
       <path d="M60 60V100" stroke="#a89368" strokeWidth="1" opacity="0.6" />
     </g>
   )
@@ -162,7 +162,7 @@ function Car({ x, y, rot, color }: { x: number; y: number; rot: number; color: s
   return (
     <g transform={`translate(${x} ${y}) rotate(${rot})`}>
       <rect x="-11" y="-5" width="22" height="10" rx="3.5" fill={color} stroke="#fff" strokeOpacity="0.7" strokeWidth="0.6" />
-      <rect x="-3" y="-4" width="8" height="8" rx="1.5" fill="#1e293b" opacity="0.8" />
+      <rect x="-3" y="-4" width="8" height="8" rx="1.5" fill="var(--color-brand-900)" opacity="0.8" />
       <rect x="9" y="-4" width="2" height="2" rx="0.6" fill="#fef3c7" />
       <rect x="9" y="2" width="2" height="2" rx="0.6" fill="#fef3c7" />
     </g>
@@ -226,20 +226,20 @@ export function CampusMap({
             <stop offset="1" stopColor="#bda26a" />
           </linearGradient>
           <linearGradient id="oxu-glassL" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#a9caf2" />
-            <stop offset="0.45" stopColor="#78a0da" />
-            <stop offset="0.46" stopColor="#5f87c6" />
-            <stop offset="1" stopColor="#47699f" />
+            <stop offset="0" stopColor="var(--color-brand-300)" />
+            <stop offset="0.45" stopColor="var(--color-brand-400)" />
+            <stop offset="0.46" stopColor="var(--color-brand-500)" />
+            <stop offset="1" stopColor="var(--color-brand-600)" />
           </linearGradient>
           <linearGradient id="oxu-glassR" x1="0" y1="0" x2="1" y2="1">
-            <stop offset="0" stopColor="#8fb0e0" />
-            <stop offset="0.45" stopColor="#6489c7" />
-            <stop offset="0.46" stopColor="#4f73ad" />
-            <stop offset="1" stopColor="#38557f" />
+            <stop offset="0" stopColor="var(--color-brand-400)" />
+            <stop offset="0.45" stopColor="var(--color-brand-500)" />
+            <stop offset="0.46" stopColor="var(--color-brand-500)" />
+            <stop offset="1" stopColor="var(--color-brand-700)" />
           </linearGradient>
           <radialGradient id="oxu-water" cx="0.4" cy="0.35" r="0.8">
             <stop offset="0" stopColor="#bfe6fb" />
-            <stop offset="1" stopColor="#5eb2e8" />
+            <stop offset="1" stopColor="var(--color-brand-400)" />
           </radialGradient>
           {['#5aa152', '#6bb25f', '#48894a'].map((c, i) => (
             <radialGradient id={`oxu-tree${i}`} key={i} cx="0.35" cy="0.3" r="0.8">
@@ -274,13 +274,13 @@ export function CampusMap({
             <path d={`M0 ${CY}H${MAP_W}M${CX} 0V${MAP_H}`} />
             <circle cx={CX} cy={CY} r="64" />
           </g>
-          <g stroke="#f8fafc" strokeOpacity="0.85" strokeWidth="1.4" strokeDasharray="8 8">
+          <g stroke="var(--color-brand-50)" strokeOpacity="0.85" strokeWidth="1.4" strokeDasharray="8 8">
             <path d={`M0 ${CY}H${MAP_W}M${CX} 0V${MAP_H}`} />
             <circle cx={CX} cy={CY} r="64" />
           </g>
         </g>
         {/* Piyodalar o'tish joylari */}
-        <g fill="#f8fafc" opacity="0.9">
+        <g fill="var(--color-brand-50)" opacity="0.9">
           {[0, 1, 2, 3, 4].map((i) => (
             <g key={i}>
               <rect x={CX - 11 + i * 4.8} y={CY - 142} width="2.6" height="24" rx="0.6" />
@@ -300,7 +300,7 @@ export function CampusMap({
         <circle cx={CX} cy={CY} r="31" fill="url(#oxu-water)" />
         <circle cx={CX} cy={CY} r="24" fill="none" stroke="#fff" strokeOpacity="0.55" strokeWidth="1" />
         <circle cx={CX} cy={CY} r="16" fill="none" stroke="#fff" strokeOpacity="0.5" strokeWidth="1" />
-        <circle cx={CX} cy={CY} r="8" fill="#e8f6ff" stroke="#fff" strokeWidth="1.5" />
+        <circle cx={CX} cy={CY} r="8" fill="var(--color-brand-100)" stroke="#fff" strokeWidth="1.5" />
         <g stroke="#fff" strokeWidth="1.8" strokeLinecap="round" fill="none">
           <path d={`M${CX} ${CY}V${CY - 20}`} />
           <path d={`M${CX} ${CY - 15}Q${CX - 7} ${CY - 17} ${CX - 10} ${CY - 6}`} />
@@ -324,7 +324,7 @@ export function CampusMap({
         {LAMPS.map((l, i) => (
           <g key={i}>
             <circle cx={l.x} cy={l.y} r="6" fill="#fef08a" opacity="0.28" />
-            <circle cx={l.x} cy={l.y} r="1.8" fill="#475569" />
+            <circle cx={l.x} cy={l.y} r="1.8" fill="var(--color-brand-700)" />
           </g>
         ))}
 
@@ -359,7 +359,7 @@ export function CampusMap({
                   <path
                     d="M0 30 60 0 120 30V70L60 100 0 70Z"
                     fill="rgba(124,92,255,0.08)"
-                    stroke="#6a4cf0"
+                    stroke="var(--color-brand-500)"
                     strokeWidth="2.5"
                     strokeLinejoin="round"
                     style={{ filter: 'drop-shadow(0 0 7px rgba(106,76,240,0.85))' }}
@@ -369,7 +369,7 @@ export function CampusMap({
               <path
                 d="M-12 80 60 44 132 80 60 116Z"
                 fill="none"
-                stroke="#6a4cf0"
+                stroke="var(--color-brand-500)"
                 strokeWidth="2"
                 strokeDasharray="4 4"
                 className="opacity-0 group-focus-visible:opacity-100"
@@ -395,7 +395,7 @@ export function CampusMap({
             >
               {isSelected && (
                 <g transform="translate(60 -23)">
-                  <path d="M0 0C-9-10-14-16-14-23a14 14 0 0 1 28 0C14-16 9-10 0 0Z" fill="#4c3fd0" stroke="#fff" strokeWidth="2" />
+                  <path d="M0 0C-9-10-14-16-14-23a14 14 0 0 1 28 0C14-16 9-10 0 0Z" fill="var(--color-brand-500)" stroke="#fff" strokeWidth="2" />
                   <circle cy="-23" r="5" fill="#fff" />
                 </g>
               )}
@@ -415,7 +415,7 @@ export function CampusMap({
                 d="M7 0 0 4h14zM1.5 5.5h2v5h-2zM6 5.5h2v5H6zM10.5 5.5h2v5h-2zM0 11.5h14V13H0z"
                 fill={isSelected ? '#fff' : '#4c3fd0'}
               />
-              <text x={x0 + 32} y={-5.5} fontSize="12.5" fontWeight="700" fill={isSelected ? '#fff' : '#25214f'} fontFamily="inherit">
+              <text x={x0 + 32} y={-5.5} fontSize="12.5" fontWeight="700" fill={isSelected ? '#fff' : 'var(--color-sidebar-end)'} fontFamily="inherit">
                 {label}
               </text>
               <circle cx={x0 + width - 15} cy={-10} r={9} fill={free ? '#22c55e' : '#94a3b8'} />
@@ -450,9 +450,9 @@ export function FacadeIllustration() {
     <svg viewBox="0 0 240 168" className="h-full w-full" role="img" aria-label="Bino fasadi">
       <defs>
         <linearGradient id="fc-sky" x1="0" y1="0" x2="0" y2="1">
-          <stop offset="0" stopColor="#8ec5f5" />
-          <stop offset="0.7" stopColor="#d6ecff" />
-          <stop offset="1" stopColor="#f3f9ff" />
+          <stop offset="0" stopColor="var(--color-brand-300)" />
+          <stop offset="0.7" stopColor="var(--color-brand-100)" />
+          <stop offset="1" stopColor="var(--color-brand-50)" />
         </linearGradient>
         <radialGradient id="fc-sun" cx="0.5" cy="0.5" r="0.5">
           <stop offset="0" stopColor="#fff7d1" stopOpacity="0.95" />
@@ -463,10 +463,10 @@ export function FacadeIllustration() {
           <stop offset="1" stopColor="#e3cd9d" />
         </linearGradient>
         <linearGradient id="fc-glass" x1="0" y1="0" x2="1" y2="1">
-          <stop offset="0" stopColor="#b3d2f5" />
-          <stop offset="0.45" stopColor="#7ea6de" />
-          <stop offset="0.46" stopColor="#6188c6" />
-          <stop offset="1" stopColor="#456a9f" />
+          <stop offset="0" stopColor="var(--color-brand-200)" />
+          <stop offset="0.45" stopColor="var(--color-brand-400)" />
+          <stop offset="0.46" stopColor="var(--color-brand-500)" />
+          <stop offset="1" stopColor="var(--color-brand-600)" />
         </linearGradient>
         <linearGradient id="fc-col" x1="0" y1="0" x2="1" y2="0">
           <stop offset="0" stopColor="#fbf6ea" />
@@ -494,7 +494,7 @@ export function FacadeIllustration() {
         <ellipse cx="34" cy="20" rx="10" ry="5" />
         <ellipse cx="150" cy="16" rx="16" ry="4.5" opacity="0.8" />
       </g>
-      <g stroke="#475569" strokeWidth="0.9" fill="none" strokeLinecap="round" opacity="0.7">
+      <g stroke="var(--color-brand-700)" strokeWidth="0.9" fill="none" strokeLinecap="round" opacity="0.7">
         <path d="M168 40q3-3 6 0q3-3 6 0" />
         <path d="M182 48q2.5-2.5 5 0q2.5-2.5 5 0" />
       </g>
@@ -517,10 +517,10 @@ export function FacadeIllustration() {
       <circle cx="40" cy="100" r="12" fill="#2f6a39" opacity="0.3" />
 
       {/* qanotlar tomi */}
-      <path d="M44 66 52 54H88L92 66Z" fill="#59668f" />
-      <path d="M148 66 152 54H188L196 66Z" fill="#59668f" />
-      <path d="M52 54H88L90 57H50Z" fill="#8d99c6" />
-      <path d="M152 54H188L190 57H150Z" fill="#8d99c6" />
+      <path d="M44 66 52 54H88L92 66Z" fill="var(--color-brand-600)" />
+      <path d="M148 66 152 54H188L196 66Z" fill="var(--color-brand-600)" />
+      <path d="M52 54H88L90 57H50Z" fill="var(--color-brand-400)" />
+      <path d="M152 54H188L190 57H150Z" fill="var(--color-brand-400)" />
 
       {/* qanotlar devori */}
       <rect x="44" y="66" width="52" height="72" fill="url(#fc-wall)" />
@@ -558,10 +558,10 @@ export function FacadeIllustration() {
       ))}
 
       {/* eshik */}
-      <path d="M115 132V116a5 5 0 0 1 10 0V132Z" fill="#3a557f" stroke="#f7efdb" strokeWidth="1.2" />
+      <path d="M115 132V116a5 5 0 0 1 10 0V132Z" fill="var(--color-brand-700)" stroke="#f7efdb" strokeWidth="1.2" />
       <path d="M120 111V132" stroke="#f7efdb" strokeWidth="0.9" />
-      <path d="M115 116a5 5 0 0 1 10 0" fill="none" stroke="#9fc0ee" strokeWidth="0.8" opacity="0.7" />
-      <rect x="112" y="108" width="16" height="2.2" rx="0.6" fill="#8d99c6" opacity="0" />
+      <path d="M115 116a5 5 0 0 1 10 0" fill="none" stroke="var(--color-brand-300)" strokeWidth="0.8" opacity="0.7" />
+      <rect x="112" y="108" width="16" height="2.2" rx="0.6" fill="var(--color-brand-400)" opacity="0" />
 
       {/* zina va yo'lak */}
       <rect x="88" y="133" width="64" height="3.5" fill="#f4ecd8" />
@@ -573,7 +573,7 @@ export function FacadeIllustration() {
 
       {/* bayroq */}
       <path d="M120 46V28" stroke="#6b7280" strokeWidth="1.2" />
-      <path d="M120 28h13l-3 4 3 4h-13Z" fill="#2f6fd6" />
+      <path d="M120 28h13l-3 4 3 4h-13Z" fill="var(--color-brand-500)" />
 
       {/* butalar */}
       {[52, 70, 88, 152, 170, 188].map((x, i) => (
@@ -587,8 +587,8 @@ export function FacadeIllustration() {
       {/* chiroqlar */}
       {[66, 174].map((x) => (
         <g key={x}>
-          <path d={`M${x} 160V146`} stroke="#475569" strokeWidth="1.4" />
-          <circle cx={x} cy="144" r="2.6" fill="#fef3c7" stroke="#475569" strokeWidth="0.8" />
+          <path d={`M${x} 160V146`} stroke="var(--color-brand-700)" strokeWidth="1.4" />
+          <circle cx={x} cy="144" r="2.6" fill="#fef3c7" stroke="var(--color-brand-700)" strokeWidth="0.8" />
         </g>
       ))}
 

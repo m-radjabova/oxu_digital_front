@@ -23,7 +23,7 @@ import {
 } from '../utils/lessons'
 import Modal from './ui/Modal'
 import ConfirmDialog from './ui/ConfirmDialog'
-import Button from './ui/Button'
+import Button, { Spinner } from './ui/Button'
 import Badge from './ui/Badge'
 import MultiSelect from './ui/MultiSelect'
 import { FormField } from './ui/Field'
@@ -96,8 +96,11 @@ export default function LessonDialog({
   const [roomsLoadedQuery, setRoomsLoadedQuery] = useState('')
   const [roomLoadFailure, setRoomLoadFailure] = useState<{ query: string; error: string } | null>(null)
   const [roomRefreshVersion, setRoomRefreshVersion] = useState(0)
-  const [subjectLoads, setSubjectLoads] = useState<SubjectLoadSummary[]>([])
-  const [subjectLoadError, setSubjectLoadError] = useState('')
+  const [subjectLoadResult, setSubjectLoadResult] = useState<{ key: string; loads: SubjectLoadSummary[]; error: string } | null>(null)
+  const subjectLoadGroups = selectedGroupIds.join(',')
+  const subjectLoadKey = selectedSubjectId && subjectLoadGroups ? `${selectedSubjectId}:${subjectLoadGroups}` : ''
+  const subjectLoads = subjectLoadResult?.key === subjectLoadKey ? subjectLoadResult.loads : []
+  const subjectLoadError = subjectLoadResult?.key === subjectLoadKey ? subjectLoadResult.error : ''
   // Nofaol guruh/o‘qituvchi faqat mavjud darsni tahrirlashda ko‘rinadi, yangi darsga tanlanmaydi.
   const selectableGroups = useMemo(
     () => groups.filter(
@@ -184,16 +187,13 @@ export default function LessonDialog({
 
   useEffect(() => {
     let active = true
-    if (!selectedSubjectId || !selectedGroupIds.length) {
-      setSubjectLoads([]); setSubjectLoadError('')
-      return () => { active = false }
-    }
-    const params = new URLSearchParams({ groupIds: selectedGroupIds.join(',') })
+    if (!subjectLoadKey) return () => { active = false }
+    const params = new URLSearchParams({ groupIds: subjectLoadGroups })
     api<SubjectLoadSummary[]>(`/subjects/${selectedSubjectId}/load-summary?${params}`)
-      .then((result) => { if (active) { setSubjectLoads(result); setSubjectLoadError('') } })
-      .catch((requestError) => { if (active) { setSubjectLoads([]); setSubjectLoadError(requestError instanceof Error ? requestError.message : 'Fan yuklamasini yuklab bo‘lmadi.') } })
+      .then((loads) => { if (active) setSubjectLoadResult({ key: subjectLoadKey, loads, error: '' }) })
+      .catch((requestError) => { if (active) setSubjectLoadResult({ key: subjectLoadKey, loads: [], error: requestError instanceof Error ? requestError.message : 'Fan yuklamasini yuklab bo‘lmadi.' }) })
     return () => { active = false }
-  }, [selectedGroupIds, selectedSubjectId])
+  }, [selectedSubjectId, subjectLoadGroups, subjectLoadKey])
 
   useEffect(() => subscribeToRealtime((event) => {
     if (
@@ -585,7 +585,7 @@ export default function LessonDialog({
                 error={errors.roomId?.message}
                 hint={
                   roomsLoading
-                    ? 'Xonalar yangilanmoqda…'
+                    ? <span role="status" aria-label="Xonalar yangilanmoqda" className="inline-flex text-brand-600"><Spinner /></span>
                     : selectedBuildingId && !availableRooms.length
                       ? 'Bu binoda tanlangan vaqt va dars turiga mos bo‘sh xona yo‘q.'
                       : selectedBuilding

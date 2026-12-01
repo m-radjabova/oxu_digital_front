@@ -1,3 +1,4 @@
+import { MiniBar } from '../../components/charts/Charts'
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import TodayRoundedIcon from '@mui/icons-material/TodayRounded'
@@ -244,12 +245,7 @@ export default function StudentOverviewPage() {
                             </span>
                             <span className="shrink-0 font-bold text-slate-500">{percent}%</span>
                           </div>
-                          <div className="mt-1.5 h-2 overflow-hidden rounded-full bg-slate-100">
-                            <span
-                              className="block h-full rounded-full transition-all duration-700"
-                              style={{ width: `${percent}%`, backgroundColor: subjectColor(subject.color) }}
-                            />
-                          </div>
+                          <div className="mt-1.5"><MiniBar value={percent} color={subjectColor(subject.color)} height={8} title={subject.name} /></div>
                         </li>
                       )
                     })}

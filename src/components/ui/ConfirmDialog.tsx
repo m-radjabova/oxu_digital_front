@@ -59,6 +59,7 @@ export default function ConfirmDialog({
       open={open}
       onClose={loading ? () => {} : onClose}
       size="sm"
+      placement="center"
       ariaLabel={title}
       panelClassName="overflow-hidden"
     >

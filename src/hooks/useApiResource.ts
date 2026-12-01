@@ -25,6 +25,7 @@ function shouldRefresh(path: string, event: RealtimeEvent) {
 export default function useApiResource<T>(path: string, enabled = true) {
   const [data, setData] = useState<T[]>([])
   const [isLoading, setIsLoading] = useState(enabled)
+  const [settledPath, setSettledPath] = useState('')
   const [error, setError] = useState('')
   const requestSequence = useRef(0)
 
@@ -46,7 +47,10 @@ export default function useApiResource<T>(path: string, enabled = true) {
         setError(requestError instanceof Error ? requestError.message : 'Ma’lumotlarni yuklab bo‘lmadi.')
       }
     } finally {
-      if (requestSequence.current === sequence) setIsLoading(false)
+      if (requestSequence.current === sequence) {
+        setSettledPath(path)
+        setIsLoading(false)
+      }
     }
   }, [enabled, path])
 
@@ -81,5 +85,13 @@ export default function useApiResource<T>(path: string, enabled = true) {
     })
   }, [enabled, path, refresh])
 
-  return { data, isLoading, error, refresh }
+  const replaceData = useCallback((items: T[]) => {
+    requestSequence.current += 1
+    setData(items)
+    setSettledPath(path)
+    setError('')
+    setIsLoading(false)
+  }, [path])
+
+  return { data, isLoading: enabled && (isLoading || settledPath !== path), error, refresh, replaceData }
 }

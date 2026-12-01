@@ -20,7 +20,7 @@ export function useTeacherAvailability(enabled = true, query: TeacherAvailabilit
   if (query.teacherIds) params.set('teacherIds', query.teacherIds)
   const search = params.toString()
   const path = search ? `/teacher-availability?${search}` : '/teacher-availability'
-  const { data, isLoading, error, refresh } = useApiResource<TeacherAvailability>(path, enabled)
+  const { data, isLoading, error, refresh, replaceData } = useApiResource<TeacherAvailability>(path, enabled)
 
   const addBusySlot = useCallback(async (values: TeacherAvailabilityInput) => {
     const slot = await api<TeacherAvailability>('/teacher-availability', {
@@ -36,5 +36,5 @@ export function useTeacherAvailability(enabled = true, query: TeacherAvailabilit
     await refresh()
   }, [refresh])
 
-  return { data, isLoading, error, refresh, addBusySlot, removeBusySlot }
+  return { data, isLoading, error, refresh, replaceData, addBusySlot, removeBusySlot }
 }

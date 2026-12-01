@@ -3,7 +3,7 @@ import { useId } from 'react'
 /* ---------- Vektor illyustratsiya: ochiq kitob, bitiruvchi qalpoqchasi, kitoblar va globus ---------- */
 
 /** Bo'lim sarlavhasi fon rangi bilan bir xil */
-const KNOWLEDGE_BG = '#221f4f'
+const KNOWLEDGE_BG = 'var(--color-sidebar-end)'
 
 const PAGE_LINES = [108, 116, 124, 132]
 

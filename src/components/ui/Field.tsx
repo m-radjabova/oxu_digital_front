@@ -7,6 +7,8 @@ export function FormField({
   error,
   hint,
   required,
+  showRequirement = false,
+  automatic = false,
   icon,
   className = '',
   children,
@@ -14,7 +16,9 @@ export function FormField({
   label: string
   htmlFor?: string
   error?: string
-  hint?: string
+  hint?: ReactNode
+  showRequirement?: boolean
+  automatic?: boolean
   required?: boolean
   icon?: ReactNode
   className?: string
@@ -26,6 +30,7 @@ export function FormField({
         {icon && <span className="mr-1 inline-flex text-brand-700 [&>svg]:size-4" aria-hidden="true">{icon}</span>}
         {label}
         {required && <span className="text-rose-500" aria-hidden="true">*</span>}
+        {showRequirement && <span className={`ml-auto shrink-0 text-[11px] font-normal ${required ? 'text-rose-600' : 'text-slate-500'}`}>{automatic ? 'Avtomatik' : required ? 'Majburiy' : 'Ixtiyoriy'}</span>}
       </span>
       {children}
       {error ? (

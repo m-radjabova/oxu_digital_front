@@ -1,3 +1,6 @@
+import PageSizeSelect from '../../components/ui/PageSizeSelect'
+import { useColumnTable } from '../../hooks/useColumnTable'
+import TableFilters from '../../components/ui/TableFilters'
 import FilterSelect from '../../components/ui/FilterSelect'
 import MetricCard from '../../components/ui/MetricCard'
 import AccountTreeRoundedIcon from '@mui/icons-material/AccountTreeRounded'
@@ -70,7 +73,7 @@ export default function GroupsPage() {
     () => [...new Set(groups.map((group) => group.year))].sort((a, b) => a - b),
     [groups],
   )
-  const filtered = useMemo(() => {
+  const filteredSource = useMemo(() => {
     const normalizedQuery = query.trim().toLowerCase()
     return groups.filter((group) => {
       const isActive = group.isActive !== false
@@ -84,6 +87,9 @@ export default function GroupsPage() {
       )
     })
   }, [groups, query, yearFilter, statusFilter, facultyFilter])
+  const tableModel = useColumnTable(filteredSource, [{id:'name',label:'Guruh',value:r=>r.name},{id:'year',label:'Kurs',value:r=>r.year,kind:'select'},{id:'direction',label:'Yo‘nalish',value:r=>r.direction?.name||'—',kind:'select'},{id:'status',label:'Holat',value:r=>r.isActive===false?'Nofaol':'Faol',kind:'select'}], ()=>setPage(1))
+  const filtered = tableModel.rows
+
   const totalPages = Math.max(1, Math.ceil(filtered.length / pageSize))
   const currentPage = Math.min(page, totalPages)
   const visibleGroups = filtered.slice((currentPage - 1) * pageSize, currentPage * pageSize)
@@ -158,6 +164,7 @@ export default function GroupsPage() {
 
   return (
     <div className="mx-auto w-full max-w-[1600px] px-3 pb-5 sm:px-4 lg:px-5 lg:pb-6">
+
       <PageHeading
         eyebrow="Ta’lim tuzilmasi"
         title="Guruhlar"
@@ -239,7 +246,7 @@ export default function GroupsPage() {
           </div>
         )}
 
-        {isLoading && groups.length === 0 ? (
+        <TableFilters model={tableModel} />{isLoading && groups.length === 0 ? (
           <Table caption="Guruhlar yuklanmoqda">
             <GroupsTableHead />
             <TableSkeleton rows={6} columns={COLUMNS} />
@@ -344,7 +351,7 @@ export default function GroupsPage() {
             )}
           </p>
         </div>
-        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 px-5 py-4 sm:px-6"><label className="flex items-center gap-2 text-xs font-medium text-slate-500">Sahifada: <select className={`${inputBase} h-9 w-20`} value={pageSize} onChange={(event) => { setPageSize(Number(event.target.value)); setPage(1) }}><option value={10}>10 ta</option><option value={20}>20 ta</option><option value={50}>50 ta</option></select></label><Pagination page={currentPage} totalPages={totalPages} total={filtered.length} limit={pageSize} onPageChange={setPage} /></div>
+        <div className="flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 px-5 py-4 sm:px-6"><label className="flex items-center gap-2 text-xs font-medium text-slate-500">Sahifada: <PageSizeSelect value={pageSize} onChange={(event) => { setPageSize(Number(event.target.value)); setPage(1) }}><option value={10}>10 ta</option><option value={20}>20 ta</option><option value={50}>50 ta</option></PageSizeSelect></label><Pagination page={currentPage} totalPages={totalPages} total={filtered.length} limit={pageSize} onPageChange={setPage} /></div>
       </Card>
 
       {isCreating && (

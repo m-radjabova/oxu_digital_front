@@ -15,6 +15,9 @@ import { buttonClass } from './ui/buttonStyles'
 import Modal from './ui/Modal'
 
 const BENEFITS: Record<Role, { icon: typeof TelegramIcon; title: string; text: string }[]> = {
+  department_head: [
+    { icon: ShieldRoundedIcon, title: 'Xavfsiz kirish', text: 'Hisobingizni Telegram bilan bog‘lang.' },
+  ],
   admin: [
     { icon: NotificationsActiveRoundedIcon, title: 'Tezkor bildirishnomalar', text: 'Jadvaldagi o‘zgarishlar haqida darhol xabar oling.' },
     { icon: CalendarMonthRoundedIcon, title: 'Jadval doim yoningizda', text: 'Telegram’dan chiqmasdan jadvalni ko‘ring.' },
@@ -63,8 +66,8 @@ export default function TelegramConnectPrompt() {
   if (!user) return null
 
   return (
-    <Modal open={promptOpen} onClose={closePrompt} size="md" ariaLabel="Telegram botga ulanish">
-      <div className="theme-fixed relative overflow-hidden rounded-t-3xl bg-gradient-to-br from-sky-400 via-sky-500 to-blue-600 px-6 pb-8 pt-9 text-center text-white">
+    <Modal open={promptOpen} onClose={closePrompt} placement="center" size="md" scrollable ariaLabel="Telegram botga ulanish">
+      <div className="theme-fixed relative overflow-hidden rounded-t-3xl bg-gradient-to-br from-sky-400 via-sky-500 to-action-primary px-6 pb-8 pt-9 text-center text-white">
         <div className="auth-dots pointer-events-none absolute inset-0 opacity-40" aria-hidden="true" />
         <div className="pointer-events-none absolute -left-10 -top-16 size-48 rounded-full bg-white/15 blur-2xl" aria-hidden="true" />
         <div className="pointer-events-none absolute -bottom-20 -right-10 size-56 rounded-full bg-indigo-400/30 blur-2xl" aria-hidden="true" />

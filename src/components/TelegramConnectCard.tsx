@@ -75,7 +75,7 @@ export default function TelegramConnectCard() {
             )}
           </div>
         )}
-        {user?.role === 'teacher' && status && !isLoading && !error && (
+        {(user?.role === 'teacher' || user?.role === 'department_head') && status && !isLoading && !error && (
           <div className={`mt-4 flex items-start gap-3 rounded-2xl border p-4 ${
             status.lessonReminder?.enabled ? 'border-sky-200 bg-sky-50/70' : 'border-slate-200 bg-slate-50'
           }`}>
@@ -101,7 +101,7 @@ export default function TelegramConnectCard() {
       <ConfirmDialog
         open={confirmUnlink}
         title="Telegram akkauntini uzasizmi?"
-        description={user?.role === 'teacher'
+        description={(user?.role === 'teacher' || user?.role === 'department_head')
           ? 'Uzilgandan keyin Telegram dars eslatmalari kelmaydi va botdagi OXU bo‘limlariga kira olmaysiz. Keyin profildan qayta ulash mumkin.'
           : 'Uzilgandan keyin botdagi OXU bo‘limlariga kira olmaysiz. Keyin profildan qayta ulash mumkin.'}
         confirmLabel="Uzish"

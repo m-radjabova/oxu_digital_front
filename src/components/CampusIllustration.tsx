@@ -6,7 +6,7 @@ const COLUMNS = [93.5, 110.5, 127.5, 144.5, 161.5, 178.5] // markaz (136) atrofi
 const WINDOW_X = [42, 59, 76] // chap qanot; o'ng qanot 272 - x
 
 /** Sidebar fon rangi bilan bir xil */
-const CAMPUS_BG = '#28235a'
+const CAMPUS_BG = 'var(--color-sidebar-start)'
 
 function ArchWindow({ cx, bg }: { cx: number; bg: string }) {
   return (

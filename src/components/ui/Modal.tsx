@@ -42,7 +42,7 @@ export default function Modal({
   eyebrow,
   icon,
   size = 'md',
-  placement = 'center',
+  placement = 'right',
   ariaLabel,
   panelClassName = '',
   scrollable = false,
@@ -83,8 +83,8 @@ export default function Modal({
     <div
       className={
         isDrawer
-          ? 'fixed inset-0 z-[100] flex justify-end overflow-hidden bg-[#0f0c2d]/60 backdrop-blur-sm animate-fade-in'
-          : 'fixed inset-0 z-[100] flex items-end justify-center overflow-y-auto bg-[#0f0c2d]/60 px-0 pb-0 pt-10 backdrop-blur-sm animate-fade-in sm:items-center sm:p-6'
+          ? 'fixed inset-0 z-[100] flex justify-end overflow-hidden bg-[var(--color-sidebar-end)]/60 backdrop-blur-sm animate-fade-in'
+          : 'fixed inset-0 z-[100] flex items-end justify-center overflow-y-auto bg-[var(--color-sidebar-end)]/60 px-0 pb-0 pt-10 backdrop-blur-sm animate-fade-in sm:items-center sm:p-6'
       }
       role="presentation"
       onMouseDown={(event) => {
@@ -99,8 +99,8 @@ export default function Modal({
         tabIndex={-1}
         className={
           isDrawer
-            ? `fixed inset-y-0 right-0 flex h-full h-[100dvh] w-full flex-col border-l border-surface/60 bg-surface shadow-2xl outline-none animate-slide-in-right sm:rounded-l-3xl overflow-hidden ${DRAWER_SIZES[size]} ${panelClassName}`
-            : `w-full ${CENTER_SIZES[size]} mt-auto animate-scale-in rounded-t-3xl border border-surface/60 bg-surface shadow-pop outline-none sm:my-auto sm:rounded-3xl ${scrollable ? 'flex max-h-[90dvh] flex-col overflow-hidden' : ''} ${panelClassName}`
+            ? `oxu-modal-panel fixed inset-y-0 right-0 flex h-full h-[100dvh] w-full flex-col border-l border-surface/60 bg-surface shadow-2xl outline-none animate-slide-in-right sm:rounded-l-3xl overflow-hidden ${DRAWER_SIZES[size]} ${panelClassName}`
+            : `oxu-modal-panel w-full ${CENTER_SIZES[size]} mt-auto isolate overflow-hidden animate-scale-in rounded-t-3xl border border-surface/60 bg-surface shadow-pop outline-none sm:my-auto sm:rounded-3xl ${scrollable ? 'flex max-h-[90dvh] flex-col overflow-hidden' : ''} ${panelClassName}`
         }
       >
         {(title || eyebrow || description) && (
@@ -125,7 +125,7 @@ export default function Modal({
                   </span>
                 )}
                 {title && (
-                  <h2 className="mt-0.5 text-xl font-bold tracking-tight text-slate-900 sm:text-2xl">
+                  <h2 className="mt-0.5 text-lg font-bold tracking-tight text-slate-900 sm:text-xl">
                     {title}
                   </h2>
                 )}

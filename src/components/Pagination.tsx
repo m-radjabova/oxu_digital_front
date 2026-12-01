@@ -60,7 +60,7 @@ export default function Pagination({
                 type="button"
                 className={`grid size-9 place-items-center rounded-xl text-xs font-semibold transition ${
                   item === page
-                    ? 'bg-brand-600 text-white shadow-glow'
+                    ? 'bg-action-primary text-white shadow-glow'
                     : 'border border-transparent text-slate-600 hover:border-slate-200 hover:bg-slate-50'
                 }`}
                 aria-current={item === page ? 'page' : undefined}

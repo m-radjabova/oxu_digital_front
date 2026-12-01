@@ -16,7 +16,7 @@ export default function TelegramBanner({ className = '' }: { className?: string 
       <div className="relative flex flex-col gap-4 sm:flex-row sm:items-center">
         <span className="relative grid size-12 shrink-0 place-items-center">
           <span className="absolute inset-0 rounded-2xl bg-sky-400/30 animate-pulse-ring" aria-hidden="true" />
-          <span className="relative grid size-12 place-items-center rounded-2xl bg-gradient-to-br from-sky-400 to-blue-600 text-white shadow-[0_10px_24px_-10px_rgb(14_165_233/0.8)]">
+          <span className="relative grid size-12 place-items-center rounded-2xl bg-gradient-to-br from-sky-400 to-action-primary text-white shadow-[0_10px_24px_-10px_rgb(14_165_233/0.8)]">
             <TelegramIcon sx={{ fontSize: 26 }} />
           </span>
         </span>

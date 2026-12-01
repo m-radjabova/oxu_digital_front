@@ -48,11 +48,11 @@ export default function PageLoader({ label = 'Sahifa yuklanmoqda...' }: { label?
         <div
           className="absolute inset-0 opacity-70 [mask-image:radial-gradient(circle_at_center,black,transparent_65%)]"
           style={{
-            backgroundImage: 'radial-gradient(rgba(91,70,201,0.18) 1px, transparent 1px)',
+            backgroundImage: 'radial-gradient(rgba(37,99,235,0.16) 1px, transparent 1px)',
             backgroundSize: '22px 22px',
           }}
         />
-        <div className="absolute left-1/2 top-1/2 size-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-violet-300/25 blur-3xl" />
+        <div className="absolute left-1/2 top-1/2 size-[420px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-brand-300/25 blur-3xl" />
         <div className="absolute -bottom-32 -right-24 size-80 rounded-full bg-sky-200/30 blur-3xl" />
       </div>
 
@@ -65,7 +65,7 @@ export default function PageLoader({ label = 'Sahifa yuklanmoqda...' }: { label?
             style={{ animationDelay: '1.4s' }}
             aria-hidden="true"
           />
-          <span className="relative grid size-24 place-items-center overflow-hidden rounded-[2rem] bg-gradient-to-br from-[#2a2559] via-[#3a2f86] to-[#5b46c9] shadow-[0_24px_50px_-18px_rgba(58,47,134,0.8)] ring-1 ring-white/20">
+          <span className="relative grid size-24 place-items-center overflow-hidden rounded-[2rem] bg-gradient-to-br from-[var(--color-sidebar-start)] via-[var(--color-action-primary)] to-[var(--color-action-primary)] shadow-[0_24px_50px_-18px_rgba(30,58,138,0.65)] ring-1 ring-white/20">
             <span className="absolute inset-0 bg-gradient-to-b from-white/20 to-transparent" aria-hidden="true" />
             <svg viewBox="0 0 64 64" className="relative size-14 text-white" fill="none" aria-hidden="true">
               <g stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round">
@@ -84,14 +84,14 @@ export default function PageLoader({ label = 'Sahifa yuklanmoqda...' }: { label?
           </span>
         </div>
 
-        <p className="mt-7 font-display text-xl font-extrabold tracking-tight text-[#25214f] dark:text-slate-900">
+        <p className="mt-7 font-display text-xl font-extrabold tracking-tight text-[var(--color-sidebar-end)] dark:text-slate-900">
           OXU <span className="text-brand-600">Digital</span>
         </p>
         <p className="mt-1.5 text-sm text-slate-500">{label}</p>
 
         {/* Cheksiz progress chizig'i */}
         <div className="mt-5 h-1 w-40 overflow-hidden rounded-full bg-slate-200/80" aria-hidden="true">
-          <div className="oxu-bar h-full w-1/3 rounded-full bg-gradient-to-r from-brand-500 via-violet-400 to-indigo-500" />
+          <div className="oxu-bar h-full w-1/3 rounded-full bg-gradient-to-r from-brand-500 via-sky-400 to-brand-700" />
         </div>
       </div>
     </main>

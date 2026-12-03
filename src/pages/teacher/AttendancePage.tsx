@@ -69,7 +69,7 @@ export default function AttendancePage() {
     try {
       const result = await api<AttendanceDetails>(
         `/attendance/lessons/${lessonId}?date=${encodeURIComponent(date)}`,
-        { dedupe: !fresh },
+        { dedupe: !fresh, localForbidden: true },
       )
       if (loadSequence.current !== sequence) return
       setDetails(result)
@@ -125,6 +125,7 @@ export default function AttendancePage() {
     try {
       await api(`/attendance/lessons/${lessonId}`, {
         method: 'POST',
+        localForbidden: true,
         body: JSON.stringify({
           date: details.date,
           note,
@@ -136,6 +137,7 @@ export default function AttendancePage() {
       })
       const saved = await api<AttendanceDetails>(
         `/attendance/lessons/${lessonId}?date=${encodeURIComponent(details.date)}`,
+        { localForbidden: true },
       )
       setDetails(saved)
       toast.success('Davomat saqlandi. Endi uni o‘zgartirib bo‘lmaydi.', 'Davomat')
@@ -161,6 +163,7 @@ export default function AttendancePage() {
   const period = details && getPeriod(details.lesson.period)
   const open = Boolean(period && details && now.getTime() >= new Date(`${details.date}T${period.start}:00+05:00`).getTime() && now.getTime() < new Date(`${details.date}T${period.end}:00+05:00`).getTime())
   const blocked = attendanceTaken || isSaving || !open
+  const unrecorded = !attendanceTaken && !open
   function setAll(status: AttendanceStatus) { if (!blocked) setStatuses(Object.fromEntries(students.map((student) => [student.id, status]))) }
   function copyPrevious() {
     const entries = details?.previousAttendance?.entries || []
@@ -187,17 +190,17 @@ export default function AttendancePage() {
       </Card>
       <div className="mb-5 grid grid-cols-2 gap-4 xl:grid-cols-[1fr_1fr_1fr_1.2fr]" aria-live="polite">
         <StatCard icon={<GroupsRoundedIcon />} value={rows.length} label="Jami talabalar" tone="brand" />
-        <StatCard icon={<CheckRoundedIcon />} value={present} label="Qatnashdi" tone="success" />
-        <StatCard icon={<CloseRoundedIcon />} value={absent} label="Qatnashmadi" tone="danger" />
-        <Card className="flex items-center gap-4 p-4 sm:p-5"><ProgressRing value={percent} size={80} stroke={8} color="var(--color-brand-600)" label={<b>{percent}%</b>} /><div><h2 className="font-bold text-slate-900">Davomat foizi</h2><p className="mt-1 text-xs text-slate-500">Tanlangan dars bo‘yicha</p></div></Card>
+        <StatCard icon={<CheckRoundedIcon />} value={unrecorded ? '—' : present} label="Qatnashdi" tone="success" />
+        <StatCard icon={<CloseRoundedIcon />} value={unrecorded ? '—' : absent} label="Qatnashmadi" tone="danger" />
+        <Card className="flex items-center gap-4 p-4 sm:p-5"><ProgressRing value={percent} size={80} stroke={8} color="var(--color-brand-600)" label={<b>{unrecorded ? '—' : `${percent}%`}</b>} /><div><h2 className="font-bold text-slate-900">Davomat foizi</h2><p className="mt-1 text-xs text-slate-500">Tanlangan dars bo‘yicha</p></div></Card>
       </div>
-      {!attendanceTaken && !open && <div role="status" className="mb-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">Dars vaqti tugadi. Davomatni saqlash mumkin emas.</div>}
+      {!attendanceTaken && !open && <div role="status" className="mb-5 rounded-xl border border-amber-200 bg-amber-50 px-4 py-3 text-sm text-amber-800">{period && details && now.getTime() < new Date(`${details.date}T${period.start}:00+05:00`).getTime() ? `Davomat hali ochilmagan. Dars ${periodRange(details.lesson.period)} da boshlanadi (Toshkent vaqti).` : `Dars vaqti tugadi (${periodRange(details!.lesson.period)}, Toshkent vaqti). Davomatni saqlash mumkin emas.`}</div>}
       {details.attendance && <div className="mb-5 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 text-sm text-emerald-800">Davomat saqlangan · {formatDateTime(details.attendance.takenAt)}. Saqlangan davomatni o‘zgartirib bo‘lmaydi.</div>}
       <div className="grid items-start gap-5 xl:grid-cols-[minmax(0,2.2fr)_minmax(300px,1fr)]">
         <Card className="overflow-hidden">
           <div className="flex flex-wrap items-center justify-between gap-3 p-3 sm:p-4"><h2 className="text-lg font-bold text-slate-900">Talabalar ro‘yxati ({rows.length})</h2><div className="relative w-full sm:max-w-xs"><SearchRoundedIcon sx={{ fontSize: 20 }} className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" /><input aria-label="Talaba bo‘yicha qidirish" className={`filter-search ${inputClass} mt-0 h-10 pl-10`} placeholder="Talaba bo‘yicha qidirish..." value={query} onChange={(e) => setQuery(e.target.value)} /></div></div>
           <div className="max-h-[520px] overflow-auto">
-          <><TableFilters model={tableModel} /><Table minWidth="min-w-[620px]" caption="Talabalar davomati"><thead className="sticky top-0 z-10"><tr><Th><input type="checkbox" className="size-4 accent-brand-600" aria-label="Barchani qatnashdi deb belgilash" disabled={blocked || !rows.length} checked={rows.length > 0 && present === rows.length} ref={(el) => { if (el) el.indeterminate = present > 0 && present < rows.length }} onChange={(e) => setAll(e.target.checked ? 'present' : 'absent')} /></Th><Th>№</Th><Th icon={<PersonRoundedIcon />}>F.I.O.</Th><Th icon={<GroupsRoundedIcon />}>Guruh</Th><Th icon={<VerifiedRoundedIcon />}>Status</Th></tr></thead><tbody>{visible.map((student, index) => <Tr key={student.id}><Td><input type="checkbox" className="size-4 cursor-pointer accent-brand-600 disabled:cursor-default" aria-label={`${student.name}: qatnashdi`} disabled={blocked} checked={student.status === 'present'} onChange={(e) => setStatuses((current) => ({ ...current, [student.id]: e.target.checked ? 'present' : 'absent' }))} /></Td><Td className="text-slate-400">{index + 1}</Td><Td><div className="flex items-center gap-3"><span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-100 text-xs font-bold text-brand-700">{student.name.split(' ').slice(0, 2).map((part) => part[0]).join('')}</span><b className="text-sm text-slate-800">{student.name}</b></div></Td><Td className="whitespace-nowrap text-slate-600">{student.group?.name || lessonGroupNames(details.lesson)}</Td><Td><button type="button" disabled={blocked} aria-label={`${student.name} davomat holatini almashtirish`} onClick={() => setStatuses((current) => ({ ...current, [student.id]: student.status === 'present' ? 'absent' : 'present' }))} className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-200 ${student.status === 'present' ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-600'}`}>{student.status === 'present' ? <CheckRoundedIcon sx={{ fontSize: 17 }} /> : <CloseRoundedIcon sx={{ fontSize: 17 }} />}{student.status === 'present' ? 'Qatnashdi' : 'Qatnashmadi'}</button></Td></Tr>)}</tbody></Table></>
+          <><TableFilters model={tableModel} /><Table minWidth="min-w-[620px]" caption="Talabalar davomati"><thead className="sticky top-0 z-10"><tr><Th><input type="checkbox" className="size-4 accent-brand-600" aria-label="Barchani qatnashdi deb belgilash" disabled={blocked || !rows.length} checked={!unrecorded && rows.length > 0 && present === rows.length} ref={(el) => { if (el) el.indeterminate = present > 0 && present < rows.length }} onChange={(e) => setAll(e.target.checked ? 'present' : 'absent')} /></Th><Th>№</Th><Th icon={<PersonRoundedIcon />}>F.I.O.</Th><Th icon={<GroupsRoundedIcon />}>Guruh</Th><Th icon={<VerifiedRoundedIcon />}>Status</Th></tr></thead><tbody>{visible.map((student, index) => <Tr key={student.id}><Td><input type="checkbox" className="size-4 cursor-pointer accent-brand-600 disabled:cursor-default" aria-label={`${student.name}: qatnashdi`} disabled={blocked} checked={!unrecorded && student.status === 'present'} onChange={(e) => setStatuses((current) => ({ ...current, [student.id]: e.target.checked ? 'present' : 'absent' }))} /></Td><Td className="text-slate-400">{index + 1}</Td><Td><div className="flex items-center gap-3"><span className="grid size-10 shrink-0 place-items-center rounded-full bg-brand-100 text-xs font-bold text-brand-700">{student.name.split(' ').slice(0, 2).map((part) => part[0]).join('')}</span><b className="text-sm text-slate-800">{student.name}</b></div></Td><Td className="whitespace-nowrap text-slate-600">{student.group?.name || lessonGroupNames(details.lesson)}</Td><Td><button type="button" disabled={blocked} aria-label={`${student.name} davomat holatini almashtirish`} onClick={() => setStatuses((current) => ({ ...current, [student.id]: student.status === 'present' ? 'absent' : 'present' }))} className={`inline-flex items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-bold transition focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-200 ${unrecorded ? 'bg-slate-100 text-slate-500' : student.status === 'present' ? 'bg-emerald-50 text-emerald-700' : 'bg-rose-50 text-rose-600'}`}>{!unrecorded && (student.status === 'present' ? <CheckRoundedIcon sx={{ fontSize: 17 }} /> : <CloseRoundedIcon sx={{ fontSize: 17 }} />)}{unrecorded ? 'Belgilanmagan' : student.status === 'present' ? 'Qatnashdi' : 'Qatnashmadi'}</button></Td></Tr>)}</tbody></Table></>
           {!visible.length && <EmptyState icon={<GroupsRoundedIcon />} title={rows.length ? 'Talaba topilmadi' : 'Guruhda faol talaba yo‘q'} description={rows.length ? 'Qidiruv yoki guruh filtrini o‘zgartiring.' : 'Talabalar guruhga biriktirilgach bu yerda ko‘rinadi.'} />}
           </div>
           <div className="flex flex-wrap justify-end gap-3 border-t border-slate-100 bg-surface p-4 sm:px-6"><Link to="/teacher/schedule" className={buttonClass({ variant: 'secondary', size: 'md' })}>{attendanceTaken ? 'Jadvalga qaytish' : 'Bekor qilish'}</Link>{!attendanceTaken && <Button loading={isSaving} loadingText="Saqlanmoqda..." disabled={blocked || !students.length} startIcon={<SaveRoundedIcon sx={{ fontSize: 19 }} />} onClick={() => void submitAttendance()}>Davomatni saqlash</Button>}</div>
@@ -212,6 +215,6 @@ function ContextField({ label, children }: { label: string; children: ReactNode 
   return <div className="min-w-0"><span className="text-xs font-semibold text-slate-500">{label}</span>{children}</div>
 }
 
-function StatCard({ icon, value, label, tone }: { icon: ReactNode; value: number; label: string; tone: 'brand' | 'success' | 'danger' }) {
+function StatCard({ icon, value, label, tone }: { icon: ReactNode; value: ReactNode; label: string; tone: 'brand' | 'success' | 'danger' }) {
   return <MetricCard icon={icon} label={label} value={value} tone={({ brand: 'brand', success: 'emerald', danger: 'rose' } as const)[tone]} />
 }

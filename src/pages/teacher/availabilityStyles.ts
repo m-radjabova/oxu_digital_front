@@ -64,9 +64,9 @@ export const availabilityStyles = [
   {
     ".av-layout": {
       "display": "grid",
-      "gridTemplateColumns": "minmax(0,1fr) 350px",
+      "gridTemplateColumns": "minmax(0,1fr) 290px",
       "alignItems": "start",
-      "gap": "22px"
+      "gap": "20px"
     }
   },
   {
@@ -92,10 +92,10 @@ export const availabilityStyles = [
       "gap": "20px",
       "minWidth": "270px",
       "border": "1px solid var(--color-brand-100)",
-      "borderRadius": "14px",
+      "borderRadius": "var(--radius-control)",
       "padding": "4px",
       "background": "var(--color-surface)",
-      "boxShadow": "0 5px 15px color-mix(in srgb, var(--color-brand-900) 6.3%, transparent)"
+      "boxShadow": "none"
     }
   },
   {
@@ -108,8 +108,8 @@ export const availabilityStyles = [
     ".av-week-nav button": {
       "display": "grid",
       "placeItems": "center",
-      "width": "38px",
-      "height": "38px",
+      "width": "44px",
+      "height": "44px",
       "borderRadius": "10px",
       "color": "var(--color-brand-600)"
     }
@@ -135,7 +135,7 @@ export const availabilityStyles = [
       "justifyContent": "center",
       "gap": "8px",
       "padding": "10px 15px",
-      "minHeight": "42px",
+      "minHeight": "44px",
       "borderRadius": "10px",
       "whiteSpace": "nowrap",
       "color": "var(--color-slate-500)",
@@ -782,7 +782,8 @@ export const availabilityStyles = [
   {
     "@media (max-width:1200px)": {
       ".av-layout": {
-        "gridTemplateColumns": "minmax(0,1fr) 290px"
+        "gridTemplateColumns": "minmax(0,1fr) 290px",
+        "gap": "20px"
       },
       ".av-toolbar": {
         "alignItems": "stretch"
@@ -791,14 +792,16 @@ export const availabilityStyles = [
         "flex": "1"
       },
       ".av-tabs button": {
-        "flex": "1"
+        "flex": "1",
+        "minHeight": "44px"
       }
     }
   },
   {
     "@media (max-width:900px)": {
       ".av-layout": {
-        "gridTemplateColumns": "1fr"
+        "gridTemplateColumns": "1fr",
+        "gap": "20px"
       },
       ".av-sidebar": {
         "gridTemplateColumns": "repeat(2,minmax(0,1fr))"
@@ -820,14 +823,17 @@ export const availabilityStyles = [
         "fontSize": "13px"
       },
       ".av-week-nav": {
-        "width": "100%"
+        "width": "100%",
+        "boxShadow": "none",
+        "borderRadius": "var(--radius-control)"
       },
       ".av-tabs": {
         "width": "100%"
       },
       ".av-tabs button": {
         "padding": "9px",
-        "fontSize": "12px"
+        "fontSize": "12px",
+        "minHeight": "44px"
       },
       ".av-board": {
         "padding": "10px",

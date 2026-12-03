@@ -1,4 +1,5 @@
 import GroupProgressNotice from '../../components/GroupProgressNotice'
+import CampusIllustration from '../../components/CampusIllustration'
 import { MiniBar, StackedStrip } from '../../components/charts/Charts'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
@@ -23,16 +24,15 @@ import { useLessons } from '../../hooks/useLessons'
 import { useGroups } from '../../hooks/useGroups'
 import { useSubjects } from '../../hooks/useSubjects'
 import { api } from '../../lib/api'
-import { startOfWeek, toDateKey, weekdayNumber } from '../../utils/date'
+import { formatWeekdayDate, greeting, startOfWeek, toDateKey, weekdayNumber } from '../../utils/date'
 import { LESSON_TYPES } from '../../utils/lessons'
 import { periodStatus } from '../../utils/periods'
 import { countByDay, lessonsOfDay } from '../../utils/schedule'
-import DashboardHero from '../../components/dashboard/DashboardHero'
 import StatCard from '../../components/dashboard/StatCard'
 import LessonTimeline from '../../components/dashboard/LessonTimeline'
 import WeekBars from '../../components/dashboard/WeekBars'
 import QuickActions from '../../components/dashboard/QuickActions'
-import { heroActionClass, heroPrimaryActionClass, subjectColor } from '../../components/dashboard/styles'
+import { subjectColor } from '../../components/dashboard/styles'
 import TelegramBanner from '../../components/TelegramBanner'
 import Badge from '../../components/ui/Badge'
 import Button from '../../components/ui/Button'
@@ -120,40 +120,33 @@ export default function AdminOverviewPage() {
     : 'Bugun uchun darslar rejalashtirilmagan. Jadvalni boshqarish bo‘limidan dars qo‘shishingiz mumkin.'
 
   return (
-    <div className="mx-auto w-full max-w-[1500px] space-y-4 px-3 pb-5 sm:px-4 lg:px-5 lg:pb-6">
-      <DashboardHero
-        name={user.name}
-        now={now}
-        subtitle={subtitle}
-        badge={<span className="rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold">Administrator</span>}
-        actions={
-          <>
-            <Link to="/admin/schedule" className={heroPrimaryActionClass}>
-              <CalendarMonthRoundedIcon sx={{ fontSize: 18 }} />
-              Jadvalni boshqarish
-            </Link>
-            <Link to="/admin/accounts" className={heroActionClass}>
-              <PersonAddAltRoundedIcon sx={{ fontSize: 18 }} />
-              Hisob qo‘shish
-            </Link>
-          </>
-        }
-        aside={
-          <div className="grid grid-cols-3 gap-2 rounded-2xl border border-white/20 bg-white/10 p-3 backdrop-blur-md sm:p-4">
-            {[
-              { icon: <PlayCircleRoundedIcon sx={{ fontSize: 20 }} />, value: liveLessons.length, label: 'Hozir darsda' },
-              { icon: <MeetingRoomRoundedIcon sx={{ fontSize: 20 }} />, value: new Set(liveLessons.map((lesson) => lesson.room).filter(Boolean)).size, label: 'Band xona' },
-              { icon: <TodayRoundedIcon sx={{ fontSize: 20 }} />, value: remaining.length, label: 'Qolgan dars' },
-            ].map((item) => (
-              <div key={item.label} className="rounded-xl bg-white/10 p-3 text-center">
-                <span className="mx-auto grid size-9 place-items-center rounded-xl bg-white/15">{item.icon}</span>
-                <b className="mt-2 block font-display text-2xl font-bold">{firstLoad ? '…' : item.value}</b>
-                <small className="block text-[11px] font-medium text-brand-100">{item.label}</small>
-              </div>
-            ))}
+    <div className="mx-auto w-full max-w-[1500px] space-y-4 px-3 pb-6 sm:px-5 lg:px-6">
+      <section className="overflow-hidden border-b border-slate-200 pt-2">
+        <div className="grid items-center @[28rem]:grid-cols-[minmax(0,1fr)_minmax(8.5rem,30%)]">
+          <div className="min-w-0 py-5 sm:py-6">
+            <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5 text-xs text-slate-600">
+              <span className="rounded-full border border-brand-200 bg-surface px-2.5 py-1 font-semibold text-accent-ink">Administrator</span>
+              <span className="inline-flex items-center gap-1.5 font-medium">
+                <TodayRoundedIcon sx={{ fontSize: 15 }} aria-hidden="true" />
+                {formatWeekdayDate(now, { year: true })}
+              </span>
+            </div>
+            <h1 className="mt-2 text-2xl font-semibold tracking-tight text-slate-900 sm:text-[30px]">Dashboard</h1>
+            <p className="mt-1 text-sm leading-relaxed text-slate-600">{greeting(now)}, <b className="font-semibold text-slate-900">{user.name.trim().split(/\s+/)[0] || user.name}</b>! {subtitle}</p>
           </div>
-        }
-      />
+          <div aria-hidden="true" className="pointer-events-none flex h-[76px] min-w-0 items-end justify-center overflow-hidden text-brand-700 @[28rem]:h-full @[28rem]:min-h-[130px] @[28rem]:justify-end">
+            <CampusIllustration bg="var(--color-canvas)" className="h-full max-h-44 w-full max-w-[17rem]" />
+          </div>
+        </div>
+        <div className="flex flex-wrap items-center gap-2 pb-5 max-sm:[&>a]:flex-1 sm:justify-start">
+          <Link to="/admin/accounts" className={buttonClass({ variant: 'secondary' })}>
+            <PersonAddAltRoundedIcon sx={{ fontSize: 18 }} /> Hisob qo‘shish
+          </Link>
+          <Link to="/admin/schedule" className={buttonClass({ variant: 'primary' })}>
+            <CalendarMonthRoundedIcon sx={{ fontSize: 18 }} /> Jadvalni boshqarish
+          </Link>
+        </div>
+      </section>
 
       <GroupProgressNotice items={progressAlerts} />
 
@@ -168,22 +161,37 @@ export default function AdminOverviewPage() {
         </div>
       )}
 
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+      <section aria-label="Dashboard ko‘rsatkichlari" className="oxu-metric-strip grid grid-cols-2 rounded-panel border border-slate-200 bg-surface xl:grid-cols-4">
         <StatCard icon={<SchoolRoundedIcon />} label="O‘qituvchilar" value={totals?.teachers ?? '—'} hint={totalsFailed ? 'Ma’lumot yuklanmadi' : 'Faol va nofaol hisoblar'} tone="brand" to="/admin/accounts" loading={!totals && !totalsFailed} />
         <StatCard icon={<PeopleAltRoundedIcon />} label="Talabalar" value={totals?.students ?? '—'} hint={totalsFailed ? 'Ma’lumot yuklanmadi' : 'Barcha guruhlarda'} tone="sky" to="/admin/accounts" loading={!totals && !totalsFailed} delay={60} />
         <StatCard icon={<GroupsRoundedIcon />} label="Faol guruhlar" value={activeGroups} hint={`Jami ${groups.length} ta guruh`} tone="indigo" to="/admin/groups" loading={groupsLoading && !groups.length} delay={120} />
         <StatCard icon={<MenuBookRoundedIcon />} label="Fanlar" value={subjects.length} hint={`Shu hafta ${lessons.length} ta dars`} tone="emerald" to="/admin/subjects" loading={subjectsLoading && !subjects.length} delay={180} />
-      </div>
+      </section>
 
-      <div className="grid gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:gap-6">
-        <Card className="p-3 sm:p-4">
-          <SectionHeader
-            icon={<TodayRoundedIcon sx={{ fontSize: 20 }} />}
-            title="Bugungi darslar"
-            description={remaining.length ? 'Davom etayotgan va kutilayotgan darslar' : 'Bugungi barcha darslar'}
-            action={<Link to="/admin/schedule" className={buttonClass({ variant: 'ghost', size: 'sm' })}>Jadval <ArrowForwardRoundedIcon sx={{ fontSize: 16 }} /></Link>}
-          />
-          <div className="mt-5">
+      <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,2fr)_minmax(295px,1fr)]">
+        <Card className="overflow-hidden">
+          <div className="px-4 py-4 sm:px-5">
+            <SectionHeader
+              icon={<TodayRoundedIcon sx={{ fontSize: 20 }} />}
+              title="Bugungi darslar"
+              description={remaining.length ? 'Davom etayotgan va kutilayotgan darslar' : 'Bugungi barcha darslar'}
+              action={<Link to="/admin/schedule" className={buttonClass({ variant: 'ghost', size: 'sm' })}>Jadval <ArrowForwardRoundedIcon sx={{ fontSize: 16 }} /></Link>}
+            />
+          </div>
+          <div className="flex flex-wrap gap-x-5 gap-y-2 border-y border-slate-200 bg-surface-muted px-4 py-3 sm:px-5">
+            {[
+              { icon: <PlayCircleRoundedIcon sx={{ fontSize: 20 }} />, value: liveLessons.length, label: 'Hozir darsda' },
+              { icon: <MeetingRoomRoundedIcon sx={{ fontSize: 20 }} />, value: new Set(liveLessons.map((lesson) => lesson.room).filter(Boolean)).size, label: 'Band xona' },
+              { icon: <TodayRoundedIcon sx={{ fontSize: 20 }} />, value: remaining.length, label: 'Qolgan dars' },
+            ].map((item) => (
+              <div key={item.label} className="inline-flex items-center gap-2 text-xs text-slate-600">
+                <span className="text-accent-ink" aria-hidden="true">{item.icon}</span>
+                <span>{item.label}</span>
+                <b className="font-semibold tabular-nums text-slate-900">{firstLoad ? '…' : item.value}</b>
+              </div>
+            ))}
+          </div>
+          <div className="px-4 py-3 sm:px-5">
             {firstLoad ? (
               <SkeletonRows rows={4} />
             ) : timelineLessons.length ? (
@@ -210,7 +218,7 @@ export default function AdminOverviewPage() {
           </div>
         </Card>
 
-        <div className="grid content-start gap-5 lg:gap-6">
+        <div className="grid content-start gap-4 md:grid-cols-2 xl:grid-cols-1">
           <Card className="p-3 sm:p-4">
             <SectionHeader
               icon={<BarChartRoundedIcon sx={{ fontSize: 20 }} />}
@@ -221,6 +229,19 @@ export default function AdminOverviewPage() {
             <div className="mt-5"><WeekBars counts={counts} today={today} height={120} /></div>
           </Card>
 
+          <Card className="p-3 sm:p-4">
+            <SectionHeader icon={<BoltRoundedIcon sx={{ fontSize: 20 }} />} title="Tezkor amallar" />
+            <div className="mt-3">
+              <QuickActions
+                items={[
+                  { to: '/admin/schedule', icon: <CalendarMonthRoundedIcon sx={{ fontSize: 20 }} />, title: 'Dars jadvali', text: 'Dars qo‘shish va tahrirlash', tone: 'brand' },
+                  { to: '/admin/accounts', icon: <PersonAddAltRoundedIcon sx={{ fontSize: 20 }} />, title: 'Hisoblar', text: 'O‘qituvchi va talabalar', tone: 'sky' },
+                  { to: '/admin/groups', icon: <GroupsRoundedIcon sx={{ fontSize: 20 }} />, title: 'Guruhlar', text: 'Guruh yaratish va boshqarish', tone: 'indigo' },
+                  { to: '/admin/subjects', icon: <MenuBookRoundedIcon sx={{ fontSize: 20 }} />, title: 'Fanlar', text: 'Fanlar ro‘yxati va ranglari', tone: 'emerald' },
+                ]}
+              />
+            </div>
+          </Card>
           <Card className="p-3 sm:p-4">
             <SectionHeader icon={<DonutSmallRoundedIcon sx={{ fontSize: 20 }} />} title="Dars turlari va fanlar" description="Shu hafta bo‘yicha" />
             <div className="mt-5"><StackedStrip title="Dars turlari" data={typeStats.map((type) => ({ name: type.label, value: type.count, color: TYPE_COLORS[type.value] }))} /></div>
@@ -253,19 +274,6 @@ export default function AdminOverviewPage() {
             )}
           </Card>
 
-          <Card className="p-3 sm:p-4">
-            <SectionHeader icon={<BoltRoundedIcon sx={{ fontSize: 20 }} />} title="Tezkor amallar" />
-            <div className="mt-3">
-              <QuickActions
-                items={[
-                  { to: '/admin/schedule', icon: <CalendarMonthRoundedIcon sx={{ fontSize: 20 }} />, title: 'Dars jadvali', text: 'Dars qo‘shish va tahrirlash', tone: 'brand' },
-                  { to: '/admin/accounts', icon: <PersonAddAltRoundedIcon sx={{ fontSize: 20 }} />, title: 'Hisoblar', text: 'O‘qituvchi va talabalar', tone: 'sky' },
-                  { to: '/admin/groups', icon: <GroupsRoundedIcon sx={{ fontSize: 20 }} />, title: 'Guruhlar', text: 'Guruh yaratish va boshqarish', tone: 'indigo' },
-                  { to: '/admin/subjects', icon: <MenuBookRoundedIcon sx={{ fontSize: 20 }} />, title: 'Fanlar', text: 'Fanlar ro‘yxati va ranglari', tone: 'emerald' },
-                ]}
-              />
-            </div>
-          </Card>
         </div>
       </div>
     </div>

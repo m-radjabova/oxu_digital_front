@@ -15,7 +15,7 @@ export function Table({
   children: ReactNode
 }) {
   return (
-    <div className="min-w-0 max-w-full overflow-x-auto overscroll-x-contain">
+    <div className="min-w-0 max-w-full overflow-x-auto overscroll-x-contain focus-visible:outline-offset-[-2px]" role="region" aria-label={caption || 'Ma’lumotlar jadvali'} tabIndex={0}>
       <table className={`oxu-data-table w-full ${minWidth} border-separate border-spacing-0 text-left text-sm`}>
         {caption && <caption className="sr-only">{caption}</caption>}
         {children}
@@ -30,20 +30,20 @@ export function Th({ className = '', icon, children, ...rest }: ThHTMLAttributes
   return (
     <th
       scope="col"
-      className={`whitespace-nowrap border-b border-slate-200/80 bg-slate-50/80 px-3 py-2.5 text-[11px] font-bold uppercase tracking-[.08em] text-slate-400 ${EDGE} ${className}`}
+      className={`whitespace-nowrap border-b border-slate-200/80 bg-surface-muted px-3 py-3 text-xs font-semibold text-table-heading ${EDGE} ${className}`}
       {...rest}
-    >{icon ? <span className="inline-flex items-center gap-2 align-middle"><span className="grid size-6 shrink-0 place-items-center rounded-lg bg-brand-100/60 text-brand-700 [&_svg]:size-3.5" aria-hidden="true">{icon}</span>{children}</span> : children}</th>
+    >{icon ? <span className="inline-flex items-center gap-2 align-middle"><span className="grid size-6 shrink-0 place-items-center rounded-md text-slate-500 [&_svg]:size-3.5" aria-hidden="true">{icon}</span>{children}</span> : children}</th>
   )
 }
 
 export function Tr({ className = '', ...rest }: HTMLAttributes<HTMLTableRowElement>) {
-  return <tr className={`group/row transition-colors hover:bg-slate-50/70 ${className}`} {...rest} />
+  return <tr className={`group/row transition-colors hover:bg-surface-muted focus-within:bg-surface-muted ${className}`} {...rest} />
 }
 
 export function Td({ className = '', ...rest }: TdHTMLAttributes<HTMLTableCellElement>) {
   return (
     <td
-      className={`border-b border-slate-100 px-3 py-2.5 align-middle group-last/row:border-b-0 ${EDGE} ${className}`}
+      className={`border-b border-slate-100 px-3 py-3 align-middle group-last/row:border-b-0 ${EDGE} ${className}`}
       {...rest}
     />
   )
@@ -95,7 +95,7 @@ export function RowAction({
   return (
     <button
       type="button"
-      className={`mx-0.5 grid size-9 place-items-center rounded-xl border transition motion-safe:hover:-translate-y-0.5 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-brand-200 ${tones[tone]}`}
+      className={`mx-0.5 grid size-11 sm:size-9 place-items-center rounded-control border transition-colors duration-200 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring ${tones[tone]}`}
       aria-label={label}
       title={label}
       onClick={onClick}
@@ -113,7 +113,7 @@ export function StatusPill({ active }: { active: boolean }) {
         active ? 'bg-emerald-50 text-emerald-700 ring-emerald-100' : 'bg-slate-100 text-slate-500 ring-slate-200'
       }`}
     >
-      <span className={`size-1.5 rounded-full ${active ? 'bg-emerald-500 shadow-[0_0_0_3px_rgb(16_185_129/0.18)]' : 'bg-slate-400'}`} aria-hidden="true" />
+      <span className={`size-1.5 rounded-full ${active ? 'bg-emerald-500' : 'bg-slate-400'}`} aria-hidden="true" />
       {active ? 'Faol' : 'Nofaol'}
     </span>
   )
@@ -132,7 +132,7 @@ export function SegmentedFilter<T extends string>({
   ariaLabel: string
 }) {
   return (
-    <div className="inline-flex min-w-0 max-w-full gap-1 overflow-x-auto rounded-xl border border-slate-200/80 bg-slate-50 p-1 shadow-inner" role="group" aria-label={ariaLabel}>
+    <div className="inline-flex min-w-0 max-w-full gap-1 overflow-x-auto rounded-xl border border-slate-200/80 bg-surface-muted p-1" role="group" aria-label={ariaLabel}>
       {options.map((option) => {
         const active = option.value === value
         return (
@@ -140,7 +140,7 @@ export function SegmentedFilter<T extends string>({
             key={option.value}
             type="button"
             aria-pressed={active}
-            className={`inline-flex h-8 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-xs font-semibold transition ${
+            className={`inline-flex min-h-11 sm:min-h-9 items-center gap-1.5 whitespace-nowrap rounded-lg px-3 text-xs font-semibold transition ${
               active ? 'bg-action-primary text-white shadow-sm' : 'text-slate-500 hover:bg-surface hover:text-slate-800'
             }`}
             onClick={() => onChange(option.value)}

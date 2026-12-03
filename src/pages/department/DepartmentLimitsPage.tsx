@@ -17,6 +17,7 @@ import Modal from '../../components/ui/Modal'
 import Button from '../../components/ui/Button'
 import DepartmentLimitsSkeleton from './DepartmentLimitsSkeleton'
 import { api } from '../../lib/api'
+import { UZ_MONTHS } from '../../utils/date'
 
 const dlPanel =
   'rounded-[22px] border border-slate-200 bg-surface shadow-[0_4px_16px_color-mix(in_srgb,var(--color-brand-600)_3.1%,transparent)]'
@@ -114,7 +115,7 @@ export default function DepartmentLimitsPage() {
     const start = new Date(Date.UTC(year, 8 + i, 1, -5))
     const end = new Date(Date.UTC(year, 9 + i, 1, -5))
     const inMonth = docs.filter(d => d.createdAt && new Date(d.createdAt) >= start && new Date(d.createdAt) < end)
-    return { label: new Date(Date.UTC(year, 8 + i, 15)).toLocaleDateString('uz-UZ', { month: 'short', timeZone: 'Asia/Tashkent' }), date: start, counts: data!.limits.map(item => ({ ...item, completed: inMonth.filter(d => d.kind === item.key).reduce((sum, d) => sum + (item.key === 'contract' ? d.amount || 0 : 1), 0) })) }
+    return { label: UZ_MONTHS[(8 + i) % 12], date: start, counts: data!.limits.map(item => ({ ...item, completed: inMonth.filter(d => d.kind === item.key).reduce((sum, d) => sum + (item.key === 'contract' ? d.amount || 0 : 1), 0) })) }
   }) : []
   return <div className="mx-auto max-w-[1680px] px-1 pb-6 text-slate-900 sm:px-3 sm:pb-8 [&_:is(button,input,[role=tabpanel]):focus-visible]:outline-3 [&_:is(button,input,[role=tabpanel]):focus-visible]:outline-offset-3 [&_:is(button,input,[role=tabpanel]):focus-visible]:outline-brand-400">
     <PageHeading eyebrow="Kafedra faoliyati" title="Kafedra limitlari" description={data ? `${data.department} · ${data.period}` : 'Ilmiy faoliyat ko‘rsatkichlari va bajarilish holati'} icon={<LayersOutlinedIcon />} action={<Button size="sm" loading={loading} startIcon={<RefreshRoundedIcon fontSize="small" />} onClick={() => { setSelected(null); setVersion(v => v + 1) }}>Yangilash</Button>} />

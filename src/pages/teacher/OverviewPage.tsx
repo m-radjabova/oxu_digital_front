@@ -72,7 +72,7 @@ export default function TeacherOverviewPage() {
         name={user.name}
         now={now}
         subtitle={subtitle}
-        badge={<span className="rounded-full bg-white/15 px-3 py-1 text-[11px] font-semibold">O‘qituvchi</span>}
+        badge={<span className="rounded-control bg-accent-soft px-3 py-1 text-accent-ink text-[11px] font-semibold">O‘qituvchi</span>}
         actions={
           <>
             <Link to="/teacher/schedule" className={heroPrimaryActionClass}>

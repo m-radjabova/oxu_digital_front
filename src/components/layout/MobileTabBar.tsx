@@ -10,7 +10,7 @@ export default function MobileTabBar({ role, onMenu }: { role: Role; onMenu: () 
 
   return (
     <nav
-      className="oxu-mobile-nav fixed inset-x-3 bottom-3 z-30 rounded-3xl border border-slate-200/80 bg-surface/95 pb-[env(safe-area-inset-bottom)] shadow-pop backdrop-blur-xl lg:hidden"
+      className="oxu-mobile-nav fixed inset-x-3 bottom-3 z-30 rounded-dialog border border-slate-200 bg-surface pb-[env(safe-area-inset-bottom)] shadow-md lg:hidden"
       aria-label="Pastki menyu"
     >
       <ul className="mx-auto grid max-w-lg" style={{ gridTemplateColumns: `repeat(${tabs.length + 1}, minmax(0, 1fr))` }}>
@@ -19,8 +19,8 @@ export default function MobileTabBar({ role, onMenu }: { role: Role; onMenu: () 
             <NavLink
               to={`/${role}/${path}`}
               className={({ isActive }) =>
-                `flex h-16 flex-col items-center justify-center gap-1 text-[11px] font-semibold transition ${
-                  isActive ? 'text-brand-700' : 'text-slate-500 active:text-slate-800'
+                `flex h-16 flex-col items-center justify-center gap-1 rounded-panel text-xs font-semibold transition-colors duration-200 ${
+                  isActive ? 'text-accent-ink' : 'text-slate-500 active:text-slate-800'
                 }`
               }
             >
@@ -28,7 +28,7 @@ export default function MobileTabBar({ role, onMenu }: { role: Role; onMenu: () 
                 <>
                   <span
                     className={`grid h-7 w-12 place-items-center rounded-full transition ${
-                      isActive ? 'bg-brand-100 text-brand-700' : ''
+                      isActive ? 'bg-accent-soft text-accent-ink' : ''
                     }`}
                   >
                     <Icon sx={{ fontSize: 21 }} />
@@ -43,7 +43,7 @@ export default function MobileTabBar({ role, onMenu }: { role: Role; onMenu: () 
           <button
             type="button"
             onClick={onMenu}
-            className="flex h-16 w-full flex-col items-center justify-center gap-1 text-[11px] font-semibold text-slate-500 transition active:text-slate-800"
+            className="flex h-16 w-full flex-col items-center justify-center gap-1 rounded-panel text-xs font-semibold text-slate-500 transition-colors duration-200 active:text-slate-800"
             aria-label="To‘liq menyuni ochish"
           >
             <span className="grid h-7 w-12 place-items-center rounded-full">

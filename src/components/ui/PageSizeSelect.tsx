@@ -7,7 +7,7 @@ export default function PageSizeSelect({ children, className = '', ...props }: S
       <select
         aria-label="Sahifadagi yozuvlar soni"
         {...props}
-        className={`block size-full cursor-pointer appearance-none rounded-[11px] border border-slate-200 bg-surface pl-3.5 pr-8 text-[13px] font-semibold text-slate-700 shadow-xs transition-[border-color,box-shadow] duration-150 hover:enabled:border-brand-300 focus-visible:border-brand-400 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-brand-300 disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none [&_option]:bg-surface [&_option]:text-slate-900 ${className}`}
+        className={`block size-full cursor-pointer appearance-none rounded-panel border border-slate-300 bg-surface pl-3.5 pr-8 text-[13px] font-semibold text-slate-700 shadow-xs transition-[border-color,box-shadow] duration-150 hover:enabled:border-slate-400 focus-visible:border-focus-ring focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-focus-ring disabled:cursor-not-allowed disabled:opacity-50 motion-reduce:transition-none [&_option]:bg-surface [&_option]:text-slate-900 ${className}`}
       >
         {children}
       </select>

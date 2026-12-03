@@ -83,7 +83,7 @@ export default function DocumentsPage() {
   </>
   return <><GlobalStyles styles={articleEntryStyles} /><div className="mx-auto w-full max-w-[1500px] space-y-3 px-3 pb-10 sm:px-5">
     {creating && <PageHeading eyebrow="Ilmiy faoliyat" title="Yangi maqola kiritish" description="Ilmiy maqolangiz haqidagi ma’lumotlarni kiriting va to‘liq hujjatni yuklang." icon={<FolderOpenRoundedIcon />} />}
-    <header className={creating || listing ? 'hidden' : 'flex items-center gap-4'}><span className="grid size-14 place-items-center rounded-2xl bg-blue-100 text-blue-700"><FolderOpenRoundedIcon /></span><div><h1 className="text-2xl font-extrabold text-slate-900 sm:text-3xl">Hujjatlarim</h1><p className="mt-1 text-sm text-slate-500">Ilmiy-tadqiqot ishlari hujjatlari</p></div></header>
+    {!creating && !listing && <PageHeading eyebrow="Ilmiy faoliyat" title="Hujjatlarim" description="Ilmiy-tadqiqot ishlari hujjatlari" icon={<FolderOpenRoundedIcon />} />}
     {creating && <nav className="flex flex-wrap gap-2 text-sm text-slate-500"><Link className="text-blue-700 hover:underline" to="/teacher/documents">Hujjatlarim</Link>{(listing || creating) && <> / <Link className="text-blue-700 hover:underline" to="/teacher/documents/articles">Maqola</Link></>}{creating && ' / Yangi hujjat'}</nav>}
     {error && <div role="alert" className="rounded-xl bg-rose-50 p-4 text-sm text-rose-700">{error} {loading === false && !creating && <button className="underline" onClick={() => void load()}>Qayta urinish</button>}</div>}
     {creating ? <form className="article-entry" onSubmit={(e) => { if (step < 3) { e.preventDefault(); setStep(step + 1) } else void submit(e) }}>

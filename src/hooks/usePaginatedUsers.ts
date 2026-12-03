@@ -32,6 +32,7 @@ export interface UserInput {
   groupId?: string
   subjectIds?: string[]
   directionIds?: string[]
+  employmentShare?: number | null
 }
 
 export interface UserUpdateInput {
@@ -43,6 +44,7 @@ export interface UserUpdateInput {
   password?: string
   subjectIds?: string[]
   directionIds?: string[]
+  employmentShare?: number | null
 }
 
 const EMPTY_PAGE: UserPageResult = { items: [], page: 1, limit: PAGE_SIZE, total: 0, totalPages: 0 }

@@ -3,9 +3,10 @@ import type { Table } from '@tanstack/react-table'
 import KeyboardArrowDownRoundedIcon from '@mui/icons-material/KeyboardArrowDownRounded'
 import type { TableField } from '../../hooks/useColumnTable'
 import { useDebounce } from '../../hooks/useDebounce'
+import { inputBase } from './fieldStyles'
 
 const fieldClass =
-  'h-[38px] w-full min-w-0 rounded-[9px] border border-slate-200 bg-slate-50 px-2.5 text-xs text-slate-800 outline-none transition focus:border-brand-400 focus:ring-3 focus:ring-brand-100/70'
+  `${inputBase} h-11 min-w-0 px-3`
 
 function TextFilter<T>({ table, id, label }: { table: Table<T>; id: string; label: string }) {
   const current = String(table.getColumn(id)?.getFilterValue() ?? '')
@@ -59,7 +60,7 @@ export default function TableFilters<T>({ model }: { model: { table: Table<T>; f
   const active = table.getState().columnFilters.length > 0 || table.getState().sorting.length > 0
   return (
     <details className="group min-w-0 border-b border-slate-200 bg-surface text-left print:hidden" aria-label="Jadval ustunlari bo‘yicha filtrlar">
-      <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3 py-2.5 text-xs font-semibold text-slate-600 sm:px-4 [&::-webkit-details-marker]:hidden">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-2 px-3 py-3 text-sm font-semibold text-slate-600 sm:px-4 [&::-webkit-details-marker]:hidden">
         <span>
           Qo‘shimcha filtrlar{' '}
           {active && (
@@ -74,10 +75,10 @@ export default function TableFilters<T>({ model }: { model: { table: Table<T>; f
           className="text-slate-400 transition-transform duration-150 group-open:rotate-180"
         />
       </summary>
-      <div className="grid grid-cols-2 gap-3 px-3 pt-1 sm:grid-cols-[repeat(auto-fit,minmax(150px,1fr))] sm:px-4">
+      <div className="grid grid-cols-1 min-[390px]:grid-cols-2 gap-4 px-3 pt-2 sm:grid-cols-[repeat(auto-fit,minmax(150px,1fr))] sm:px-4">
         {fields.map((field) => (
           <label key={field.id} className="flex min-w-0 flex-col gap-1.5">
-            <span className="text-[11px] font-semibold text-slate-500">{field.label}</span>
+            <span className="text-xs font-medium text-slate-600">{field.label}</span>
             {field.kind === 'select' ? (
               <select
                 className={fieldClass}
@@ -99,7 +100,7 @@ export default function TableFilters<T>({ model }: { model: { table: Table<T>; f
         ))}
         {!manual && (
           <label className="flex min-w-0 flex-col gap-1.5">
-            <span className="text-[11px] font-semibold text-slate-500">Saralash</span>
+            <span className="text-xs font-medium text-slate-600">Saralash</span>
             <select
               className={fieldClass}
               aria-label="Jadvalni saralash"
@@ -116,12 +117,12 @@ export default function TableFilters<T>({ model }: { model: { table: Table<T>; f
         )}
       </div>
       <div className="mt-3 flex items-start justify-between gap-3 px-3 pb-2.5 sm:items-center sm:px-4 sm:pb-3">
-        <small className="text-[10px] text-slate-400">
-          {manual ? 'Filtrlar barcha natijalar bo‘yicha serverda ishlaydi' : `${table.getFilteredRowModel().rows.length} / ${table.options.data.length} ta natija`}
+        <small className="text-xs leading-5 text-slate-500">
+          {manual ? 'Filtrlar barcha natijalarga qo‘llanadi' : `${table.getFilteredRowModel().rows.length} / ${table.options.data.length} ta natija`}
         </small>
         <button
           type="button"
-          className="text-[11px] font-semibold text-brand-600 disabled:opacity-35"
+          className="min-h-11 shrink-0 rounded-control px-2 text-xs font-semibold text-accent-ink hover:bg-accent-soft disabled:opacity-40"
           disabled={!active}
           onClick={() => { table.resetColumnFilters(); table.resetSorting(); setReset((value) => value + 1) }}
         >

@@ -3,20 +3,20 @@
 const panel = 'oxu-surface rounded-2xl border border-slate-200 bg-surface shadow-card'
 const muted = 'text-xs leading-relaxed text-slate-500'
 const button = 'oxu-control inline-flex items-center justify-center gap-2 rounded-xl border border-slate-200 bg-surface px-4 py-3 text-xs font-semibold text-brand-700 shadow-sm transition hover:bg-brand-50 disabled:opacity-40 [&>svg]:size-5'
-const primary = 'oxu-button-primary border-transparent bg-gradient-to-br from-action-primary to-action-primary text-white hover:from-action-primary hover:to-sidebar-end'
-const root = 'min-h-full space-y-3 bg-gradient-to-br from-slate-50/60 to-violet-50/40 px-3 pb-4 sm:space-y-5 sm:pb-5 text-slate-900 sm:px-5 lg:px-6 [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-brand-400'
+const primary = 'oxu-button-primary border-transparent bg-action-primary text-white hover:bg-action-primary-hover'
+const root = 'min-h-full space-y-3 bg-canvas px-3 pb-4 sm:space-y-5 sm:pb-5 text-slate-900 sm:px-5 lg:px-6 [&_button:focus-visible]:outline-2 [&_button:focus-visible]:outline-offset-2 [&_button:focus-visible]:outline-brand-400'
 const footer = 'flex flex-wrap items-center justify-between gap-4 border-t border-slate-100 p-4 text-xs text-slate-500 [&>div]:flex [&>div]:items-center [&>div]:gap-3 [&_select]:rounded-lg [&_select]:border [&_select]:border-slate-200 [&_select]:bg-surface [&_select]:p-2 [&_b]:font-medium'
-const pagination = '[&_button]:grid [&_button]:size-8 [&_button]:place-items-center [&_button]:rounded-lg [&_button]:border [&_button]:border-slate-200 [&_button]:text-xl [&_button:disabled]:opacity-30 [&_strong]:rounded-lg [&_strong]:bg-action-primary [&_strong]:px-3 [&_strong]:py-2 [&_strong]:text-white'
+const pagination = '[&_button]:grid [&_button]:size-11 sm:[&_button]:size-9 [&_button]:place-items-center [&_button]:rounded-lg [&_button]:border [&_button]:border-slate-200 [&_button]:text-xl [&_button:disabled]:opacity-30 [&_strong]:rounded-lg [&_strong]:bg-action-primary [&_strong]:px-3 [&_strong]:py-2 [&_strong]:text-white'
 const status = 'inline-flex items-center gap-1 whitespace-nowrap rounded-lg bg-amber-50 px-2 py-1.5 text-[10px] font-semibold text-amber-700 [&>svg]:size-4 [&.approved]:bg-emerald-50 [&.approved]:text-emerald-700 [&.rejected]:bg-rose-50 [&.rejected]:text-rose-600'
 const pdf = 'inline-flex h-9 w-7 shrink-0 items-end justify-center rounded-md rounded-tr-xl bg-gradient-to-br from-rose-400 to-red-500 pb-1 text-[8px] font-bold text-white'
-const filters = 'flex flex-wrap items-center gap-2 [&>select]:max-w-52 [&>select]:rounded-xl [&>select]:border [&>select]:border-slate-200 [&>select]:bg-surface [&>select]:p-3 [&>select]:text-xs [&>select]:outline-none [&>select:focus]:border-brand-400'
-const search = 'flex min-w-40 flex-1 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-slate-400 [&>svg]:size-5 [&>svg]:shrink-0 [&_input]:w-full [&_input]:bg-transparent [&_input]:text-xs [&_input]:text-slate-700 [&_input]:outline-none'
-const table = 'overflow-x-auto [&_table]:w-full [&_table]:min-w-[820px] [&_table]:border-collapse [&_table]:text-left [&_table]:text-xs [&_th]:whitespace-nowrap [&_th]:bg-slate-50 [&_th]:px-3 [&_th]:py-4 [&_th]:font-semibold [&_th]:text-slate-500 [&_td]:border-b [&_td]:border-slate-100 [&_td]:px-3 [&_td]:py-4 [&_tr.selected]:bg-brand-50 [&_tbody_tr:hover]:bg-slate-50/70'
+const filters = 'flex flex-wrap items-center gap-2 [&>select]:min-h-11 [&>select]:w-full sm:[&>select]:w-auto sm:[&>select]:max-w-52 [&>select]:rounded-xl [&>select]:border [&>select]:border-slate-200 [&>select]:bg-surface [&>select]:p-3 [&>select]:text-xs [&>select]:outline-none [&>select:focus]:border-brand-400'
+const search = 'flex min-w-40 flex-1 items-center gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-slate-400 [&>svg]:size-5 [&>svg]:shrink-0 [&_input]:w-full [&_input]:bg-transparent [&_input]:text-sm [&_input]:text-slate-700 [&_input]:outline-none'
+const table = 'overflow-x-auto [&_table]:w-full [&_table]:min-w-[820px] [&_table]:border-collapse [&_table]:text-left [&_table]:text-sm [&_th]:whitespace-nowrap [&_th]:bg-slate-50 [&_th]:px-3 [&_th]:py-4 [&_th]:font-semibold [&_th]:text-slate-500 [&_td]:border-b [&_td]:border-slate-100 [&_td]:px-3 [&_td]:py-4 [&_tr.selected]:bg-brand-50 [&_tbody_tr:hover]:bg-slate-50/70'
 const styles: Record<string, string> = {
   // Teacher document library.
   'documents-library': root,
-  'dl-header': 'flex flex-wrap items-center justify-between gap-5',
-  'dl-heading': 'flex items-center gap-4 [&>svg]:size-12 [&>svg]:shrink-0 [&>svg]:text-brand-600 [&_h1]:text-2xl [&_h1]:font-extrabold [&_h1]:tracking-tight sm:[&_h1]:text-3xl [&_p]:mt-1 [&_p]:text-xs [&_p]:text-slate-500',
+  'dl-header': 'flex flex-wrap items-center justify-between gap-4 border-b border-slate-200 pb-5 pt-6',
+  'dl-heading': 'flex items-center gap-4 [&>svg]:size-10 [&>svg]:shrink-0 [&>svg]:text-brand-600 [&_h1]:text-2xl [&_h1]:font-semibold [&_h1]:tracking-tight sm:[&_h1]:text-3xl [&_p]:mt-1 [&_p]:text-xs [&_p]:text-slate-500',
   'dl-header-actions': 'flex flex-wrap gap-2',
   'dl-button': `${button} [&.primary]:border-transparent [&.primary]:bg-action-primary [&.primary]:text-white [&.primary:hover]:bg-action-primary`,
   'dl-layout': 'grid min-w-0 grid-cols-1 items-start gap-5 xl:grid-cols-[minmax(0,1fr)_300px] [&>main]:min-w-0',
@@ -33,23 +33,23 @@ const styles: Record<string, string> = {
   'dl-badge': 'inline-block whitespace-nowrap rounded-lg px-2 py-1.5 text-[11px] font-semibold [&.purple]:bg-violet-50 [&.purple]:text-violet-700 [&.green]:bg-emerald-50 [&.green]:text-emerald-700',
   'dl-status': 'text-[10px] text-amber-700 [&.approved]:text-emerald-600 [&.rejected]:text-rose-600',
   'dl-date': 'whitespace-nowrap text-[11px] text-slate-500',
-  'dl-actions': `flex gap-1.5 [&>button]:grid [&>button]:size-8 [&>button]:place-items-center [&>button]:rounded-lg [&>button]:border [&>button]:border-slate-200 [&>button]:text-slate-500 [&>button:hover]:bg-brand-50 [&>button:hover]:text-brand-700 [&>button:disabled]:opacity-30 [&_svg]:size-[17px]`,
+  'dl-actions': `flex gap-1.5 [&>button]:grid [&>button]:size-11 sm:[&>button]:size-9 [&>button]:place-items-center [&>button]:rounded-lg [&>button]:border [&>button]:border-slate-200 [&>button]:text-slate-500 [&>button:hover]:bg-brand-50 [&>button:hover]:text-brand-700 [&>button:disabled]:opacity-30 [&_svg]:size-[17px]`,
   'dl-footer': footer,
-  'dl-pagination': 'flex items-center gap-3 [&_button]:size-8 [&_button]:rounded-lg [&_button]:border [&_button]:border-slate-200 [&_button]:text-xl [&_button:disabled]:opacity-30 [&_b]:rounded-lg [&_b]:bg-action-primary [&_b]:px-3 [&_b]:py-2 [&_b]:text-white',
+  'dl-pagination': 'flex items-center gap-3 [&_button]:size-11 sm:[&_button]:size-9 [&_button]:rounded-lg [&_button]:border [&_button]:border-slate-200 [&_button]:text-xl [&_button:disabled]:opacity-30 [&_b]:rounded-lg [&_b]:bg-action-primary [&_b]:px-3 [&_b]:py-2 [&_b]:text-white',
   'dl-sidebar': 'grid w-full min-w-0 grid-cols-1 items-start gap-5 md:max-xl:grid-cols-3 [&>section]:min-w-0 [&>section]:p-5 [&_h2]:mb-5 [&_h2]:flex [&_h2]:items-center [&_h2]:gap-2 [&_h2]:text-sm [&_h2]:font-bold [&_h2_svg]:size-5 [&_h2_svg]:shrink-0 [&_h2_svg]:text-brand-600',
   'dl-summary-value': 'text-2xl font-extrabold [&_small]:text-[11px] [&_small]:font-medium [&_small]:text-slate-500',
   'dl-progress': 'my-4',
   'dl-muted': 'my-2 text-[11px] leading-relaxed text-slate-500',
   'dl-quick': '[&_h2]:rounded-lg [&_h2]:bg-violet-50 [&_h2]:p-3 [&>button]:flex [&>button]:w-full [&>button]:items-center [&>button]:gap-3 [&>button]:py-3 [&>button]:text-left [&>button]:text-xs [&>button]:text-slate-600 [&>button:disabled]:opacity-40 [&>button_svg]:size-5 [&>button_svg]:text-brand-600',
   'dl-stats': '[&_b]:shrink-0 [&>div]:gap-3 [&>div]:flex [&>div]:items-center [&>div]:justify-between [&>div]:border-b [&>div]:border-slate-100 [&>div]:py-4 [&>div]:text-xs [&>div:last-child]:border-0 [&_span]:flex [&_span]:min-w-0 [&_span]:items-center [&_span]:gap-2 [&_i]:shrink-0 [&_i]:size-2 [&_i]:rounded-full [&_i]:bg-brand-500',
-  'dl-empty': 'grid justify-items-center gap-4 px-5 py-12 text-center text-xs text-slate-500 [&>svg]:size-12 [&>svg]:text-brand-300',
+  'dl-empty': 'grid justify-items-center gap-4 px-5 py-12 text-center text-xs text-slate-500 [&>svg]:size-10 [&>svg]:text-brand-300',
   'dl-grid': 'grid gap-4 p-5 sm:grid-cols-2 xl:grid-cols-3 [&_article]:rounded-xl [&_article]:border [&_article]:border-slate-200 [&_article]:p-4 [&_.dl-doc-name]:mb-3 [&_.dl-doc-name]:block [&_.dl-doc-name]:min-h-12',
   'dl-grid-top': 'mb-4 flex items-center justify-between',
   'dl-error': 'mb-4 rounded-xl bg-rose-50 p-4 text-xs text-rose-700 [&_button]:underline',
   'dl-catalog': 'grid gap-3 p-5 [&>button]:flex [&>button]:items-center [&>button]:gap-3 [&>button]:rounded-xl [&>button]:border [&>button]:border-slate-200 [&>button]:p-4 [&>button]:text-left [&>button]:text-xs [&>button>span]:flex-1 [&_svg]:text-brand-600 [&_small]:mt-1 [&_small]:block [&_small]:text-[11px] [&_small]:text-slate-400 [&>div]:flex [&>div]:items-center [&>div]:justify-between [&>div]:gap-3 [&>div]:rounded-xl [&>div]:border [&>div]:border-slate-100 [&>div]:p-4 [&>div]:text-xs [&>div]:text-slate-400',
   // Scientific documents and personal rating.
   'scientific-research': root,
-  'sr-header': 'flex flex-wrap items-center justify-between gap-5 [&>div]:flex [&>div]:items-center [&>div]:gap-4 [&>div>svg]:size-12 [&>div>svg]:shrink-0 [&>div>svg]:text-violet-500 [&_h1]:text-2xl [&_h1]:font-extrabold [&_h1]:tracking-tight sm:[&_h1]:text-3xl [&_p]:mt-1 [&_p]:text-xs [&_p]:leading-relaxed [&_p]:text-slate-500',
+  'sr-header': 'flex flex-wrap items-center justify-between gap-5 [&>div]:flex [&>div]:items-center [&>div]:gap-4 [&>div>svg]:size-12 [&>div>svg]:shrink-0 [&>div>svg]:text-violet-500 [&_h1]:text-2xl [&_h1]:font-semibold [&_h1]:tracking-tight sm:[&_h1]:text-3xl [&_p]:mt-1 [&_p]:text-xs [&_p]:leading-relaxed [&_p]:text-slate-500',
   'sr-upload': button,
   'sr-tabs': 'flex gap-2 overflow-x-auto pb-1 [&>button]:inline-flex [&>button]:shrink-0 [&>button]:items-center [&>button]:justify-center [&>button]:gap-2 [&>button]:whitespace-nowrap [&>button]:rounded-xl [&>button]:border [&>button]:border-slate-200 [&>button]:bg-surface [&>button]:px-3 [&>button]:py-2.5 sm:[&>button]:px-4 sm:[&>button]:py-3 [&>button]:text-xs [&>button]:font-semibold [&>button]:text-slate-500 [&>button.active]:border-transparent [&>button.active]:bg-action-primary [&>button.active]:text-white [&_svg]:size-5',
   'sr-top': 'grid items-start gap-4 min-[1100px]:grid-cols-[minmax(0,1.15fr)_minmax(360px,1fr)] min-[1700px]:grid-cols-[minmax(0,1.3fr)_minmax(450px,1fr)]',
@@ -67,7 +67,7 @@ const styles: Record<string, string> = {
   'sr-card': `${panel} p-5 [&_h2]:flex [&_h2]:items-center [&_h2]:gap-2 [&_h2]:text-base [&_h2]:font-bold [&_h2>svg]:size-6 [&_h2>svg]:text-brand-600`,
   'sr-documents': 'overflow-hidden !p-0',
   'sr-table-heading': 'flex flex-wrap items-center justify-between gap-4 p-5',
-  'sr-filters': `${filters} flex-1 [&>select]:max-w-none [&>select]:flex-1 [&>select]:text-[11px] [&>label]:flex [&>label]:min-w-40 [&>label]:flex-1 [&>label]:items-center [&>label]:gap-2 [&>label]:rounded-xl [&>label]:border [&>label]:border-slate-200 [&>label]:bg-slate-50 [&>label]:p-2.5 [&>label_svg]:size-5 [&>label_svg]:text-slate-400 [&_input]:w-full [&_input]:bg-transparent [&_input]:text-xs [&_input]:outline-none`,
+  'sr-filters': `${filters} flex-1 [&>select]:max-w-none [&>select]:flex-1 [&>select]:text-[11px] [&>label]:flex [&>label]:min-w-40 [&>label]:flex-1 [&>label]:items-center [&>label]:gap-2 [&>label]:rounded-xl [&>label]:border [&>label]:border-slate-200 [&>label]:bg-slate-50 [&>label]:p-2.5 [&>label_svg]:size-5 [&>label_svg]:text-slate-400 [&_input]:w-full [&_input]:bg-transparent [&_input]:text-sm [&_input]:outline-none`,
   'sr-table-scroll': table,
   'sr-document-name': 'flex min-w-44 max-w-72 items-center gap-3 text-left [&_b]:block [&_b]:text-xs [&_b]:font-semibold [&_b]:leading-relaxed [&_small]:mt-1 [&_small]:block [&_small]:text-[10px] [&_small]:text-slate-400 hover:[&_b]:text-brand-700',
   'sr-pdf': pdf,
@@ -75,7 +75,7 @@ const styles: Record<string, string> = {
   'sr-date': 'whitespace-nowrap text-[10px] text-slate-500',
   'sr-points': 'rounded-lg bg-violet-50 px-2.5 py-1.5 text-xs font-bold text-violet-700',
   'sr-status': status,
-  'sr-actions': 'flex gap-1.5 [&>button]:grid [&>button]:size-8 [&>button]:place-items-center [&>button]:rounded-lg [&>button]:border [&>button]:border-slate-200 [&>button]:text-slate-500 [&>button:hover]:bg-brand-50 [&>button:hover]:text-brand-700 [&>button:disabled]:opacity-30 [&_svg]:size-[18px]',
+  'sr-actions': 'flex gap-1.5 [&>button]:grid [&>button]:size-11 sm:[&>button]:size-9 [&>button]:place-items-center [&>button]:rounded-lg [&>button]:border [&>button]:border-slate-200 [&>button]:text-slate-500 [&>button:hover]:bg-brand-50 [&>button:hover]:text-brand-700 [&>button:disabled]:opacity-30 [&_svg]:size-[18px]',
   'sr-footer': `${footer} ${pagination}`,
   'sr-composition': '[&_h2]:justify-between [&_h2>svg]:size-[18px] [&_h2>svg]:text-slate-400',
   'sr-composition-row': 'flex items-center gap-3 border-b border-slate-100 py-4 [&>div]:min-w-0 [&>div]:flex-1 [&_b]:block [&_b]:text-xs [&_b]:font-semibold [&_small]:mt-1 [&_small]:block [&_small]:text-[10px] [&_small]:text-slate-400 [&>strong]:shrink-0 [&>strong]:text-right [&>strong]:text-base [&>strong_small]:inline [&>strong_small]:text-[10px] [&>strong_small]:font-medium',
@@ -99,7 +99,7 @@ const styles: Record<string, string> = {
   'research-review': root,
   'rr-layout': 'mx-auto grid max-w-[1900px] items-start gap-3 sm:gap-5 min-[1200px]:grid-cols-[minmax(0,1fr)_340px] min-[1700px]:grid-cols-[minmax(0,1fr)_390px]',
   'rr-main': 'min-w-0 space-y-3 sm:space-y-5',
-  'rr-header': 'flex items-center gap-4 [&>svg]:size-12 [&>svg]:shrink-0 [&>svg]:text-brand-600 [&_h1]:text-2xl [&_h1]:font-extrabold [&_h1]:tracking-tight sm:[&_h1]:text-3xl [&_p]:mt-1.5 [&_p]:text-xs [&_p]:text-slate-500',
+  'rr-header': 'flex items-center gap-4 [&>svg]:size-10 [&>svg]:shrink-0 [&>svg]:text-brand-600 [&_h1]:text-2xl [&_h1]:font-semibold [&_h1]:tracking-tight sm:[&_h1]:text-3xl [&_p]:mt-1.5 [&_p]:text-xs [&_p]:text-slate-500',
   'rr-stats': 'grid grid-cols-2 gap-3 sm:grid-cols-4',
   'rr-stat': `${panel} flex items-center gap-3 p-4 [&>span]:grid [&>span]:h-11 [&>span]:w-11 [&>span]:shrink-0 [&>span]:place-items-center [&>span]:rounded-xl [&>span]:bg-violet-100 [&>span]:text-violet-600 [&>span_svg]:size-7 [&_b]:text-[26px] [&_b]:font-extrabold [&_small]:text-sm [&_small]:font-semibold [&_p]:mt-1 [&_p]:whitespace-nowrap [&_p]:text-[10px] [&_p]:text-slate-500 [&.pending]:bg-violet-50/60 [&.approved]:bg-emerald-50/60 [&.approved>span]:bg-emerald-100 [&.approved>span]:text-emerald-600 [&.rejected]:bg-rose-50/60 [&.rejected>span]:bg-rose-100 [&.rejected>span]:text-rose-500 [&.points]:bg-sky-50/60 [&.points>span]:bg-sky-100 [&.points>span]:text-sky-500`,
   'rr-period': 'flex justify-end [&>label]:flex [&>label]:items-center [&>label]:gap-2 [&>label]:rounded-xl [&>label]:border [&>label]:border-slate-200 [&>label]:bg-surface [&>label]:px-3 [&>label]:py-2 [&_svg]:size-5 [&_svg]:text-slate-400 [&_select]:min-w-36 [&_select]:bg-transparent [&_select]:p-1 [&_select]:text-xs [&_select]:font-semibold [&_select]:outline-none',
@@ -115,9 +115,9 @@ const styles: Record<string, string> = {
   'rr-date': 'whitespace-nowrap text-[10px] text-slate-500',
   'rr-score': 'inline-block whitespace-nowrap rounded-lg border border-emerald-200 bg-emerald-50 px-2 py-1 text-xs font-bold text-emerald-700 [&.muted]:border-slate-200 [&.muted]:bg-slate-50 [&.muted]:text-slate-400',
   'rr-status': status,
-  'rr-actions': 'flex gap-1 [&>button]:grid [&>button]:size-8 [&>button]:place-items-center [&>button]:rounded-lg [&>button]:border [&>button]:border-slate-200 [&>button]:bg-surface [&>button]:text-slate-500 [&>button:hover]:bg-brand-50 [&>button:hover]:text-brand-600 [&>button:disabled]:opacity-40 [&_svg]:size-[18px]',
+  'rr-actions': 'flex gap-1 [&>button]:grid [&>button]:size-11 sm:[&>button]:size-9 [&>button]:place-items-center [&>button]:rounded-lg [&>button]:border [&>button]:border-slate-200 [&>button]:bg-surface [&>button]:text-slate-500 [&>button:hover]:bg-brand-50 [&>button:hover]:text-brand-600 [&>button:disabled]:opacity-40 [&_svg]:size-[18px]',
   'rr-footer': footer,
-  'rr-pages': 'flex items-center gap-3 [&_button]:size-8 [&_button]:rounded-lg [&_button]:border [&_button]:border-slate-200 [&_button]:text-xl [&_button:disabled]:opacity-30 [&_b]:rounded-lg [&_b]:bg-action-primary [&_b]:px-3 [&_b]:py-2 [&_b]:text-white',
+  'rr-pages': 'flex items-center gap-3 [&_button]:size-11 sm:[&_button]:size-9 [&_button]:rounded-lg [&_button]:border [&_button]:border-slate-200 [&_button]:text-xl [&_button:disabled]:opacity-30 [&_b]:rounded-lg [&_b]:bg-action-primary [&_b]:px-3 [&_b]:py-2 [&_b]:text-white',
   'rr-hint': `mt-4 ${muted}`,
   'rr-empty': 'grid justify-items-center gap-3 px-5 py-12 text-center text-xs text-slate-400 [&>svg]:size-10 [&>svg]:text-brand-300 [&>button]:text-brand-600 [&>button]:underline',
   'rr-details': `${panel} space-y-3 p-3 sm:space-y-5 sm:p-5 min-[1200px]:sticky min-[1200px]:top-4 min-[1200px]:max-h-[calc(100vh-40px)] min-[1200px]:overflow-y-auto`,
@@ -135,7 +135,7 @@ const styles: Record<string, string> = {
   'rr-select-prompt': 'p-5 text-center text-xs leading-relaxed text-slate-400 [&_svg]:mb-3 [&_svg]:size-9 [&_svg]:text-brand-300',
   // Department teacher ranking.
   'department-rating': root,
-  'dr-header': 'flex flex-wrap items-center justify-between gap-5 [&>div:first-child]:flex [&>div:first-child]:items-center [&>div:first-child]:gap-4 [&>div:first-child>svg]:size-12 [&>div:first-child>svg]:shrink-0 [&>div:first-child>svg]:text-brand-600 [&_h1]:text-2xl [&_h1]:font-extrabold [&_h1]:tracking-tight sm:[&_h1]:text-3xl [&_p]:mt-1 [&_p]:text-xs [&_p]:text-slate-500',
+  'dr-header': 'flex flex-wrap items-center justify-between gap-5 [&>div:first-child]:flex [&>div:first-child]:items-center [&>div:first-child]:gap-4 [&>div:first-child>svg]:size-12 [&>div:first-child>svg]:shrink-0 [&>div:first-child>svg]:text-brand-600 [&_h1]:text-2xl [&_h1]:font-semibold [&_h1]:tracking-tight sm:[&_h1]:text-3xl [&_p]:mt-1 [&_p]:text-xs [&_p]:text-slate-500',
   'dr-header-actions': 'flex flex-wrap gap-3 [&>button]:inline-flex [&>button]:items-center [&>button]:justify-center [&>button]:gap-2 [&>button]:rounded-xl [&>button]:border [&>button]:border-slate-200 [&>button]:bg-surface [&>button]:px-3 [&>button]:py-2.5 sm:[&>button]:px-4 sm:[&>button]:py-3 [&>button]:text-xs [&>button]:font-semibold [&>button]:text-brand-600 [&>button.primary]:border-transparent [&>button.primary]:bg-action-primary [&>button.primary]:text-white [&>button:disabled]:opacity-40 [&_svg]:size-5',
   'dr-button': `${button} ${primary}`,
   'dr-stats': 'grid grid-cols-2 gap-3 sm:grid-cols-4',
@@ -144,7 +144,7 @@ const styles: Record<string, string> = {
   'dr-card': `${panel} overflow-hidden p-5 [&_h2]:text-base [&_h2]:font-bold`,
   'dr-main': 'min-w-0 !px-0 !pb-0 !pt-3',
   'dr-tabs': 'flex gap-1 overflow-x-auto px-3 [&_button]:flex [&_button]:flex-1 [&_button]:items-center [&_button]:justify-center [&_button]:gap-2 [&_button]:whitespace-nowrap [&_button]:rounded-xl [&_button]:px-4 [&_button]:py-3 [&_button]:text-xs [&_button]:font-semibold [&_button]:text-slate-500 [&_button.active]:bg-action-primary [&_button.active]:text-white [&_svg]:size-5',
-  'dr-filters': `${filters} p-4 [&>label]:flex [&>label]:min-w-48 [&>label]:flex-1 [&>label]:items-center [&>label]:gap-2 [&>label]:rounded-xl [&>label]:border [&>label]:border-slate-200 [&>label]:bg-slate-50 [&>label]:p-3 [&_input]:w-full [&_input]:bg-transparent [&_input]:text-xs [&_input]:outline-none [&_svg]:size-5 [&_svg]:text-slate-400`,
+  'dr-filters': `${filters} p-4 [&>label]:flex [&>label]:min-w-48 [&>label]:flex-1 [&>label]:items-center [&>label]:gap-2 [&>label]:rounded-xl [&>label]:border [&>label]:border-slate-200 [&>label]:bg-slate-50 [&>label]:p-3 [&_input]:w-full [&_input]:bg-transparent [&_input]:text-sm [&_input]:outline-none [&_svg]:size-5 [&_svg]:text-slate-400`,
   'dr-table-scroll': `${table} [&_table]:min-w-[880px] [&_td:first-child]:w-14`,
   'dr-rank': 'block w-8 text-center text-sm font-semibold text-slate-500',
   'dr-teacher': 'flex min-w-44 items-center gap-3 text-left [&>span]:grid [&>span]:size-10 [&>span]:shrink-0 [&>span]:place-items-center [&>span]:rounded-full [&>span]:border-2 [&>span]:border-violet-50 [&>span]:bg-violet-200 [&>span]:text-xs [&>span]:font-bold [&>span]:text-violet-700 [&_b]:block [&_b]:max-w-52 [&_b]:text-xs [&_b]:font-semibold [&_b]:leading-relaxed [&_small]:mt-1 [&_small]:block [&_small]:text-[10px] [&_small]:text-slate-400 hover:[&_b]:text-brand-600',
@@ -152,7 +152,7 @@ const styles: Record<string, string> = {
   'dr-score': 'inline-block whitespace-nowrap rounded-lg bg-violet-50 px-2 py-1 text-sm font-bold',
   'dr-result': 'flex min-w-32 items-center gap-2 [&>b]:min-w-8 [&>b]:text-[10px] [&>b]:font-medium [&>b]:text-slate-500',
   'dr-count': 'whitespace-nowrap text-xs text-slate-500',
-  'dr-actions': 'flex gap-1.5 [&>button]:grid [&>button]:size-8 [&>button]:place-items-center [&>button]:rounded-lg [&>button]:border [&>button]:border-slate-200 [&>button]:bg-surface [&>button]:text-slate-500 [&>button:hover]:bg-brand-50 [&>button:hover]:text-brand-600 [&_svg]:size-[18px]',
+  'dr-actions': 'flex gap-1.5 [&>button]:grid [&>button]:size-11 sm:[&>button]:size-9 [&>button]:place-items-center [&>button]:rounded-lg [&>button]:border [&>button]:border-slate-200 [&>button]:bg-surface [&>button]:text-slate-500 [&>button:hover]:bg-brand-50 [&>button:hover]:text-brand-600 [&_svg]:size-[18px]',
   'dr-footer': `${footer} ${pagination}`,
   'dr-hint': `mt-4 ${muted}`,
   'dr-composition': '[&_h2]:flex [&_h2]:items-center [&_h2]:justify-between [&_h2]:gap-2 [&_h2_svg]:size-[18px] [&_h2_svg]:text-slate-400',

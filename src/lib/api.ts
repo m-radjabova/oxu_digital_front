@@ -1,6 +1,6 @@
 const API_PREFIX = import.meta.env.DEV ? '' : '/api'
 const inFlightRequests = new Map<string, Promise<unknown>>()
-const allowedApiPath = /^\/(?:open-lessons|auth|academic-structure|attendance|users|groups|subjects|lessons|buildings|rooms|teacher-availability|telegram|articles|department-head|research|workspace)(?:\/|$)/
+const allowedApiPath = /^\/(?:mentorship|open-lessons|auth|academic-structure|attendance|users|groups|subjects|lessons|buildings|rooms|teacher-availability|telegram|articles|department-head|research|workspace)(?:\/|$)/
 
 export const API_ERROR_EVENT = 'oxu:api-error'
 
@@ -22,7 +22,7 @@ function getErrorMessage(status: number, message?: string, auth = true) {
       ? 'Kirish muddati tugagan. Hisobingizga qayta kiring.'
       : 'Email yoki parol noto‘g‘ri. Ma’lumotlarni tekshirib, qayta urinib ko‘ring.'
   }
-  if (status === 403) return 'Bu amalni bajarish uchun ruxsatingiz yetarli emas.'
+  if (status === 403) return message || 'Bu amalni bajarish uchun ruxsatingiz yetarli emas.'
   if (status === 404) return message || 'Kerakli ma’lumot topilmadi.'
   if (status === 429) return 'Juda ko‘p urinish bo‘ldi. Biroz kutib, qayta urinib ko‘ring.'
   if (status === 503 && message) return message
@@ -43,9 +43,9 @@ export class ApiError extends Error {
 
 export function api<T = void>(
   path: string,
-  options: RequestInit & { auth?: boolean; dedupe?: boolean; silent?: boolean } = {},
+  options: RequestInit & { auth?: boolean; dedupe?: boolean; silent?: boolean; localForbidden?: boolean } = {},
 ): Promise<T> {
-  const { auth = true, dedupe = true, silent = false, headers, ...requestOptions } = options
+  const { auth = true, dedupe = true, silent = false, localForbidden = false, headers, ...requestOptions } = options
   const apiBase = new URL(window.location.origin)
   let url: URL
   try {
@@ -73,6 +73,7 @@ export function api<T = void>(
       url.href,
       method,
       auth,
+      localForbidden,
       Array.from(requestHeaders.entries()).sort(([left], [right]) => left.localeCompare(right)),
       requestOptions.body ?? null,
     ])
@@ -83,7 +84,7 @@ export function api<T = void>(
     if (existingRequest) return existingRequest as Promise<T>
   }
 
-  const request = sendRequest<T>(url.href, method, requestHeaders, requestOptions, auth, silent)
+  const request = sendRequest<T>(url.href, method, requestHeaders, requestOptions, auth, silent, localForbidden)
   if (!requestKey) return request
 
   const sharedRequest = request.finally(() => {
@@ -102,6 +103,7 @@ async function sendRequest<T>(
   requestOptions: RequestInit,
   auth: boolean,
   silent: boolean,
+  localForbidden: boolean,
 ): Promise<T> {
   let response: Response
   try {
@@ -137,7 +139,7 @@ async function sendRequest<T>(
         : response.status >= 500 && response.status !== 503
           ? '/500'
           : undefined
-    if (!silent) notifyApiError(response.status, message, route)
+    if (!silent && !(localForbidden && response.status === 403)) notifyApiError(response.status, message, route)
     throw new ApiError(message, response.status)
   }
   return data as T

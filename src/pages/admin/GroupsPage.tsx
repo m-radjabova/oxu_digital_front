@@ -1,3 +1,4 @@
+import { Link } from 'react-router-dom'
 import PageSizeSelect from '../../components/ui/PageSizeSelect'
 import { useColumnTable } from '../../hooks/useColumnTable'
 import TableFilters from '../../components/ui/TableFilters'
@@ -172,7 +173,7 @@ export default function GroupsPage() {
         title="Guruhlar"
         description="Talabalarni guruhlar bo‘yicha tartiblang va dars jadvaliga asos yarating."
         icon={<GroupsRoundedIcon />}
-        action={<Button startIcon={<AddRoundedIcon />} onClick={() => setIsCreating(true)}>Yangi guruh qo‘shish</Button>}
+        action={<div className="flex flex-wrap gap-2"><Link to="/admin/mentorship" className="inline-flex items-center rounded-xl border border-slate-200 bg-surface px-4 py-2 text-sm font-semibold text-slate-700 hover:bg-surface-muted">Ustoz-shogird biriktiruvi</Link><Button startIcon={<AddRoundedIcon />} onClick={() => setIsCreating(true)}>Yangi guruh qo‘shish</Button></div>}
       />
 
       <div className="mb-5 grid grid-cols-2 gap-3 lg:grid-cols-4">
@@ -254,7 +255,7 @@ export default function GroupsPage() {
             <TableSkeleton rows={6} columns={COLUMNS} />
           </Table>
         ) : filtered.length && view === 'grid' ? (
-          <div className="grid gap-4 p-5 sm:grid-cols-2 xl:grid-cols-3 sm:p-6">{visibleGroups.map((group) => <div key={group.id} className="rounded-2xl border border-slate-200 bg-surface p-5 shadow-sm"><div className="flex items-start justify-between gap-3"><span className="rounded-xl bg-brand-50 px-3 py-2 text-sm font-bold text-brand-700">{group.name}</span><StatusPill active={group.isActive !== false} /></div><h3 className="mt-4 font-bold text-slate-900">{group.direction?.name || 'Yo‘nalish biriktirilmagan'}</h3><p className="mt-1 text-xs text-slate-500">{group.direction?.department?.name || 'Kafedra ko‘rsatilmagan'}</p><div className="mt-4 flex justify-between border-t border-slate-100 pt-3 text-sm text-slate-600"><span>{group.year}-kurs</span><span>{group.studentCount ?? 0} / {group.studentLimit ?? 30} talaba</span></div><div className="mt-3 flex justify-end border-t border-slate-100 pt-2">{group.isActive !== false && <RowAction label={`${group.name} guruhiga fan biriktirish`} onClick={() => { setSelectedSubjectIds([]); setAssignGroup(group) }}><MenuBookRoundedIcon sx={{ fontSize: 18 }} /></RowAction>}<RowAction label={`${group.name} guruhini tahrirlash`} onClick={() => setEditingGroup(group)}><EditRoundedIcon sx={{ fontSize: 18 }} /></RowAction><RowAction label={`${group.name} guruh holatini o‘zgartirish`} tone={group.isActive !== false ? 'danger' : 'success'} onClick={() => setStatusTarget(group)}>{group.isActive !== false ? <BlockRoundedIcon sx={{ fontSize: 18 }} /> : <CheckCircleRoundedIcon sx={{ fontSize: 18 }} />}</RowAction></div></div>)}</div>
+          <div className="grid gap-4 p-5 sm:grid-cols-2 xl:grid-cols-3 sm:p-6">{visibleGroups.map((group) => <div key={group.id} className="rounded-2xl border border-slate-200 bg-surface p-5 shadow-sm"><div className="flex items-start justify-between gap-3"><span className="rounded-xl bg-brand-50 px-3 py-2 text-sm font-bold text-brand-700">{group.name}</span><StatusPill active={group.isActive !== false} /></div><h3 className="mt-4 font-bold text-slate-900">{group.direction?.name || 'Yo‘nalish biriktirilmagan'}</h3><p className="mt-1 text-xs text-slate-500">{group.direction?.department?.name || 'Kafedra ko‘rsatilmagan'}</p><div className="mt-4 flex justify-between border-t border-slate-100 pt-3 text-sm text-slate-600"><span>{group.year}-kurs</span><span>{group.studentCount ?? 0} / {group.studentLimit ?? 30} talaba</span></div><div className="mt-3 flex justify-end border-t border-slate-100 pt-2">{group.isActive !== false && <Link to="/admin/mentorship" state={{ groupId: group.id }} className="mr-auto rounded-lg bg-brand-50 px-3 py-2 text-xs font-semibold text-brand-700 hover:bg-brand-100">Ustoz biriktirish</Link>}{group.isActive !== false && <RowAction label={`${group.name} guruhiga fan biriktirish`} onClick={() => { setSelectedSubjectIds([]); setAssignGroup(group) }}><MenuBookRoundedIcon sx={{ fontSize: 18 }} /></RowAction>}<RowAction label={`${group.name} guruhini tahrirlash`} onClick={() => setEditingGroup(group)}><EditRoundedIcon sx={{ fontSize: 18 }} /></RowAction><RowAction label={`${group.name} guruh holatini o‘zgartirish`} tone={group.isActive !== false ? 'danger' : 'success'} onClick={() => setStatusTarget(group)}>{group.isActive !== false ? <BlockRoundedIcon sx={{ fontSize: 18 }} /> : <CheckCircleRoundedIcon sx={{ fontSize: 18 }} />}</RowAction></div></div>)}</div>
         ) : filtered.length ? (
           <Table caption="Guruhlar ro‘yxati">
             <GroupsTableHead />
@@ -300,6 +301,7 @@ export default function GroupsPage() {
                     </Td>
                     <Td className="text-right">
                       <span className="inline-flex items-center gap-0.5">
+                        {isActive && <Link to="/admin/mentorship" state={{ groupId: group.id }} className="mr-1 whitespace-nowrap rounded-lg bg-brand-50 px-3 py-2 text-xs font-semibold text-brand-700 hover:bg-brand-100">Ustoz biriktirish</Link>}
                         {isActive && <RowAction label={`${group.name} guruhiga fan biriktirish`} onClick={() => { setSelectedSubjectIds([]); setAssignGroup(group) }}><MenuBookRoundedIcon sx={{ fontSize: 18 }} /></RowAction>}
                         <RowAction label={`${group.name} guruhini tahrirlash`} onClick={() => setEditingGroup(group)}>
                           <EditRoundedIcon sx={{ fontSize: 18 }} />

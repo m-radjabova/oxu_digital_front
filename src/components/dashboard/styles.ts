@@ -1,8 +1,8 @@
 export const heroActionClass =
-  'inline-flex h-10 items-center gap-2 rounded-xl border border-white/20 bg-white/10 px-3.5 text-sm font-semibold text-white backdrop-blur transition hover:bg-white/20 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/30'
+  'inline-flex min-h-11 items-center justify-center gap-2 rounded-control border border-slate-200 bg-surface px-4 text-sm font-semibold text-slate-700 transition hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring'
 
 export const heroPrimaryActionClass =
-  'inline-flex h-10 items-center gap-2 rounded-xl bg-white px-3.5 text-sm font-bold text-brand-700 shadow-lg shadow-brand-900/20 transition hover:bg-brand-50 focus-visible:outline-none focus-visible:ring-4 focus-visible:ring-white/40'
+  'inline-flex min-h-11 items-center justify-center gap-2 rounded-control bg-action-primary px-4 text-sm font-semibold text-white transition hover:bg-action-primary-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring'
 
 export type DashboardTone = 'brand' | 'sky' | 'emerald' | 'amber' | 'rose' | 'indigo'
 

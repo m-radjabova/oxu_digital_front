@@ -103,6 +103,7 @@ export interface LessonRoom {
 }
 
 export interface User {
+  employmentShare?: number | null
   id: string
   name: string
   email: string

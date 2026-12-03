@@ -7,7 +7,7 @@ export const teacherScheduleStyles = [
       "maxWidth": "1800px",
       "margin": "auto",
       "padding": "0 12px 32px",
-      "color": "#172b49"
+      "color": "var(--color-slate-900)"
     }
   },
   {
@@ -21,7 +21,7 @@ export const teacherScheduleStyles = [
   },
   {
     ".ts-heading p": {
-      "color": "#6751dd",
+      "color": "var(--color-action-primary)",
       "fontSize": "12px",
       "fontWeight": "800",
       "letterSpacing": ".12em",
@@ -30,7 +30,7 @@ export const teacherScheduleStyles = [
   },
   {
     ".ts-heading h1": {
-      "color": "#132642",
+      "color": "var(--color-slate-900)",
       "fontSize": "clamp(26px,3vw,34px)",
       "fontWeight": "800",
       "letterSpacing": "-.035em",
@@ -41,31 +41,32 @@ export const teacherScheduleStyles = [
     ".ts-heading span": {
       "display": "block",
       "marginTop": "4px",
-      "color": "#6c7f99",
+      "color": "var(--color-slate-500)",
       "fontSize": "14px"
     }
   },
   {
     ".ts-today": {
-      "border": "1px solid #dce3f3",
+      "border": "1px solid var(--color-slate-100)",
       "borderRadius": "14px",
-      "background": "white",
+      "background": "var(--color-surface)",
       "padding": "11px 20px",
       "fontSize": "14px",
       "fontWeight": "700",
-      "color": "#334665"
+      "color": "var(--color-slate-900)",
+      "minHeight": "44px"
     }
   },
   {
     ".ts-today:hover,.ts-period-nav button:hover,.ts-calendar-header button:hover": {
-      "background": "#f1efff",
-      "color": "#6043e8"
+      "background": "var(--color-accent-soft)",
+      "color": "var(--color-action-primary)"
     }
   },
   {
     ".ts-layout": {
       "display": "grid",
-      "gridTemplateColumns": "minmax(0,1fr) 320px",
+      "gridTemplateColumns": "minmax(0,1fr) 280px",
       "alignItems": "start",
       "gap": "20px"
     }
@@ -86,10 +87,10 @@ export const teacherScheduleStyles = [
   },
   {
     ".ts-stat,.ts-board,.ts-side-card": {
-      "background": "#fff",
-      "border": "1px solid #edf0f8",
-      "boxShadow": "0 12px 32px rgba(47,65,122,.06)",
-      "borderRadius": "20px"
+      "background": "var(--color-surface)",
+      "border": "1px solid var(--color-slate-100)",
+      "boxShadow": "none",
+      "borderRadius": "var(--radius-panel)"
     }
   },
   {
@@ -108,7 +109,7 @@ export const teacherScheduleStyles = [
   },
   {
     ".ts-stat > div > span": {
-      "color": "#657895",
+      "color": "var(--color-slate-500)",
       "fontSize": "14px",
       "fontWeight": "600"
     }
@@ -116,7 +117,7 @@ export const teacherScheduleStyles = [
   {
     ".ts-stat strong": {
       "display": "block",
-      "color": "#10223f",
+      "color": "var(--color-slate-900)",
       "fontSize": "26px",
       "lineHeight": "1.2",
       "marginTop": "6px"
@@ -144,26 +145,26 @@ export const teacherScheduleStyles = [
   },
   {
     ".ts-icon.all": {
-      "color": "#6550ef",
-      "background": "#f0edff"
+      "color": "var(--color-action-primary)",
+      "background": "var(--color-accent-soft)"
     }
   },
   {
     ".ts-icon.lecture": {
-      "color": "#2380e9",
-      "background": "#e7f2ff"
+      "color": "var(--color-action-primary)",
+      "background": "var(--color-accent-soft)"
     }
   },
   {
     ".ts-icon.practice": {
-      "color": "#8b50ee",
-      "background": "#f2eaff"
+      "color": "var(--color-action-primary)",
+      "background": "var(--color-accent-soft)"
     }
   },
   {
     ".ts-icon.lab": {
-      "color": "#24a969",
-      "background": "#e5f8ec"
+      "color": "var(--color-emerald-600)",
+      "background": "var(--color-emerald-50)"
     }
   },
   {
@@ -188,7 +189,7 @@ export const teacherScheduleStyles = [
       "padding": "4px",
       "gap": "3px",
       "borderRadius": "14px",
-      "background": "#f2f4fb",
+      "background": "var(--color-accent-soft)",
       "overflowX": "auto"
     }
   },
@@ -201,7 +202,7 @@ export const teacherScheduleStyles = [
       "minHeight": "42px",
       "padding": "9px 15px",
       "whiteSpace": "nowrap",
-      "color": "#647491",
+      "color": "var(--color-slate-500)",
       "fontWeight": "700",
       "fontSize": "13px",
       "borderRadius": "11px",
@@ -215,14 +216,14 @@ export const teacherScheduleStyles = [
   },
   {
     ".ts-tabs button:hover": {
-      "color": "#5634df"
+      "color": "var(--color-action-primary)"
     }
   },
   {
     ".ts-tabs button.active": {
       "background": "var(--color-control-active)",
       "color": "white",
-      "boxShadow": "0 5px 12px rgba(101,68,235,.25)"
+      "boxShadow": "none"
     }
   },
   {
@@ -231,7 +232,7 @@ export const teacherScheduleStyles = [
       "alignItems": "center",
       "justifyContent": "space-between",
       "gap": "9px",
-      "border": "1px solid #e1e6f2",
+      "border": "1px solid var(--color-slate-100)",
       "borderRadius": "13px",
       "padding": "3px"
     }
@@ -250,13 +251,13 @@ export const teacherScheduleStyles = [
       "borderRadius": "10px",
       "width": "35px",
       "height": "35px",
-      "color": "#526582"
+      "color": "var(--color-slate-500)"
     }
   },
   {
     ".ts-table-scroll": {
       "overflowX": "auto",
-      "border": "1px solid #e9edf6",
+      "border": "1px solid var(--color-slate-100)",
       "borderRadius": "15px"
     }
   },
@@ -271,8 +272,8 @@ export const teacherScheduleStyles = [
   },
   {
     ".ts-week th,.ts-week td": {
-      "borderRight": "1px solid #edf0f7",
-      "borderBottom": "1px solid #edf0f7"
+      "borderRight": "1px solid var(--color-slate-100)",
+      "borderBottom": "1px solid var(--color-slate-100)"
     }
   },
   {
@@ -287,10 +288,10 @@ export const teacherScheduleStyles = [
   },
   {
     ".ts-week thead th": {
-      "background": "#f7f8fd",
+      "background": "var(--color-accent-soft)",
       "padding": "15px 6px",
       "fontSize": "13px",
-      "color": "#293c5b"
+      "color": "var(--color-slate-900)"
     }
   },
   {
@@ -301,21 +302,21 @@ export const teacherScheduleStyles = [
   {
     ".ts-week thead th small": {
       "display": "block",
-      "color": "#8b99af",
+      "color": "var(--color-slate-500)",
       "fontWeight": "500",
       "marginTop": "4px"
     }
   },
   {
     ".ts-week thead th.is-today": {
-      "color": "#6345e8",
-      "background": "#f2efff"
+      "color": "var(--color-action-primary)",
+      "background": "var(--color-accent-soft)"
     }
   },
   {
     ".ts-week tbody th": {
       "padding": "6px",
-      "background": "white"
+      "background": "var(--color-surface)"
     }
   },
   {
@@ -326,10 +327,10 @@ export const teacherScheduleStyles = [
       "flexDirection": "column",
       "minHeight": "84px",
       "borderRadius": "11px",
-      "background": "#f6f7fc",
+      "background": "var(--color-accent-soft)",
       "fontSize": "12px",
       "whiteSpace": "nowrap",
-      "color": "#52637d"
+      "color": "var(--color-slate-500)"
     }
   },
   {
@@ -337,7 +338,7 @@ export const teacherScheduleStyles = [
       "marginTop": "4px",
       "fontSize": "12px",
       "fontWeight": "500",
-      "color": "#94a2b7"
+      "color": "var(--color-slate-400)"
     }
   },
   {
@@ -363,25 +364,25 @@ export const teacherScheduleStyles = [
   {
     ".ts-lesson:hover": {
       "transform": "translateY(-2px)",
-      "boxShadow": "0 7px 16px #354c8b1c"
+      "boxShadow": "0 7px 16px var(--color-action-primary)"
     }
   },
   {
     ".ts-lesson.lecture,.ts-month-lesson.lecture": {
-      "background": "#e7f2ff",
-      "color": "#1b57a5"
+      "background": "var(--color-accent-soft)",
+      "color": "var(--color-action-primary)"
     }
   },
   {
     ".ts-lesson.practice,.ts-month-lesson.practice": {
-      "background": "#f1eaff",
-      "color": "#6637ad"
+      "background": "var(--color-accent-soft)",
+      "color": "var(--color-action-primary)"
     }
   },
   {
     ".ts-lesson.lab,.ts-month-lesson.lab": {
-      "background": "#e4f7eb",
-      "color": "#177c4b"
+      "background": "var(--color-emerald-50)",
+      "color": "var(--color-emerald-600)"
     }
   },
   {
@@ -392,7 +393,7 @@ export const teacherScheduleStyles = [
       "width": "28px",
       "height": "28px",
       "borderRadius": "8px",
-      "background": "#ffffff90"
+      "background": "var(--color-surface)"
     }
   },
   {
@@ -411,7 +412,7 @@ export const teacherScheduleStyles = [
   {
     ".ts-lesson small": {
       "display": "block",
-      "color": "#5e7190",
+      "color": "var(--color-slate-500)",
       "fontSize": "11px",
       "lineHeight": "1.35",
       "marginTop": "7px",
@@ -424,7 +425,7 @@ export const teacherScheduleStyles = [
       "flexWrap": "wrap",
       "gap": "20px",
       "padding": "20px 4px 0",
-      "color": "#74849c",
+      "color": "var(--color-slate-500)",
       "fontSize": "12px",
       "fontWeight": "600"
     }
@@ -445,17 +446,17 @@ export const teacherScheduleStyles = [
   },
   {
     ".ts-legend .lecture": {
-      "background": "#338af5"
+      "background": "var(--color-action-primary)"
     }
   },
   {
     ".ts-legend .practice": {
-      "background": "#965af4"
+      "background": "var(--color-brand-300)"
     }
   },
   {
     ".ts-legend .lab": {
-      "background": "#39bd72"
+      "background": "var(--color-emerald-600)"
     }
   },
   {
@@ -479,7 +480,7 @@ export const teacherScheduleStyles = [
   {
     ".ts-calendar-header h2": {
       "fontSize": "17px",
-      "color": "#172640",
+      "color": "var(--color-slate-900)",
       "fontWeight": "800"
     }
   },
@@ -493,7 +494,7 @@ export const teacherScheduleStyles = [
   {
     ".ts-calendar-weekdays": {
       "margin": "20px 0 8px",
-      "color": "#8290a7",
+      "color": "var(--color-slate-500)",
       "fontSize": "12px"
     }
   },
@@ -503,35 +504,35 @@ export const teacherScheduleStyles = [
       "borderRadius": "11px",
       "fontSize": "13px",
       "fontWeight": "650",
-      "color": "#40516c"
+      "color": "var(--color-slate-500)"
     }
   },
   {
     ".ts-calendar-grid button:hover": {
-      "background": "#ece8ff"
+      "background": "var(--color-accent-soft)"
     }
   },
   {
     ".ts-calendar-grid button.outside": {
-      "color": "#b2bccc"
+      "color": "var(--color-slate-400)"
     }
   },
   {
     ".ts-calendar-grid button.in-week": {
-      "background": "#f2efff",
-      "color": "#6544e8"
+      "background": "var(--color-accent-soft)",
+      "color": "var(--color-action-primary)"
     }
   },
   {
     ".ts-calendar-grid button.today": {
-      "boxShadow": "inset 0 0 0 1px #967ff5"
+      "boxShadow": "inset 0 0 0 1px var(--color-brand-300)"
     }
   },
   {
     ".ts-calendar-grid button.selected": {
       "color": "white",
       "background": "var(--color-control-active)",
-      "boxShadow": "0 5px 12px #6544eb44"
+      "boxShadow": "0 5px 12px var(--color-action-primary)"
     }
   },
   {
@@ -542,18 +543,18 @@ export const teacherScheduleStyles = [
       "gap": "7px",
       "fontSize": "16px",
       "fontWeight": "800",
-      "color": "#192b49"
+      "color": "var(--color-slate-900)"
     }
   },
   {
     ".ts-side-title svg": {
-      "color": "#6544eb",
+      "color": "var(--color-action-primary)",
       "fontSize": "22px"
     }
   },
   {
     ".ts-side-title span": {
-      "color": "#8795aa",
+      "color": "var(--color-slate-500)",
       "fontSize": "12px",
       "fontWeight": "600"
     }
@@ -579,14 +580,14 @@ export const teacherScheduleStyles = [
   },
   {
     ".ts-lesson-row:hover": {
-      "background": "#f7f7fd"
+      "background": "var(--color-accent-soft)"
     }
   },
   {
     ".ts-lesson-row > svg": {
       "marginLeft": "auto",
       "flex": "none",
-      "color": "#9ba9bb"
+      "color": "var(--color-slate-400)"
     }
   },
   {
@@ -600,13 +601,13 @@ export const teacherScheduleStyles = [
     ".ts-row-body small": {
       "fontSize": "12px",
       "fontWeight": "700",
-      "color": "#71819a"
+      "color": "var(--color-slate-500)"
     }
   },
   {
     ".ts-row-body strong": {
       "fontSize": "14px",
-      "color": "#1a2c48",
+      "color": "var(--color-slate-900)",
       "overflowWrap": "anywhere"
     }
   },
@@ -617,7 +618,7 @@ export const teacherScheduleStyles = [
       "gap": "3px",
       "fontSize": "12px",
       "fontStyle": "normal",
-      "color": "#8998ae"
+      "color": "var(--color-slate-500)"
     }
   },
   {
@@ -627,7 +628,7 @@ export const teacherScheduleStyles = [
   },
   {
     ".ts-side-empty,.ts-empty": {
-      "color": "#8a98ae",
+      "color": "var(--color-slate-500)",
       "fontSize": "14px",
       "textAlign": "center",
       "padding": "32px 8px"
@@ -635,7 +636,7 @@ export const teacherScheduleStyles = [
   },
   {
     ".ts-month-grid": {
-      "border": "1px solid #e9edf6",
+      "border": "1px solid var(--color-slate-100)",
       "borderRadius": "14px",
       "overflow": "auto"
     }
@@ -651,21 +652,21 @@ export const teacherScheduleStyles = [
     ".ts-month-head strong": {
       "padding": "14px",
       "textAlign": "center",
-      "background": "#f7f8fd",
+      "background": "var(--color-accent-soft)",
       "fontSize": "13px"
     }
   },
   {
     ".ts-month-cell": {
       "minHeight": "105px",
-      "borderTop": "1px solid #edf0f7",
-      "borderRight": "1px solid #edf0f7",
+      "borderTop": "1px solid var(--color-slate-100)",
+      "borderRight": "1px solid var(--color-slate-100)",
       "padding": "6px"
     }
   },
   {
     ".ts-month-cell.outside": {
-      "background": "#fafbfe"
+      "background": "var(--color-accent-soft)"
     }
   },
   {
@@ -675,7 +676,7 @@ export const teacherScheduleStyles = [
       "borderRadius": "9px",
       "fontSize": "12px",
       "fontWeight": "700",
-      "color": "#647491"
+      "color": "var(--color-slate-500)"
     }
   },
   {
@@ -707,7 +708,7 @@ export const teacherScheduleStyles = [
   },
   {
     ".ts-list-day": {
-      "border": "1px solid #edf0f7",
+      "border": "1px solid var(--color-slate-100)",
       "borderRadius": "14px",
       "padding": "14px"
     }
@@ -720,7 +721,7 @@ export const teacherScheduleStyles = [
   },
   {
     ".ts-list-day h3 span": {
-      "color": "#93a0b5",
+      "color": "var(--color-slate-400)",
       "fontWeight": "500",
       "marginLeft": "5px"
     }
@@ -737,14 +738,14 @@ export const teacherScheduleStyles = [
       "display": "flex",
       "justifyContent": "space-between",
       "gap": "15px",
-      "borderBottom": "1px solid #eef1f7",
+      "borderBottom": "1px solid var(--color-slate-100)",
       "paddingBottom": "12px",
       "fontSize": "14px"
     }
   },
   {
     ".ts-detail > div span": {
-      "color": "#8190a6"
+      "color": "var(--color-slate-500)"
     }
   },
   {
@@ -771,8 +772,8 @@ export const teacherScheduleStyles = [
     ".ts-detail-note": {
       "padding": "12px",
       "borderRadius": "10px",
-      "color": "#667790",
-      "background": "#f4f6fa",
+      "color": "var(--color-slate-500)",
+      "background": "var(--color-slate-100)",
       "fontSize": "13px"
     }
   },
@@ -783,7 +784,7 @@ export const teacherScheduleStyles = [
       "alignItems": "center",
       "gap": "10px",
       "padding": "80px 10px",
-      "color": "#7c89a1",
+      "color": "var(--color-slate-500)",
       "fontSize": "14px"
     }
   },
@@ -791,16 +792,16 @@ export const teacherScheduleStyles = [
     ".ts-loading i": {
       "width": "20px",
       "height": "20px",
-      "border": "2px solid #d9d0ff",
-      "borderTopColor": "#6544eb",
+      "border": "2px solid var(--color-accent-soft)",
+      "borderTopColor": "var(--color-action-primary)",
       "borderRadius": "50%",
       "animation": "ts-spin .8s linear infinite"
     }
   },
   {
     ".ts-notice": {
-      "color": "#a63232",
-      "background": "#fff2f2",
+      "color": "var(--color-rose-700)",
+      "background": "var(--color-rose-50)",
       "borderRadius": "12px",
       "padding": "12px",
       "marginBottom": "12px",

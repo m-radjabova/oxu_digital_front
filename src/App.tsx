@@ -9,6 +9,9 @@ import PageLoader from './components/PageLoader'
 import useToast from './hooks/useToast'
 import { API_ERROR_EVENT, type ApiErrorNotification } from './lib/api'
 
+const NotificationsPage = lazy(() => import('./pages/NotificationsPage'))
+const MentorshipAdminPage = lazy(() => import('./pages/admin/MentorshipAdminPage'))
+const MentorshipPage = lazy(() => import('./pages/teacher/MentorshipPage'))
 const OpenLessonsPage = lazy(() => import('./pages/OpenLessonsPage'))
 const LoginPage = lazy(() => import('./pages/auth/LoginPage'))
 const ResetPasswordPage = lazy(() => import('./pages/auth/ResetPasswordPage'))
@@ -26,6 +29,7 @@ const ResearchRatingPage = lazy(() => import('./pages/teacher/ResearchRatingPage
 const ResearchReviewPage = lazy(() => import('./pages/admin/ResearchReviewPage'))
 const DocumentsPage = lazy(() => import('./pages/teacher/DocumentsPage'))
 const DepartmentLimitsPage = lazy(() => import('./pages/department/DepartmentLimitsPage'))
+const DepartmentStaffPage = lazy(() => import('./pages/department/DepartmentStaffPage'))
 const DepartmentDashboard = lazy(() => import('./pages/department/DepartmentDashboard'))
 const TeacherWorkloadPage = lazy(() => import('./pages/teacher/WorkloadPage'))
 const TeacherOverviewPage = lazy(() => import('./pages/teacher/OverviewPage'))
@@ -86,11 +90,13 @@ export default function App() {
                 <Route path="open-lessons" element={<OpenLessonsPage admin />} />
                 <Route path="accounts" element={<AccountsPage />} />
                 <Route path="groups" element={<GroupsPage />} />
+                <Route path="mentorship" element={<MentorshipAdminPage />} />
                 <Route path="subjects" element={<SubjectsPage />} />
                 <Route path="academic-load" element={<AcademicLoadPage />} />
                 <Route path="structure" element={<StructurePage />} />
                 <Route path="buildings" element={<BuildingsPage />} />
                 <Route path="rooms" element={<Navigate to="/admin/buildings" replace />} />
+                <Route path="notifications" element={<NotificationsPage />} />
                 <Route path="profile" element={<ProfilePage />} />
               </Route>
             </Route>
@@ -99,8 +105,10 @@ export default function App() {
                 <Route index element={<Navigate to="dashboard" replace />} />
                 <Route path="dashboard" element={<DepartmentDashboard />} />
                 <Route path="limits" element={<DepartmentLimitsPage />} />
+                <Route path="staff" element={<DepartmentStaffPage />} />
                 <Route path="calendar" element={<CalendarPage />} />
                 <Route path="open-lessons" element={<OpenLessonsPage />} />
+                <Route path="mentorship" element={<MentorshipPage />} />
                 <Route path="my-teaching" element={<Navigate to="/teacher/dashboard" replace />} />
                 <Route path="schedule" element={<Navigate to="/teacher/schedule" replace />} />
                 <Route path="availability" element={<Navigate to="/teacher/availability" replace />} />
@@ -109,6 +117,7 @@ export default function App() {
                 <Route path="research-rating" element={<Navigate to="/department_head/dashboard" replace />} />
                 <Route path="documents/*" element={<DocumentsPage />} />
                 <Route path="attendance/:lessonId" element={<AttendancePage />} />
+                <Route path="notifications" element={<NotificationsPage />} />
                 <Route path="profile" element={<ProfilePage />} />
               </Route>
             </Route>
@@ -121,10 +130,12 @@ export default function App() {
                 <Route path="availability" element={<AvailabilityPage />} />
                 <Route path="open-lessons" element={<OpenLessonsPage />} />
                 <Route path="workload" element={<TeacherWorkloadPage />} />
+                <Route path="mentorship" element={<MentorshipPage />} />
                 <Route path="research-documents" element={<ResearchDocumentsPage />} />
                 <Route path="research-rating" element={<ResearchRatingPage />} />
                 <Route path="documents/*" element={<DocumentsPage />} />
                 <Route path="attendance/:lessonId" element={<AttendancePage />} />
+                <Route path="notifications" element={<NotificationsPage />} />
                 <Route path="profile" element={<ProfilePage />} />
               </Route>
             </Route>
@@ -135,6 +146,7 @@ export default function App() {
                 <Route path="calendar" element={<CalendarPage />} />
                 <Route path="schedule" element={<StudentDashboardPage />} />
                 <Route path="attendance" element={<StudentAttendancePage />} />
+                <Route path="notifications" element={<NotificationsPage />} />
                 <Route path="profile" element={<ProfilePage />} />
               </Route>
             </Route>

@@ -71,10 +71,10 @@ export default function StatusPage({ status }: { status: StatusCode }) {
 
       <section
         aria-labelledby="status-title"
-        className="relative w-full max-w-xl rounded-[2rem] border border-white/80 bg-surface px-6 py-10 text-center shadow-pop sm:px-12 sm:py-12"
+        className="relative w-full max-w-xl rounded-dialog border border-slate-200 bg-surface px-6 py-10 text-center shadow-sm sm:px-12 sm:py-12"
       >
         <div className="mx-auto flex w-fit items-center gap-2">
-          <span className="grid size-10 place-items-center rounded-xl bg-action-primary text-lg font-black text-white shadow-glow">
+          <span className="grid size-10 place-items-center rounded-xl bg-action-primary text-lg font-semibold text-white shadow-glow">
             O
           </span>
           <span className="text-left text-sm font-extrabold tracking-wide text-slate-900">
@@ -87,7 +87,7 @@ export default function StatusPage({ status }: { status: StatusCode }) {
           {content.icon}
         </div>
         <p className="mt-6 text-xs font-extrabold tracking-[.2em] text-brand-600">{content.label}</p>
-        <p className="mt-2 text-7xl font-black leading-none tracking-[-.07em] text-slate-900 sm:text-8xl">
+        <p className="mt-2 text-7xl font-semibold leading-none tracking-[-.07em] text-slate-900 sm:text-8xl">
           {status}
         </p>
         <h1 id="status-title" className="mt-5 text-2xl font-bold tracking-tight text-slate-900 sm:text-3xl">

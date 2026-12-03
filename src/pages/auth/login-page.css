@@ -1,0 +1,204 @@
+.oxu-login {
+  display: grid;
+  min-height: 100svh;
+  max-width: 1920px;
+  margin-inline: auto;
+  background: var(--color-canvas);
+}
+
+.oxu-login-campus {
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  align-items: flex-start;
+  min-height: 14rem;
+  overflow: hidden;
+  padding: 1.5rem 1.25rem 4rem;
+  background: #ccdfff;
+  color: #08163a;
+  border-radius: 0 0 35% 0 / 0 0 15% 0;
+}
+
+.oxu-login-photo {
+  position: absolute;
+  z-index: -1;
+  inset: 0;
+  background: #c6dcff;
+}
+
+.oxu-login-photo img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center 57%;
+}
+
+.oxu-login-photo::after {
+  position: absolute;
+  inset: 0;
+  content: "";
+  background: linear-gradient(180deg, #d2e4ff 0%, #c6ddffef 25%, #c6ddffbc 49%, transparent 82%);
+}
+
+.oxu-login-brand {
+  width: 100%;
+  max-width: 34rem;
+}
+
+.oxu-login-brand-heading {
+  display: flex;
+  align-items: flex-start;
+  gap: clamp(.85rem, 2vw, 2.1rem);
+}
+
+.oxu-login-brand-logo { width: clamp(3.25rem, 6.7vw, 7rem); }
+
+.oxu-login-brand-name {
+  font-size: clamp(1.8rem, 4.8vw, 4rem);
+  font-weight: 800;
+  line-height: 1;
+  letter-spacing: -.04em;
+}
+
+.oxu-login-brand-name span { color: #1046c2; }
+
+.oxu-login-brand-description {
+  max-width: 24rem;
+  margin-top: .65rem;
+  font-size: clamp(.85rem, 1.4vw, 1.25rem);
+  font-weight: 500;
+  line-height: 1.35;
+}
+
+.oxu-login-features {
+  display: none;
+}
+
+.oxu-login-form-area {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: clamp(1.5rem, 3.5vh, 2.5rem);
+  min-width: 0;
+  padding: 1.5rem 1rem 1rem;
+}
+
+.oxu-login-card {
+  width: min(100%, 40rem);
+  padding: clamp(1.25rem, 3.5vw, 3.75rem);
+  border: 1px solid var(--color-slate-200);
+  border-radius: clamp(1.25rem, 2.2vw, 2rem);
+  background: var(--color-surface);
+  box-shadow: 0 8px 24px var(--shadow-ink-faint);
+}
+
+.oxu-login-card-brand {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+  margin-bottom: 1rem;
+  font-size: clamp(1.2rem, 1.8vw, 1.85rem);
+  font-weight: 750;
+  letter-spacing: -.025em;
+}
+
+.oxu-login-field {
+  --oxu-login-field-surface: var(--color-surface);
+  background-color: var(--oxu-login-field-surface);
+}
+
+/* Match the browser-filled input to the icon and the rest of the field. */
+.oxu-login-input:is(:autofill, :-webkit-autofill) {
+  box-shadow: 0 0 0 1000px var(--oxu-login-field-surface) inset;
+  -webkit-text-fill-color: var(--color-slate-900);
+}
+
+@media (forced-colors: active) {
+  .oxu-login-input:is(:autofill, :-webkit-autofill) {
+    box-shadow: none;
+    -webkit-text-fill-color: FieldText;
+  }
+}
+
+.oxu-login-submit {
+  background: var(--color-action-primary);
+}
+.oxu-login-submit:hover:enabled {
+  background: var(--color-action-primary-hover);
+}
+
+.oxu-login-skyline {
+  width: min(100%, 50rem);
+  opacity: .54;
+  pointer-events: none;
+}
+
+.oxu-login-skyline svg {
+  max-height: clamp(5rem, 15vw, 13rem);
+}
+
+.dark .oxu-login { background: var(--color-canvas); }
+.dark .oxu-login-card { border-color: var(--color-slate-200); background: var(--color-surface); }
+
+@media (min-width: 768px) {
+  .oxu-login { grid-template-columns: minmax(0, 54fr) minmax(0, 46fr); }
+  .oxu-login-campus {
+    min-height: 100svh;
+    padding: clamp(3rem, 13vh, 8rem) clamp(2rem, 7.8vw, 8rem) 13rem clamp(1.5rem, 8vw, 8.5rem);
+    border-radius: 0;
+    background: transparent;
+  }
+  .oxu-login-campus::before,
+  .oxu-login-photo {
+    clip-path: ellipse(100% 68% at 0 46%);
+  }
+  .oxu-login-campus::before {
+    position: absolute;
+    z-index: -2;
+    inset: 0;
+    background: #b9d1f8;
+    content: "";
+  }
+  .oxu-login-photo { right: 2.25%; }
+  .oxu-login-photo img {
+    top: auto;
+    bottom: 0;
+    height: 76%;
+    object-position: 45% 65%;
+  }
+  .oxu-login-photo::after {
+    background: linear-gradient(180deg, #b4d1f9 10%, #c7ddffed 28%, #c7ddffb3 45%, transparent 63%);
+  }
+  .oxu-login-brand-name span { display: block; }
+  .oxu-login-brand-description { margin-top: 1.05rem; }
+  .oxu-login-features {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: clamp(.45rem, 2.1vw, 2.25rem);
+    margin-top: clamp(1.2rem, 4vh, 2.5rem);
+  }
+  .oxu-login-features li {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: .35rem;
+    min-height: clamp(4.75rem, 7vw, 7rem);
+    padding: .45rem .25rem;
+    border: 1px solid #fff7;
+    border-radius: 1.25rem;
+    background: #f1f6ff75;
+    text-align: center;
+    font-size: clamp(.7rem, 1vw, 1rem);
+    line-height: 1.25;
+  }
+  .oxu-login-form-area {
+    grid-template-rows: 1fr auto;
+    align-items: center;
+    align-content: stretch;
+    padding: clamp(2rem, 6vh, 5rem) clamp(1rem, 3.1vw, 3.5rem) .5rem;
+  }
+}

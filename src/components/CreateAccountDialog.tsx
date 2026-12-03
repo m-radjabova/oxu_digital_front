@@ -28,6 +28,7 @@ interface AccountValues {
   role: 'teacher' | 'student' | 'department_head'
   groupId: string
   managedDepartmentId: string
+  employmentShare: string
 }
 
 interface Credentials {
@@ -65,7 +66,7 @@ export default function CreateAccountDialog({
     clearErrors,
     control,
     formState: { errors, isSubmitting },
-  } = useForm<AccountValues>({ defaultValues: { name: '', email: '', password: '', role: 'teacher', groupId: '', managedDepartmentId: '' } })
+  } = useForm<AccountValues>({ defaultValues: { name: '', email: '', password: '', role: 'teacher', groupId: '', managedDepartmentId: '', employmentShare: '' } })
 
   const role = useWatch({ control, name: 'role' }) || 'teacher'
   const activeGroups = groups.filter((group) => group.isActive !== false)
@@ -109,6 +110,7 @@ export default function CreateAccountDialog({
         email: values.email.trim(),
         password: values.password,
         role: values.role,
+      employmentShare: values.role === 'student' || !values.employmentShare.trim() ? null : Number(values.employmentShare),
         managedDepartmentId: values.role === 'department_head' ? values.managedDepartmentId : undefined,
         groupId: values.role === 'student' ? values.groupId : undefined,
         subjectIds: values.role === 'teacher' ? subjectIds : undefined,
@@ -122,7 +124,7 @@ export default function CreateAccountDialog({
   }
 
   function startAnother() {
-    reset({ name: '', email: '', password: '', role, groupId: '', managedDepartmentId: '' })
+    reset({ name: '', email: '', password: '', role, groupId: '', managedDepartmentId: '', employmentShare: '' })
     setSubjectIds([])
     setDirectionIds([])
     setShowPassword(false)
@@ -316,6 +318,10 @@ export default function CreateAccountDialog({
               </FormField>
             </>
           )}
+
+          {role !== 'student' && <FormField label="Shtat hissasi" htmlFor="employment-share" error={errors.employmentShare?.message} hint="Ixtiyoriy. Masalan: 1 — to‘liq shtat, 0.5 — yarim shtat. Qiymat xodim hisobiga tegishli.">
+            <input id="employment-share" className={inputClass} type="number" min="0" step="any" inputMode="decimal" placeholder="Masalan, 1 yoki 0.5" {...register('employmentShare', { validate: value => !value || (Number.isFinite(Number(value)) && Number(value) >= 0) || 'Manfiy bo‘lmagan son kiriting.' })} />
+          </FormField>}
 
           {role === 'department_head' && <FormField label="Boshqariladigan kafedra" required error={errors.managedDepartmentId?.message}><select className={selectClass} {...register('managedDepartmentId')}><option value="">Kafedrani tanlang</option>{departments.filter((d) => d.isActive).map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select></FormField>}
 

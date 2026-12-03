@@ -1,3 +1,4 @@
+import PageHeading from '../../components/PageHeading'
 import PageSizeSelect from '../../components/ui/PageSizeSelect'
 import { useColumnTable } from '../../hooks/useColumnTable'
 import TableFilters from '../../components/ui/TableFilters'
@@ -169,9 +170,9 @@ function StructureWorkspace() {
 
   return <div className="mx-auto w-full max-w-[1900px] px-3 pb-6 sm:px-4 lg:px-5">
 
-    <div className="mb-5 flex flex-wrap items-center justify-between gap-4 pt-5">
-      <header className="flex flex-[1_1_24rem] items-center gap-4 py-3"><span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-brand-100 text-brand-600 [&>svg]:text-[2rem]"><AccountBalanceOutlinedIcon /></span><div><h1 className="text-[clamp(1.25rem,1.7vw,1.8rem)] font-extrabold leading-[1.3] tracking-[-0.025em] text-slate-900">Fakultet, kafedra va yo‘nalishlar</h1><p className="mt-[0.45rem] text-sm leading-[1.6] text-slate-500">Fakultetlar, kafedralar va ta’lim yo‘nalishlarini boshqaring.</p></div></header>
-      <div className="grid flex-[1_1_28rem] grid-cols-3 gap-1.5 max-sm:basis-full sm:gap-3">
+    <div className="mb-5 flex flex-wrap items-center justify-between gap-4">
+      <div className="w-full"><PageHeading eyebrow="Universitet boshqaruvi" title="Fakultet, kafedra va yo‘nalishlar" description="Fakultetlar, kafedralar va ta’lim yo‘nalishlarini boshqaring." icon={<AccountBalanceOutlinedIcon />} /></div>
+      <div className="grid w-full grid-cols-3 gap-1.5 max-sm:basis-full sm:gap-3">
         {(['faculties', 'departments', 'directions'] as const).map((type) => {
           const Icon = LEVELS[type].icon
           return <button key={type} className="structure-total flex cursor-pointer items-center gap-3 rounded-2xl border border-slate-200 bg-surface p-3 text-left shadow-card hover:border-brand-300 max-sm:flex-col max-sm:items-start max-sm:gap-2 sm:px-4 sm:py-3.5" onClick={() => changeTab(type)}><span className={`structure-total-icon grid size-11 shrink-0 place-items-center rounded-[0.9rem] ${type === 'departments' ? 'bg-emerald-50 text-emerald-600' : 'bg-brand-100 text-brand-600'}`}><Icon /></span><span><b className="block text-xl leading-[1.2] text-slate-900 sm:text-2xl">{number(data[type].length)}</b><small className="mt-0.5 block text-[0.8rem] text-slate-500 sm:text-sm">{LEVELS[type].singular === 'Yo‘nalish' ? 'Ta’lim yo‘nalishi' : LEVELS[type].singular}</small></span></button>

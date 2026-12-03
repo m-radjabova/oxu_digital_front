@@ -152,7 +152,7 @@ export default function ProfilePage() {
   }
 
   return (
-    <div className="mx-auto w-full max-w-[1180px] px-4 pb-7 pt-5 sm:px-6 sm:pt-7 lg:px-10 lg:pb-9">
+    <div className="mx-auto w-full max-w-[1500px] px-3 pb-7 pt-6 sm:px-5 lg:px-6 lg:pb-9">
       <ProfileHero
         user={user}
         telegramLinked={telegramStatus ? telegramLinked : null}
@@ -161,7 +161,7 @@ export default function ProfilePage() {
         onLogout={logout}
       />
 
-      <div className="mt-5 grid items-start gap-5 lg:grid-cols-[264px_minmax(0,1fr)]">
+      <div className="mt-5 grid items-start gap-5 lg:grid-cols-[280px_minmax(0,1fr)]">
         <ProfileTabs tabs={tabs} active={activeTab} onChange={openTab} />
 
         <section key={activeTab} className="min-w-0 animate-fade-in" aria-label={tabs.find((tab) => tab.id === activeTab)?.label}>
@@ -235,7 +235,7 @@ function ProfileHero({
 
   return (
     <Card className="overflow-hidden">
-      <div className="theme-fixed relative h-28 overflow-hidden bg-gradient-to-br from-[var(--color-sidebar-start)] via-[var(--color-action-primary)] to-[var(--color-action-primary)] sm:h-36">
+      <div className="theme-fixed relative h-20 overflow-hidden bg-gradient-to-br from-[var(--color-sidebar-start)] via-[var(--color-action-primary)] to-[var(--color-action-primary)] sm:h-24">
         <div
           className="absolute inset-0 opacity-60"
           style={{
@@ -258,10 +258,10 @@ function ProfileHero({
           <circle cx="100" cy="100" r="6" fill="currentColor" fillOpacity="0.35" />
           <circle cx="168" cy="140" r="4" fill="currentColor" fillOpacity="0.3" />
         </svg>
-        <div className="pointer-events-none absolute -bottom-16 left-10 size-48 rounded-full bg-violet-400/30 blur-3xl" aria-hidden="true" />
-        <div className="pointer-events-none absolute -top-20 left-1/2 h-40 w-1/2 rounded-full bg-fuchsia-400/15 blur-3xl" aria-hidden="true" />
-        <span className="absolute left-5 top-4 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[.16em] text-violet-100 backdrop-blur sm:left-7 sm:top-5">
-          <span className="size-1.5 rounded-full bg-violet-300 shadow-[0_0_8px_rgba(196,181,253,0.9)]" aria-hidden="true" />
+        <div className="pointer-events-none absolute -bottom-16 left-10 size-48 rounded-full bg-blue-400/20 blur-3xl" aria-hidden="true" />
+        <div className="pointer-events-none absolute -top-20 left-1/2 h-40 w-1/2 rounded-full bg-blue-400/10 blur-3xl" aria-hidden="true" />
+        <span className="absolute left-5 top-4 inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[10px] font-bold uppercase tracking-[.16em] text-blue-100 backdrop-blur sm:left-7 sm:top-5">
+          <span className="size-1.5 rounded-full bg-blue-200" aria-hidden="true" />
           Shaxsiy kabinet
         </span>
       </div>
@@ -332,7 +332,7 @@ function ProfileHero({
 
 function ProfileTabs({ tabs, active, onChange }: { tabs: TabItem[]; active: TabId; onChange: (tab: TabId) => void }) {
   return (
-    <nav aria-label="Profil bo‘limlari" className="lg:sticky lg:top-24">
+    <nav aria-label="Profil bo‘limlari" className="min-w-0 lg:sticky lg:top-24">
       {/* Mobil: gorizontal aylanadigan tugmalar */}
       <div className="-mx-4 flex gap-2 overflow-x-auto px-4 pb-1 sm:-mx-6 sm:px-6 lg:hidden" role="tablist">
         {tabs.map((tab) => {
@@ -359,8 +359,8 @@ function ProfileTabs({ tabs, active, onChange }: { tabs: TabItem[]; active: TabI
       </div>
 
       {/* Desktop: sozlamalar menyusi */}
-      <Card className="hidden p-2 lg:block">
-        <div className="grid gap-1" role="tablist" aria-orientation="vertical">
+      <Card className="hidden min-w-0 p-2 lg:block">
+        <div className="grid min-w-0 grid-cols-1 gap-1" role="tablist" aria-orientation="vertical">
           {tabs.map((tab) => {
             const isActive = tab.id === active
             return (
@@ -369,7 +369,7 @@ function ProfileTabs({ tabs, active, onChange }: { tabs: TabItem[]; active: TabI
                 type="button"
                 role="tab"
                 aria-selected={isActive}
-                className={`group relative flex items-center gap-3 rounded-xl px-3 py-2.5 text-left transition ${focusRing} ${
+                className={`group relative flex w-full min-w-0 items-center gap-2.5 rounded-xl px-3 py-2.5 text-left transition ${focusRing} ${
                   isActive ? 'bg-brand-50' : 'hover:bg-slate-50'
                 }`}
                 onClick={() => onChange(tab.id)}

@@ -16,17 +16,17 @@ export const openLessonStyles = {
   ".ol-guide": {
     "display": "grid",
     "gridTemplateColumns": "1fr 1fr",
-    "gap": "36px",
-    "padding": "30px",
+    "gap": "24px",
+    "padding": "24px",
     "border": "1px solid var(--color-brand-100)",
-    "borderRadius": "24px",
-    "background": "linear-gradient(125deg,var(--color-brand-50),var(--color-surface) 65%)",
+    "borderRadius": "var(--radius-panel)",
+    "background": "var(--color-surface)",
     "position": "relative",
     "overflow": "hidden"
   },
   ".ol-guide h2": {
-    "fontSize": "26px",
-    "fontWeight": "750",
+    "fontSize": "22px",
+    "fontWeight": "600",
     "margin": "8px 0"
   },
   ".ol-guide>div>p": {
@@ -74,7 +74,7 @@ export const openLessonStyles = {
   },
   ".ol-stat": {
     "position": "relative",
-    "padding": "20px !important",
+    "padding": "16px !important",
     "display": "flex",
     "flexDirection": "column",
     "gap": "4px"
@@ -292,10 +292,13 @@ export const openLessonStyles = {
     ".ol-guide": {
       "gridTemplateColumns": "1fr",
       "gap": "24px",
-      "padding": "22px"
+      "padding": "24px",
+      "borderRadius": "var(--radius-panel)",
+      "background": "var(--color-surface)"
     },
     ".ol-guide h2": {
-      "fontSize": "22px"
+      "fontSize": "22px",
+      "fontWeight": "600"
     },
     ".ol-drawer-body": {
       "padding": "20px 16px"

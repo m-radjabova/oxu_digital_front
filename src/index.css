@@ -27,15 +27,15 @@
   display: block;
   width: 100%;
   min-width: 0;
-  height: 2.875rem;
+  height: 3rem;
   margin: 0;
-  padding: 0 2.25rem 0 3rem;
-  border: 1px solid var(--color-slate-200);
-  border-radius: 0.75rem;
-  background: linear-gradient(120deg, var(--color-surface), var(--color-slate-50));
-  color: var(--color-slate-700);
-  font-size: 0.8125rem;
-  font-weight: 600;
+  padding: 0 2.5rem 0 3rem;
+  border: 1px solid var(--color-slate-300);
+  border-radius: var(--radius-control);
+  background: var(--color-surface);
+  color: var(--color-slate-900);
+  font-size: 0.875rem;
+  font-weight: 500;
   text-transform: none;
   letter-spacing: normal;
   cursor: pointer;
@@ -50,19 +50,19 @@
   border-color: var(--color-brand-300);
   color: var(--color-brand-800);
 }
-.filter-select:focus-within .filter-control,
-.filter-select:hover .filter-control:not(:disabled) {
-  border-color: var(--color-brand-400);
+.filter-select:hover .filter-control:enabled {
+  border-color: var(--color-slate-400);
 }
-.filter-select:focus-within .filter-control {
-  outline: none;
-  box-shadow: 0 0 0 3px var(--color-brand-100);
+.filter-select .filter-control:focus {
+  border-color: var(--color-focus-ring);
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: 1px;
 }
 .filter-select[data-disabled="true"] { opacity: .55; }
 .filter-select .filter-control:disabled { cursor: not-allowed; }
 .filter-search {
   border-color: var(--color-slate-200);
-  background: linear-gradient(120deg, var(--color-surface), var(--color-slate-50));
+  background: var(--color-surface);
   box-shadow: 0 1px 2px var(--shadow-ink-faint);
 }
 .filter-search:hover { border-color: var(--color-brand-300); }
@@ -107,15 +107,16 @@
   --font-sans: "Inter", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
   --font-display: "Plus Jakarta Sans", "Inter", ui-sans-serif, system-ui, sans-serif;
 
+  --color-nav-surface: #eef3fb;
   --color-canvas: #f5f7fb;
   --color-surface: #ffffff;
   --color-surface-muted: #eff3ff;
   --color-action-primary: #2563EB;
   --color-action-primary-hover: #1d4ed8;
-  --color-action-danger: #ef4444;
-  --color-action-danger-hover: #dc2626;
-  --color-action-success: #16a34a;
-  --color-action-success-hover: #15803d;
+  --color-action-danger: #dc2626;
+  --color-action-danger-hover: #b91c1c;
+  --color-action-success: #15803d;
+  --color-action-success-hover: #166534;
   --color-accent-soft: #eff3ff;
   --color-accent-ink: #1e3a8a;
   --color-sidebar-start: #163060;
@@ -133,6 +134,12 @@
   --color-brand-800: #1e40af;
   --color-brand-900: #1e3a8a;
   --color-brand-950: #172554;
+
+  --color-focus-ring: #2563eb;
+  --color-table-heading: #475569;
+  --radius-control: 0.5rem;
+  --radius-panel: 0.75rem;
+  --radius-dialog: 1rem;
 
   /* Soya ranglari tungi rejimda quyuqlashadi (--shadow-ink-*: theme-palette.css) */
   --shadow-card: 0 1px 3px var(--shadow-ink-faint), 0 8px 24px -12px var(--shadow-ink-soft), 0 20px 48px -32px var(--shadow-ink-soft);
@@ -238,7 +245,7 @@
   }
 
   :focus-visible {
-    outline: 2px solid var(--color-brand-500);
+    outline: 2px solid var(--color-focus-ring);
     outline-offset: 2px;
   }
 
@@ -376,4 +383,36 @@
 .page-heading-actions .oxu-button-primary:hover:not(:disabled) {
   background: var(--color-blue-50);
   color: var(--color-blue-900);
+}
+
+.oxu-workspace {
+  --oxu-rail-width: 272px;
+  --oxu-rail-collapsed: 72px;
+}
+
+.oxu-metric-strip > .metric-card {
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.oxu-metric-strip > .metric-card:focus-visible {
+  z-index: 1;
+  outline-offset: -2px;
+}
+
+.oxu-metric-strip > .metric-card:nth-child(even) {
+  border-inline-start: 1px solid var(--color-slate-200);
+}
+
+@media (width < 80rem) {
+  .oxu-metric-strip > .metric-card:nth-child(n + 3) {
+    border-block-start: 1px solid var(--color-slate-200);
+  }
+}
+
+@media (width >= 80rem) {
+  .oxu-metric-strip > .metric-card + .metric-card {
+    border-inline-start: 1px solid var(--color-slate-200);
+  }
 }

@@ -16,10 +16,10 @@ export const articleListStyles = [
       "alignItems": "center",
       "justifyContent": "space-between",
       "gap": "24px",
-      "padding": "32px",
+      "padding": "24px",
       "border": "1px solid var(--color-brand-100)",
-      "borderRadius": "24px",
-      "background": "linear-gradient(115deg,var(--color-surface,var(--color-surface)) 25%,var(--color-brand-100))",
+      "borderRadius": "var(--radius-panel)",
+      "background": "var(--color-surface)",
       "overflow": "hidden"
     }
   },
@@ -33,7 +33,8 @@ export const articleListStyles = [
       "top": "-120px",
       "border": "35px solid color-mix(in srgb, var(--color-brand-400) 3.5%, transparent)",
       "borderRadius": "50%",
-      "pointerEvents": "none"
+      "pointerEvents": "none",
+      "display": "none"
     }
   },
   {
@@ -52,8 +53,8 @@ export const articleListStyles = [
   },
   {
     ".al-hero h1": {
-      "fontSize": "30px",
-      "fontWeight": "800",
+      "fontSize": "28px",
+      "fontWeight": "600",
       "letterSpacing": "-.035em",
       "marginTop": "7px"
     }
@@ -173,9 +174,9 @@ export const articleListStyles = [
     ".al-panel": {
       "background": "var(--color-surface,white)",
       "border": "1px solid var(--color-slate-200,var(--color-brand-100))",
-      "borderRadius": "22px",
+      "borderRadius": "var(--radius-panel)",
       "overflow": "hidden",
-      "boxShadow": "0 5px 22px color-mix(in srgb, var(--color-brand-800) 2.0%, transparent)"
+      "boxShadow": "none"
     }
   },
   {
@@ -184,7 +185,7 @@ export const articleListStyles = [
       "justifyContent": "space-between",
       "gap": "20px",
       "alignItems": "center",
-      "padding": "25px 28px"
+      "padding": "20px"
     }
   },
   {
@@ -226,17 +227,17 @@ export const articleListStyles = [
   {
     ".al-scroll th": {
       "background": "var(--color-slate-50,var(--color-brand-50))",
-      "fontSize": "10px",
+      "fontSize": "12px",
       "letterSpacing": ".025em",
       "color": "var(--color-slate-500)",
       "fontWeight": "700",
-      "padding": "14px 24px",
+      "padding": "12px 20px",
       "borderBlock": "1px solid var(--color-slate-100,var(--color-brand-100))"
     }
   },
   {
     ".al-scroll td": {
-      "padding": "23px 24px",
+      "padding": "16px 20px",
       "borderBottom": "1px solid var(--color-slate-100,var(--color-brand-100))",
       "verticalAlign": "middle"
     }
@@ -319,7 +320,7 @@ export const articleListStyles = [
       "display": "inline-flex",
       "alignItems": "center",
       "gap": "6px",
-      "fontSize": "10px",
+      "fontSize": "12px",
       "fontWeight": "650",
       "padding": "6px 10px",
       "borderRadius": "7px",
@@ -403,8 +404,8 @@ export const articleListStyles = [
     ".al-actions button": {
       "display": "grid",
       "placeItems": "center",
-      "width": "32px",
-      "height": "32px",
+      "width": "44px",
+      "height": "44px",
       "border": "1px solid var(--color-slate-200,var(--color-brand-100))",
       "borderRadius": "9px",
       "color": "var(--color-slate-500)",
@@ -520,10 +521,13 @@ export const articleListStyles = [
         "padding": "24px",
         "alignItems": "flex-start",
         "flexDirection": "column",
-        "gap": "18px"
+        "gap": "18px",
+        "background": "var(--color-surface)",
+        "borderRadius": "var(--radius-panel)"
       },
       ".al-hero h1": {
-        "fontSize": "26px"
+        "fontSize": "28px",
+        "fontWeight": "600"
       },
       ".al-stats": {
         "gridTemplateColumns": "repeat(2,minmax(0,1fr))",
@@ -573,8 +577,8 @@ export const articleListStyles = [
         "gap": "10px"
       },
       ".al-actions button": {
-        "width": "38px",
-        "height": "36px"
+        "width": "44px",
+        "height": "44px"
       },
       ".al-footer": {
         "flexDirection": "column",
@@ -604,7 +608,7 @@ export const articleListStyles = [
         "padding": "14px"
       },
       ".al-panel-heading": {
-        "padding": "16px"
+        "padding": "20px"
       },
       ".al-scroll tr": {
         "padding": "16px",

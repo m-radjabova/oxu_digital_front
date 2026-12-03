@@ -26,6 +26,7 @@ interface AccountValues {
   groupId: string
   managedDepartmentId: string
   directionIds: string[]
+  employmentShare: string
 }
 
 export default function EditAccountDialog({
@@ -65,6 +66,7 @@ export default function EditAccountDialog({
       role: account.role === 'department_head' ? 'department_head' : account.role === 'student' ? 'student' : 'teacher',
       managedDepartmentId: account.managedDepartmentId || '',
       groupId: account.group?.id || '',
+      employmentShare: account.employmentShare == null ? '' : String(account.employmentShare),
     },
   })
 
@@ -92,6 +94,7 @@ export default function EditAccountDialog({
       name: values.name,
       email: values.email,
       role: values.role,
+      employmentShare: values.role === 'student' || !values.employmentShare.trim() ? null : Number(values.employmentShare),
       managedDepartmentId: values.role === 'department_head' ? values.managedDepartmentId : undefined,
       groupId: values.role === 'student' ? values.groupId : undefined,
       password: values.password ? values.password : undefined,
@@ -253,6 +256,10 @@ export default function EditAccountDialog({
               />
             </FormField>
           )}
+
+          {role !== 'student' && <FormField label="Shtat hissasi" htmlFor="employment-share" error={errors.employmentShare?.message} hint="Ixtiyoriy. Masalan: 1 — to‘liq shtat, 0.5 — yarim shtat. Qiymat xodim hisobiga tegishli.">
+            <input id="employment-share" className={inputClass} type="number" min="0" step="any" inputMode="decimal" placeholder="Masalan, 1 yoki 0.5" {...register('employmentShare', { validate: value => !value || (Number.isFinite(Number(value)) && Number(value) >= 0) || 'Manfiy bo‘lmagan son kiriting.' })} />
+          </FormField>}
 
           {role === 'department_head' && <FormField label="Boshqariladigan kafedra" required error={errors.managedDepartmentId?.message}><select className={selectClass} {...register('managedDepartmentId')}><option value="">Kafedrani tanlang</option>{departments.filter((d) => d.isActive).map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select></FormField>}
 

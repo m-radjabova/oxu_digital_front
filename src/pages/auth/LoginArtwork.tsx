@@ -65,12 +65,26 @@ function SkylineTree({ x, scale = 1 }: { x: number; scale?: number }) {
 export function CampusSkyline() {
   const id = useId().replace(/:/g, '')
   const windows = Array.from({ length: 7 }, (_, index) => 220 + index * 25)
-  return <svg className="block h-auto max-h-20 w-full overflow-visible [filter:drop-shadow(0_3px_7px_#3469bd09)] min-[701px]:max-h-32" viewBox="0 0 1000 180" fill="none" aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMax meet">
+  return <svg className="block h-auto max-h-24 w-full text-[#4571c2] md:max-h-none" viewBox="0 -165 1000 370" fill="none" aria-hidden="true" focusable="false" preserveAspectRatio="xMidYMax meet">
     <defs>
       <linearGradient id={`${id}-facade`} x1="500" y1="75" x2="500" y2="160" gradientUnits="userSpaceOnUse"><stop stopColor="#f5f9ff" /><stop offset="1" stopColor="#c9ddff" stopOpacity=".8" /></linearGradient>
       <linearGradient id={`${id}-glass`} x1="0" y1="0" x2="1" y2="1"><stop stopColor="#d9eaff" /><stop offset=".5" stopColor="#a9c9fa" /><stop offset=".51" stopColor="#e7f1ff" /><stop offset="1" stopColor="#c2d9ff" /></linearGradient>
       <radialGradient id={`${id}-ground`}><stop stopColor="#638fd7" stopOpacity=".18" /><stop offset="1" stopColor="#638fd7" stopOpacity="0" /></radialGradient>
     </defs>
+    <path d="M61 152C139-4 307-126 500-126S861-4 939 152" fill="#dceaff" opacity=".7" />
+    <path d="M108 132C187-9 330-98 500-98S813-9 892 132" stroke="currentColor" strokeOpacity=".24" strokeWidth="1.5" />
+    <path d="M167 118C249 14 367-48 500-48s251 62 333 166" stroke="currentColor" strokeOpacity=".23" strokeWidth="1.5" strokeDasharray="4 8" />
+    <circle cx="500" cy="-33" r="76" fill="#f5f9ff" stroke="#adc9f5" strokeWidth="1.5" />
+    <circle cx="500" cy="-33" r="65" stroke="#c4dafc" strokeWidth="1.5" />
+    <path d="M99 127h802M159 85h682M228 39h544M315-9h370" stroke="#7aa4e6" strokeOpacity=".12" />
+    <g fill="#2e64d1" stroke="#f1f7ff" strokeWidth="4">
+      <circle cx="292" cy="-56" r="7" /><circle cx="747" cy="-24" r="7" />
+      <circle cx="183" cy="56" r="5" /><circle cx="835" cy="78" r="5" />
+    </g>
+    <g fill="none" stroke="#5d8bdc" strokeWidth="2" strokeLinecap="round">
+      <path d="M151-38h20m-10-10v20M819-61h20m-10-10v20M735-100h10m-5-5v10" />
+      <path d="M237-104h30m-25 8h20M876 15h29m-24 8h19" strokeOpacity=".5" />
+    </g>
     <ellipse cx="500" cy="166" rx="430" ry="13" fill={`url(#${id}-ground)`} />
     <g stroke="currentColor" strokeWidth="1.35" strokeLinecap="round" strokeLinejoin="round">
       <g opacity=".28" strokeWidth="1"><path d="M252 58h39c5 0 7-9 1-11-1-11-17-12-20-2-7-3-14 2-12 9h-8M704 49h29c7-1 7-10 0-11-3-9-16-8-18 1-6-2-11 2-11 6" /><path d="M340 66h22m-11-5v10M654 38h12m-6-6v12" /></g>

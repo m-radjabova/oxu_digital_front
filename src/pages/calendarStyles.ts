@@ -4,16 +4,16 @@ export const calendarStyles = {
   },
   ".cal-layout": {
     "display": "grid",
-    "gridTemplateColumns": "minmax(0,1fr) 310px",
+    "gridTemplateColumns": "minmax(0,1fr) minmax(240px,280px)",
     "gap": "20px",
     "alignItems": "start"
   },
   ".cal-board,.cal-agenda": {
     "background": "var(--color-surface,#fff)",
     "border": "1px solid var(--color-border,var(--color-brand-200))",
-    "borderRadius": "20px",
+    "borderRadius": "var(--radius-panel)",
     "overflow": "hidden",
-    "boxShadow": "0 3px 12px color-mix(in srgb, var(--color-brand-900) 2.0%, transparent)"
+    "boxShadow": "none"
   },
   ".cal-toolbar": {
     "display": "flex",
@@ -37,8 +37,8 @@ export const calendarStyles = {
     "gap": "2px"
   },
   ".cal-arrows button": {
-    "width": "32px",
-    "height": "36px",
+    "width": "44px",
+    "height": "44px",
     "display": "grid",
     "placeItems": "center",
     "borderRadius": "8px"
@@ -51,7 +51,8 @@ export const calendarStyles = {
     "padding": "8px 14px",
     "borderRadius": "9px",
     "fontSize": "13px",
-    "fontWeight": "600"
+    "fontWeight": "600",
+    "minHeight": "44px"
   },
   ".cal-switch": {
     "display": "flex",
@@ -63,12 +64,14 @@ export const calendarStyles = {
   ".cal-switch button": {
     "padding": "6px 16px",
     "borderRadius": "8px",
-    "fontSize": "13px"
+    "fontSize": "13px",
+    "minHeight": "44px"
   },
   ".cal-switch button[aria-pressed=true]": {
-    "background": "var(--color-surface,#fff)",
-    "boxShadow": "0 1px 4px color-mix(in srgb, var(--color-brand-900) 9.8%, transparent)",
-    "fontWeight": "700"
+    "background": "var(--color-action-primary)",
+    "boxShadow": "none",
+    "fontWeight": "700",
+    "color": "white"
   },
   ".cal-filters": {
     "display": "flex",
@@ -84,7 +87,8 @@ export const calendarStyles = {
     "padding": "7px 10px",
     "borderRadius": "8px",
     "border": "1px solid transparent",
-    "color": "var(--color-text-secondary,var(--color-slate-500))"
+    "color": "var(--color-text-secondary,var(--color-slate-500))",
+    "minHeight": "44px"
   },
   ".cal-filters button[aria-pressed=true]": {
     "background": "var(--color-slate-100,var(--color-brand-50))",
@@ -393,7 +397,8 @@ export const calendarStyles = {
     },
     ".cal-filters button": {
       "fontSize": "10px",
-      "padding": "6px"
+      "padding": "6px",
+      "minHeight": "44px"
     },
     ".cal-weekdays span": {
       "padding": "10px 2px"
@@ -431,7 +436,8 @@ export const calendarStyles = {
       "minHeight": "90px"
     },
     ".cal-board,.cal-agenda": {
-      "borderRadius": "15px"
+      "borderRadius": "var(--radius-panel)",
+      "boxShadow": "none"
     },
     ".cal-skeleton-number": {
       "width": "22px",

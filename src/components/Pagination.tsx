@@ -40,7 +40,7 @@ export default function Pagination({
       <div className="flex items-center gap-1.5">
         <button
           type="button"
-          className="grid size-9 place-items-center rounded-xl border border-slate-200 bg-surface text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+          className="grid size-11 sm:size-9 place-items-center rounded-xl border border-slate-200 bg-surface text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
           disabled={page <= 1}
           onClick={() => onPageChange(page - 1)}
           aria-label="Oldingi sahifa"
@@ -51,16 +51,16 @@ export default function Pagination({
         <div className="hidden items-center gap-1 sm:flex">
           {pageItems(page, totalPages).map((item, index) =>
             item === 'ellipsis' ? (
-              <span key={`ellipsis-${index}`} className="grid size-9 place-items-center text-xs text-slate-400">
+              <span key={`ellipsis-${index}`} className="grid size-11 sm:size-9 place-items-center text-xs text-slate-400">
                 …
               </span>
             ) : (
               <button
                 key={item}
                 type="button"
-                className={`grid size-9 place-items-center rounded-xl text-xs font-semibold transition ${
+                className={`grid size-11 sm:size-9 place-items-center rounded-xl text-xs font-semibold transition ${
                   item === page
-                    ? 'bg-action-primary text-white shadow-glow'
+                    ? 'bg-action-primary text-white'
                     : 'border border-transparent text-slate-600 hover:border-slate-200 hover:bg-slate-50'
                 }`}
                 aria-current={item === page ? 'page' : undefined}
@@ -76,7 +76,7 @@ export default function Pagination({
 
         <button
           type="button"
-          className="grid size-9 place-items-center rounded-xl border border-slate-200 bg-surface text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
+          className="grid size-11 sm:size-9 place-items-center rounded-xl border border-slate-200 bg-surface text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40"
           disabled={page >= totalPages}
           onClick={() => onPageChange(page + 1)}
           aria-label="Keyingi sahifa"

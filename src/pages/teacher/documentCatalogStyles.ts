@@ -4,10 +4,10 @@ import type { Interpolation, Theme } from '@emotion/react'
 export const documentCatalogStyles = [
   {
     ".dc-panel": {
-      "padding": "24px",
+      "padding": "20px",
       "display": "grid",
       "alignContent": "start",
-      "gap": "24px"
+      "gap": "20px"
     }
   },
   {
@@ -24,16 +24,17 @@ export const documentCatalogStyles = [
       "flex": "1",
       "padding": "10px 8px",
       "borderRadius": "9px",
-      "fontSize": "12px",
+      "fontSize": "13px",
       "fontWeight": "650",
-      "color": "var(--color-slate-500)"
+      "color": "var(--color-slate-500)",
+      "minHeight": "44px"
     }
   },
   {
     ".dc-tabs .active": {
-      "background": "var(--color-surface,white)",
-      "color": "var(--color-brand-500)",
-      "boxShadow": "0 2px 5px color-mix(in srgb, var(--color-brand-900) 3.1%, transparent)"
+      "background": "var(--color-action-primary)",
+      "color": "white",
+      "boxShadow": "none"
     }
   },
   {
@@ -43,7 +44,7 @@ export const documentCatalogStyles = [
       "fontSize": "10px",
       "padding": "1px 5px",
       "borderRadius": "5px",
-      "background": "color-mix(in srgb, var(--color-brand-400) 6.3%, transparent)"
+      "background": "transparent"
     }
   },
   {
@@ -254,8 +255,8 @@ export const documentCatalogStyles = [
   {
     "@media (max-width:480px),(max-height:750px)": {
       ".dc-panel": {
-        "padding": "16px",
-        "gap": "16px"
+        "padding": "20px",
+        "gap": "20px"
       },
       ".dc-grid": {
         "gap": "10px"

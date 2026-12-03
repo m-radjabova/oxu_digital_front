@@ -19,9 +19,9 @@ export default function QuickActions({ items }: { items: QuickAction[] }) {
         <li key={item.to + item.title}>
           <Link
             to={item.to}
-            className="group flex items-center gap-3 rounded-2xl border border-transparent p-2.5 transition hover:border-slate-200 hover:bg-slate-50"
+            className="group flex items-center gap-3 rounded-control border border-slate-200 px-2.5 py-2 transition-colors hover:bg-surface-muted"
           >
-            <IconTile className={`size-11 transition motion-safe:group-hover:scale-105 ${TONE_ICON[item.tone || 'brand']}`}>
+            <IconTile className={`size-8 rounded-control ${TONE_ICON[item.tone || 'brand']}`}>
               {item.icon}
             </IconTile>
             <span className="min-w-0 flex-1">

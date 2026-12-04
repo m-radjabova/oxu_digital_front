@@ -36,6 +36,7 @@ export default function Sidebar({
 }) {
   const { pathname } = useLocation()
   const [confirmLogout, setConfirmLogout] = useState(false)
+  const [pendingPath, setPendingPath] = useState('')
   const cabinetRole = cabinetRoleFor(user.role, pathname)
   const items = navItemsFor(cabinetRole)
   // Yig'ilgan holatda desktopda yashiriladigan elementlar uchun
@@ -44,6 +45,7 @@ export default function Sidebar({
   // Eslatma: ota komponentda onClose useCallback bilan o'ralgan bo'lishi kerak
   useEffect(() => {
     onClose()
+    setPendingPath('')
   }, [pathname, onClose])
 
   useEffect(() => {
@@ -159,7 +161,24 @@ export default function Sidebar({
                     <li key={path}>
                       <NavLink
                         to={`/${cabinetRole}/${path}`}
-                        onClick={onClose}
+                        onClick={(event) => {
+                          onClose()
+                          if (!event.defaultPrevented && event.button === 0 && !event.metaKey && !event.ctrlKey && !event.shiftKey && !event.altKey && pathname !== `/${cabinetRole}/${path}`) {
+                            setPendingPath(path)
+                          }
+                        }}
+                        onMouseEnter={() => {
+                          if (cabinetRole !== 'department_head') return
+                          if (path === 'dashboard') void import('../../pages/department/DepartmentDashboard').catch(() => {})
+                          if (path === 'staff') void import('../../pages/department/DepartmentStaffPage').catch(() => {})
+                          if (path === 'limits') void import('../../pages/department/DepartmentLimitsPage').catch(() => {})
+                        }}
+                        onFocus={() => {
+                          if (cabinetRole !== 'department_head') return
+                          if (path === 'dashboard') void import('../../pages/department/DepartmentDashboard').catch(() => {})
+                          if (path === 'staff') void import('../../pages/department/DepartmentStaffPage').catch(() => {})
+                          if (path === 'limits') void import('../../pages/department/DepartmentLimitsPage').catch(() => {})
+                        }}
                         title={collapsed ? title : undefined}
                         className={({ isActive }) =>
                           `group relative flex min-h-11 items-center gap-1.5 rounded-control px-3 text-sm transition-colors duration-200 motion-reduce:transition-none ${focusRing} ${
@@ -189,6 +208,7 @@ export default function Sidebar({
                               <Icon sx={{ fontSize: 20 }} />
                             </span>
                             <span className={`truncate ${hideWhenCollapsed}`}>{title}</span>
+                            {pendingPath === path && <span role="status" aria-label="Sahifa yuklanmoqda" className="ml-auto size-4 shrink-0 animate-spin rounded-full border-2 border-brand-300 border-t-brand-700 motion-reduce:animate-none" />}
                           </>
                         )}
                       </NavLink>

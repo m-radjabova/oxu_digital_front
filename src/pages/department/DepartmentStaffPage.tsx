@@ -48,25 +48,25 @@ export default function DepartmentStaffPage() {
   const reportCache = useRef(new Map<string, { data: Report; time: number }>())
   const scheduleCache = useRef(new Map<string, { data: Schedule; time: number }>())
   useEffect(() => {
-    const controller = new AbortController()
+    let active = true
     const key = `${year}:${semester}`
     const cached = reportCache.current.get(key)
     setError('')
-    if (cached && Date.now() - cached.time < 30000) { setReport(cached.data); setLoading(false); return () => controller.abort() }
+    if (cached && Date.now() - cached.time < 30000) { setReport(cached.data); setLoading(false); return () => { active = false } }
     setLoading(true); setReport(null)
-    api<Report>(`/department-head/staff?year=${year}&semester=${semester}`, { signal: controller.signal }).then(data => { reportCache.current.set(key, { data, time: Date.now() }); setReport(data) }).catch(e => { if (!controller.signal.aborted) setError(e.message) }).finally(() => { if (!controller.signal.aborted) setLoading(false) })
-    return () => controller.abort()
+    api<Report>(`/department-head/staff?year=${year}&semester=${semester}`).then(data => { reportCache.current.set(key, { data, time: Date.now() }); if (active) setReport(data) }).catch(e => { if (active) setError(e.message) }).finally(() => { if (active) setLoading(false) })
+    return () => { active = false }
   }, [year, semester])
   useEffect(() => {
     if (!selected) return
-    const controller = new AbortController()
+    let active = true
     const key = `${selected.id}:${week}`
     const cached = scheduleCache.current.get(key)
     setScheduleError('')
-    if (cached && Date.now() - cached.time < 30000) { setSchedule(cached.data); return () => controller.abort() }
+    if (cached && Date.now() - cached.time < 30000) { setSchedule(cached.data); return () => { active = false } }
     setSchedule(null)
-    api<Schedule>(`/department-head/staff/${selected.id}/schedule?weekStart=${week}`, { signal: controller.signal }).then(data => { scheduleCache.current.set(key, { data, time: Date.now() }); setSchedule(data) }).catch(e => { if (!controller.signal.aborted) setScheduleError(e.message) })
-    return () => controller.abort()
+    api<Schedule>(`/department-head/staff/${selected.id}/schedule?weekStart=${week}`).then(data => { scheduleCache.current.set(key, { data, time: Date.now() }); if (active) setSchedule(data) }).catch(e => { if (active) setScheduleError(e.message) })
+    return () => { active = false }
   }, [selected, week])
   const teachers = (report?.teachers || []).filter(t => `${t.name} ${t.email}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()))
   return <div className="mx-auto w-full max-w-[1680px] space-y-5 px-3 pb-10 sm:px-4 lg:px-5">

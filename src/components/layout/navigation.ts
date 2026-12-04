@@ -30,7 +30,7 @@ export const NAV_ITEMS: NavItem[] = [
   { path: 'dashboard', title: 'Dashboard', short: 'Asosiy', icon: SpaceDashboardOutlinedIcon, roles: ['admin', 'teacher', 'student', 'department_head'], section: 'main', tab: true },
   { path: 'calendar', title: 'Kalendar', short: 'Kalendar', icon: CalendarMonthOutlinedIcon, roles: ['admin', 'teacher', 'student'], section: 'main' },
   { path: 'schedule', title: 'Dars jadvali', short: 'Jadval', icon: CalendarMonthOutlinedIcon, roles: ['admin', 'teacher', 'student'], section: 'main', tab: true },
-  { path: 'mentorship', title: 'Ustoz-shogird', short: 'Ustoz-shogird', icon: GroupsOutlinedIcon, roles: ['admin', 'teacher', 'department_head'], section: 'main' },
+  { path: 'mentorship', title: 'Ustoz-shogird', short: 'Ustoz-shogird', icon: GroupsOutlinedIcon, roles: ['admin', 'teacher'], section: 'main' },
   { path: 'open-lessons', title: 'Ochiq va sayyor darslar', short: 'Ochiq darslar', icon: MenuBookOutlinedIcon, roles: ['admin', 'teacher'], section: 'main' },
   { path: 'research-rating', title: 'Ilmiy hujjatlarim', short: 'Reyting', icon: EmojiEventsOutlinedIcon, roles: ['teacher'], section: 'main' },
   { path: 'research', title: 'Ilmiy hujjatlar', short: 'Hujjatlar', icon: FolderOpenOutlinedIcon, roles: ['admin'], section: 'manage' },

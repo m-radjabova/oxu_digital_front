@@ -52,7 +52,7 @@ export default function CalendarPage() {
   useEffect(() => {
     let active = true
     async function load() {
-      try { const events = await api<Event[]>(`/workspace/calendar?from=${first}&to=${last}`, { dedupe: false }); if (active) setResult({ key, events: events.sort(orderEvents) }) }
+      try { const events = await api<Event[]>(`/workspace/calendar?from=${first}&to=${last}`); if (active) setResult({ key, events: events.sort(orderEvents) }) }
       catch { if (active) setResult({ key, events: [], error: 'Kalendarni yuklab bo‘lmadi. Qayta urinib ko‘ring.' }) }
     }
     void load()

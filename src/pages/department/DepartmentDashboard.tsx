@@ -50,7 +50,7 @@ export default function DepartmentDashboard() {
   const [report, setReport] = useState(false)
   const [details, setDetails] = useState<Teacher | null>(null)
   const [version, setVersion] = useState(0)
-  useEffect(() => { let active = true; api<Dashboard>('/department-head/dashboard', { dedupe: false }).then((result) => { if (active) { setData(result); setError('') } }).catch((e) => { if (active) setError(e instanceof Error ? e.message : 'Ma’lumotlar yuklanmadi.') }); return () => { active = false } }, [version])
+  useEffect(() => { let active = true; api<Dashboard>('/department-head/dashboard').then((result) => { if (active) { setData(result); setError('') } }).catch((e) => { if (active) setError(e instanceof Error ? e.message : 'Ma’lumotlar yuklanmadi.') }); return () => { active = false } }, [version])
   const all = data?.teachers || []
   const total = all.reduce((sum, t) => sum + t.total, 0)
   const highest = Math.max(0, ...all.map((t) => t.total))

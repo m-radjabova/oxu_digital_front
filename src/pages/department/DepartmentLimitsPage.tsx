@@ -98,7 +98,7 @@ export default function DepartmentLimitsPage() {
   const tabRefs = useRef<(HTMLButtonElement | null)[]>([])
   useEffect(() => {
     let active = true
-    api<Limits>('/department-head/limits', { dedupe: false }).then(data => {
+    api<Limits>('/department-head/limits').then(data => {
       if (!data || !Array.isArray(data.limits)) throw new Error('Invalid limits response')
       if (active) setResult({ version, data })
     }).catch(() => { if (active) setResult({ version, error: 'Limitlarni yuklab bo‘lmadi. Qayta urinib ko‘ring.' }) })

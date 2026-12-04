@@ -9,7 +9,7 @@ export default function TeacherFeedback() {
   const [version, setVersion] = useState(0)
   useEffect(() => {
     let active = true
-    api<Feedback[]>('/research/my-feedback', { dedupe: false }).then((result) => { if (active) { setItems(result); setError('') } }).catch((e) => { if (active) setError(e instanceof Error ? e.message : 'Izohlarni yuklab bo‘lmadi.') })
+    api<Feedback[]>('/research/my-feedback').then((result) => { if (active) { setItems(result); setError('') } }).catch((e) => { if (active) setError(e instanceof Error ? e.message : 'Izohlarni yuklab bo‘lmadi.') })
     return () => { active = false }
   }, [version])
   if (!items.length && !error) return null

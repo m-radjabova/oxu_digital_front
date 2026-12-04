@@ -85,7 +85,7 @@ export default function AvailabilityPage() {
     try {
       for (const slot of savedSlots) if (!draft.has(slotKey(slot.dayOfWeek, slot.period))) await api(`/teacher-availability/${slot.id}`, { method: 'DELETE' })
       for (const item of selected) if (!savedKeys.has(item.key)) await api('/teacher-availability', { method: 'POST', body: JSON.stringify({ weekStart, dayOfWeek: item.day, period: item.period }) })
-      const updated = await api<TeacherAvailability[]>(`/teacher-availability?weekStart=${encodeURIComponent(weekStart)}`, { dedupe: false })
+      const updated = await api<TeacherAvailability[]>(`/teacher-availability?weekStart=${encodeURIComponent(weekStart)}`)
       replaceData(updated)
       setDraft(new Set(updated.map((slot) => slotKey(slot.dayOfWeek, slot.period))))
       setDirty(false)
@@ -94,7 +94,7 @@ export default function AvailabilityPage() {
     } catch (error) {
       // Some requests may already have succeeded; retain the user's selection for retry.
       try {
-        const updated = await api<TeacherAvailability[]>(`/teacher-availability?weekStart=${encodeURIComponent(weekStart)}`, { dedupe: false })
+        const updated = await api<TeacherAvailability[]>(`/teacher-availability?weekStart=${encodeURIComponent(weekStart)}`)
         replaceData(updated)
         void refreshLessons()
       } catch { /* Keep the current selection if the server cannot be reached. */ }

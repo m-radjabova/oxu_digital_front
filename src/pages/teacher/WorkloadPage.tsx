@@ -196,7 +196,7 @@ export default function WorkloadPage() {
   const refresh = useCallback(() => setVersion((v) => v + 1), []);
   useEffect(() => {
     let active = true;
-    api<Workload>(`/lessons/my-workload?${params}`, { dedupe: false })
+    api<Workload>(`/lessons/my-workload?${params}`)
       .then((data) => {
         if (active) setResult({ key, data });
       })

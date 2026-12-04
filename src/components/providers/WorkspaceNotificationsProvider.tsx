@@ -25,7 +25,7 @@ export default function WorkspaceNotificationsProvider({ isViewing, userId, chil
       if (readInFlight.current) return
       const revision = mutation.current
       try {
-        const data = await api<{ items: Notice[]; unread: number }>('/workspace/notifications', { dedupe: false })
+        const data = await api<{ items: Notice[]; unread: number }>('/workspace/notifications')
         if (!active || revision !== mutation.current) return
         setItems(data.items)
         setUnread(data.unread)

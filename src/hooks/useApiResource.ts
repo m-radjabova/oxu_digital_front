@@ -78,11 +78,18 @@ export default function useApiResource<T>(path: string, enabled = true) {
 
   useEffect(() => {
     if (!enabled) return
-    return subscribeToRealtime((event) => {
-      if (shouldRefresh(path, event)) {
+    let timer: number | undefined
+    const unsubscribe = subscribeToRealtime((event) => {
+      if (!shouldRefresh(path, event) || timer !== undefined) return
+      timer = window.setTimeout(() => {
+        timer = undefined
         void refresh({ background: true, fresh: true })
-      }
+      }, 100)
     })
+    return () => {
+      unsubscribe()
+      window.clearTimeout(timer)
+    }
   }, [enabled, path, refresh])
 
   const replaceData = useCallback((items: T[]) => {

@@ -130,7 +130,7 @@ export const calendarStyles = {
     "fontWeight": "700",
     "color": "var(--color-text-secondary,var(--color-slate-500))"
   },
-  ".cal-weekdays span:nth-last-child(-n+2)": {
+  ".cal-weekdays span:nth-last-of-type(-n+2)": {
     "color": "var(--color-amber-500)"
   },
   ".cal-grid": {
@@ -146,7 +146,7 @@ export const calendarStyles = {
     "transition": "background .15s",
     "position": "relative"
   },
-  ".cal-day:nth-child(7n)": {
+  ".cal-day:nth-of-type(7n)": {
     "borderRight": "0"
   },
   ".cal-day:hover": {

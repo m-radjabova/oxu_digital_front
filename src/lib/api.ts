@@ -1,5 +1,6 @@
 const API_PREFIX = import.meta.env.DEV ? '' : '/api'
 const inFlightRequests = new Map<string, Promise<unknown>>()
+let readRevision = 0
 const allowedApiPath = /^\/(?:mentorship|open-lessons|auth|academic-structure|attendance|users|groups|subjects|lessons|buildings|rooms|teacher-availability|telegram|articles|department-head|research|workspace)(?:\/|$)/
 
 export const API_ERROR_EVENT = 'oxu:api-error'
@@ -73,6 +74,8 @@ export function api<T = void>(
       url.href,
       method,
       auth,
+      silent,
+      method === 'GET' ? readRevision : null,
       localForbidden,
       Array.from(requestHeaders.entries()).sort(([left], [right]) => left.localeCompare(right)),
       requestOptions.body ?? null,
@@ -84,7 +87,14 @@ export function api<T = void>(
     if (existingRequest) return existingRequest as Promise<T>
   }
 
-  const request = sendRequest<T>(url.href, method, requestHeaders, requestOptions, auth, silent, localForbidden)
+  if (method !== 'GET') readRevision++
+  const send = () => sendRequest<T>(url.href, method, requestHeaders, requestOptions, auth, silent, localForbidden)
+  // Let an effect that was immediately cleaned up cancel before opening a connection.
+  const pending = requestOptions.signal ? Promise.resolve().then(() => {
+    requestOptions.signal?.throwIfAborted()
+    return send()
+  }) : send()
+  const request = method === 'GET' ? pending : pending.finally(() => { readRevision++ })
   if (!requestKey) return request
 
   const sharedRequest = request.finally(() => {

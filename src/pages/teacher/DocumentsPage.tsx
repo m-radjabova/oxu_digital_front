@@ -44,10 +44,10 @@ export default function DocumentsPage() {
   const articleList = articles.filter((a) => !a.kind || a.kind === 'article')
   const myDepartments = departments.filter((d) => d.isActive && directions.some((dir) => user?.directionIds?.includes(dir.id) && dir.department.id === d.id))
   const selectedDepartment = myDepartments.some((d) => d.id === form.department) ? form.department : myDepartments.length === 1 ? myDepartments[0].id : ''
-  async function load() { setLoading(true); setError(''); try { setArticles(await api<Article[]>('/articles', { dedupe: false })) } catch (e) { setError(e instanceof Error ? e.message : 'Hujjatlarni yuklab bo‘lmadi.') } finally { setLoading(false) } }
+  async function load() { setLoading(true); setError(''); try { setArticles(await api<Article[]>('/articles')) } catch (e) { setError(e instanceof Error ? e.message : 'Hujjatlarni yuklab bo‘lmadi.') } finally { setLoading(false) } }
   useEffect(() => {
     let active = true
-    api<Article[]>('/articles', { dedupe: false }).then((data) => { if (active) setArticles(data) }).catch((e) => { if (active) setError(e instanceof Error ? e.message : 'Hujjatlarni yuklab bo‘lmadi.') }).finally(() => { if (active) setLoading(false) })
+    api<Article[]>('/articles').then((data) => { if (active) setArticles(data) }).catch((e) => { if (active) setError(e instanceof Error ? e.message : 'Hujjatlarni yuklab bo‘lmadi.') }).finally(() => { if (active) setLoading(false) })
     return () => { active = false }
   }, [])
   useEffect(() => {
@@ -56,7 +56,7 @@ export default function DocumentsPage() {
     setCoauthorLoading(true)
     setCoauthorOptions([])
     setCoauthorError('')
-    api<{ id: string; name: string; group: string; role: 'student' | 'teacher' }[]>(`/articles/coauthors?${new URLSearchParams({ search: debouncedCoauthorSearch.trim(), role: coauthorRole })}`, { dedupe: false })
+    api<{ id: string; name: string; group: string; role: 'student' | 'teacher' }[]>(`/articles/coauthors?${new URLSearchParams({ search: debouncedCoauthorSearch.trim(), role: coauthorRole })}`)
       .then((items) => { if (active) setCoauthorOptions(items) })
       .catch(() => { if (active) setCoauthorError('Hammualliflarni qidirib bo‘lmadi. Qayta urinib ko‘ring.') })
       .finally(() => { if (active) setCoauthorLoading(false) })

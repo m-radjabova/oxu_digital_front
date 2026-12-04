@@ -190,8 +190,8 @@ export default function ResearchRatingPage() {
   useEffect(() => {
     let active = true;
     Promise.all([
-      api<Rating>("/research/my-rating", { dedupe: false }),
-      api<Doc[]>("/articles", { dedupe: false }),
+      api<Rating>("/research/my-rating"),
+      api<Doc[]>("/articles"),
     ])
       .then(([data, documents]) => {
         if (active) {

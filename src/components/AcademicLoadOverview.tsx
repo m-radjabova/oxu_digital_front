@@ -51,7 +51,7 @@ export default function AcademicLoadOverview() {
   const requestKey = `${params}:${version}`
   useEffect(() => {
     let active = true
-    api<LoadResponse>(`/subjects/load-overview?${params}`, { dedupe: false }).then((data) => {
+    api<LoadResponse>(`/subjects/load-overview?${params}`).then((data) => {
       if (active) {
         if (data.page > data.totalPages) { setPage(data.totalPages); return }
         setResult({ key: requestKey, data })

@@ -9,6 +9,8 @@ export type WorkspaceNotifications = {
   noticeLoaded: boolean
   reading: string | null
   read: (item: Notice) => Promise<void>
+  markRead: (item: Notice) => Promise<void>
+  markAllRead: () => Promise<void>
 }
 
 export const WorkspaceNotificationsContext = createContext<WorkspaceNotifications | null>(null)

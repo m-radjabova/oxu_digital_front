@@ -1,7 +1,7 @@
 const API_PREFIX = import.meta.env.DEV ? '' : '/api'
 const inFlightRequests = new Map<string, Promise<unknown>>()
 let readRevision = 0
-const allowedApiPath = /^\/(?:mentorship|open-lessons|auth|academic-structure|attendance|users|groups|subjects|lessons|buildings|rooms|teacher-availability|telegram|articles|department-head|research|workspace)(?:\/|$)/
+const allowedApiPath = /^\/(?:nb|mentorship|open-lessons|auth|academic-structure|attendance|users|groups|subjects|lessons|buildings|rooms|teacher-availability|telegram|articles|department-head|research|workspace)(?:\/|$)/
 
 export const API_ERROR_EVENT = 'oxu:api-error'
 
@@ -156,7 +156,7 @@ async function sendRequest<T>(
 }
 
 export async function apiDownload(path: string): Promise<Blob> {
-  if (!/^\/open-lessons\/[a-f0-9]{24}\/file$/.test(path) && !path.startsWith('/lessons/my-workload/export?') && !/^\/articles\/[a-f0-9]{24}\/file$/.test(path) && !/^\/research\/documents\/[a-f0-9]{24}\/file$/.test(path)) throw new ApiError('Noto‘g‘ri yuklab olish manzili.', 400)
+  if (!/^\/nb\/resources\/[a-f0-9]{24}\/file$/.test(path) && !/^\/open-lessons\/[a-f0-9]{24}\/file$/.test(path) && !path.startsWith('/lessons/my-workload/export?') && !/^\/articles\/[a-f0-9]{24}\/file$/.test(path) && !/^\/research\/documents\/[a-f0-9]{24}\/file$/.test(path)) throw new ApiError('Noto‘g‘ri yuklab olish manzili.', 400)
   const base = new URL(window.location.origin)
   const url = new URL(`${API_PREFIX}${path}`, base)
   if (url.origin !== base.origin) throw new ApiError('Noto‘g‘ri yuklab olish manzili.', 400)

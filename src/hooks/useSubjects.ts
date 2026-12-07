@@ -12,6 +12,12 @@ export function useSubjects(enabled = true) {
     return subject
   }, [refresh])
 
+  const createSubjectVariants = useCallback(async (common: Record<string, unknown>, variants: Record<string, unknown>[]) => {
+    const result = await api<Subject[]>('/subjects/variants', { method: 'POST', body: JSON.stringify({ common, variants }) })
+    await refresh()
+    return result
+  }, [refresh])
+
   const updateSubjectGroups = useCallback(async (subjectId: string, groupIds: string[]) => {
     const subject = await api<Subject>(`/subjects/${subjectId}/groups`, { method: 'PATCH', body: JSON.stringify({ groupIds }) })
     await refresh()
@@ -29,5 +35,5 @@ export function useSubjects(enabled = true) {
     await refresh()
   }, [refresh])
 
-  return { data, isLoading, error, refresh, createSubject, updateSubject, deleteSubject, updateSubjectGroups }
+  return { data, isLoading, error, refresh, createSubject, createSubjectVariants, updateSubject, deleteSubject, updateSubjectGroups }
 }

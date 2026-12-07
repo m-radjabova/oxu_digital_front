@@ -21,6 +21,7 @@ export default defineConfig({
   plugins: [react(), tailwindcss()],
   server: {
     proxy: {
+      '/nb': 'http://127.0.0.1:5050',
       '/mentorship': 'http://127.0.0.1:5050',
       '/open-lessons': 'http://127.0.0.1:5050',
       '/workspace': 'http://127.0.0.1:5050',

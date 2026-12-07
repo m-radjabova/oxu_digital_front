@@ -9,6 +9,8 @@ import PageLoader from './components/PageLoader'
 import useToast from './hooks/useToast'
 import { API_ERROR_EVENT, type ApiErrorNotification } from './lib/api'
 
+const StudentResourcesPage = lazy(() => import('./pages/student/ResourcesPage'))
+const NbPage = lazy(() => import('./pages/NbPage'))
 const NotificationsPage = lazy(() => import('./pages/NotificationsPage'))
 const MentorshipAdminPage = lazy(() => import('./pages/admin/MentorshipAdminPage'))
 const MentorshipPage = lazy(() => import('./pages/teacher/MentorshipPage'))
@@ -87,6 +89,7 @@ export default function App() {
                 <Route path="schedule" element={<Navigate to="groups" replace />} />
                 <Route path="schedule/:view" element={<AdminDashboardPage />} />
                 <Route path="research" element={<ResearchReviewPage />} />
+                <Route path="nb" element={<NbPage />} />
                 <Route path="open-lessons" element={<OpenLessonsPage admin />} />
                 <Route path="accounts" element={<AccountsPage />} />
                 <Route path="groups" element={<GroupsPage />} />
@@ -105,6 +108,7 @@ export default function App() {
                 <Route index element={<Navigate to="dashboard" replace />} />
                 <Route path="dashboard" element={<DepartmentDashboard />} />
                 <Route path="limits" element={<DepartmentLimitsPage />} />
+                <Route path="nb" element={<NbPage />} />
                 <Route path="staff" element={<DepartmentStaffPage />} />
                 <Route path="calendar" element={<CalendarPage />} />
                 <Route path="open-lessons" element={<OpenLessonsPage />} />
@@ -128,6 +132,7 @@ export default function App() {
                 <Route path="calendar" element={<CalendarPage />} />
                 <Route path="schedule" element={<TeacherDashboardPage />} />
                 <Route path="availability" element={<AvailabilityPage />} />
+                <Route path="nb" element={<NbPage />} />
                 <Route path="open-lessons" element={<OpenLessonsPage />} />
                 <Route path="workload" element={<TeacherWorkloadPage />} />
                 <Route path="mentorship" element={<MentorshipPage />} />
@@ -146,6 +151,7 @@ export default function App() {
                 <Route path="calendar" element={<CalendarPage />} />
                 <Route path="schedule" element={<StudentDashboardPage />} />
                 <Route path="attendance" element={<StudentAttendancePage />} />
+                <Route path="resources" element={<StudentResourcesPage />} />
                 <Route path="notifications" element={<NotificationsPage />} />
                 <Route path="profile" element={<ProfilePage />} />
               </Route>

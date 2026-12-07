@@ -46,7 +46,7 @@ export default function WorkspaceNotificationsProvider({ isViewing, userId, chil
     }
   }, [isViewing, userId])
 
-  async function read(item: Notice) {
+  async function updateRead(item: Notice, openLink: boolean) {
     if (readInFlight.current) return
     readInFlight.current = true
     mutation.current += 1
@@ -57,9 +57,29 @@ export default function WorkspaceNotificationsProvider({ isViewing, userId, chil
         setItems((old) => old.map((x) => x._id === item._id ? { ...x, readAt: new Date().toISOString() } : x))
         setUnread((x) => Math.max(0, x - 1))
       }
-      navigate(item.link)
+      setNoticeError('')
+      if (openLink) navigate(item.link)
     } catch {
-      setNoticeError('Bildirishnomani ochib bo‘lmadi. Qayta urinib ko‘ring.')
+      setNoticeError(openLink ? 'Bildirishnomani ochib bo‘lmadi. Qayta urinib ko‘ring.' : 'Bildirishnomani ko‘rildi deb belgilab bo‘lmadi. Qayta urinib ko‘ring.')
+    } finally {
+      readInFlight.current = false
+      setReading(null)
+    }
+  }
+
+  async function markAllRead() {
+    if (readInFlight.current) return
+    readInFlight.current = true
+    mutation.current += 1
+    setReading('all')
+    try {
+      await api('/workspace/notifications/read-all', { method: 'PATCH' })
+      const data = await api<{ items: Notice[]; unread: number }>('/workspace/notifications')
+      setItems(data.items)
+      setUnread(data.unread)
+      setNoticeError('')
+    } catch {
+      setNoticeError('Bildirishnomalarni yangilab bo‘lmadi. Qayta urinib ko‘ring.')
     } finally {
       readInFlight.current = false
       setReading(null)
@@ -67,7 +87,7 @@ export default function WorkspaceNotificationsProvider({ isViewing, userId, chil
   }
 
   return (
-    <WorkspaceNotificationsContext.Provider value={{ items, unread, noticeError, noticeLoaded, reading, read }}>
+    <WorkspaceNotificationsContext.Provider value={{ items, unread, noticeError, noticeLoaded, reading, read: (item) => updateRead(item, true), markRead: (item) => updateRead(item, false), markAllRead }}>
       {children}
     </WorkspaceNotificationsContext.Provider>
   )

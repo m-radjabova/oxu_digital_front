@@ -307,7 +307,7 @@ export default function CreateAccountDialog({
                 }
               >
                 <MultiSelect
-                  options={subjects.map((subject) => ({ id: subject.id, label: subject.name }))}
+                  options={subjects.map((subject) => ({ id: subject.id, label: `${subject.name} (${subject.educationForm === 'evening' ? 'kechki' : 'kunduzgi'})`, hint: subject.direction?.name }))}
                   value={subjectIds}
                   onChange={setSubjectIds}
                   placeholder="Fanlarni tanlang"

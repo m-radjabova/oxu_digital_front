@@ -37,6 +37,11 @@ export default function Sidebar({
   const { pathname } = useLocation()
   const [confirmLogout, setConfirmLogout] = useState(false)
   const [pendingPath, setPendingPath] = useState('')
+  const [pendingFrom, setPendingFrom] = useState(pathname)
+  if (pendingFrom !== pathname) {
+    setPendingFrom(pathname)
+    setPendingPath('')
+  }
   const cabinetRole = cabinetRoleFor(user.role, pathname)
   const items = navItemsFor(cabinetRole)
   // Yig'ilgan holatda desktopda yashiriladigan elementlar uchun
@@ -45,7 +50,6 @@ export default function Sidebar({
   // Eslatma: ota komponentda onClose useCallback bilan o'ralgan bo'lishi kerak
   useEffect(() => {
     onClose()
-    setPendingPath('')
   }, [pathname, onClose])
 
   useEffect(() => {

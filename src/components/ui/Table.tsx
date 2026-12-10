@@ -1,4 +1,4 @@
-import type { HTMLAttributes, ReactNode, TdHTMLAttributes, ThHTMLAttributes } from 'react'
+import { useId, type HTMLAttributes, type ReactNode, type TdHTMLAttributes, type ThHTMLAttributes } from 'react'
 import { Skeleton } from './Skeleton'
 
 /**
@@ -14,12 +14,16 @@ export function Table({
   minWidth?: string
   children: ReactNode
 }) {
+  const hintId = useId()
   return (
-    <div className="min-w-0 max-w-full overflow-x-auto overscroll-x-contain focus-visible:outline-offset-[-2px]" role="region" aria-label={caption || 'Ma’lumotlar jadvali'} tabIndex={0}>
+    <div className="min-w-0 max-w-full">
+    <p id={hintId} className="px-3 py-2 text-xs text-slate-600 sm:hidden">Jadvalni yon tomonga surib ko‘ring.</p>
+    <div className="min-w-0 max-w-full overflow-x-auto overscroll-x-contain focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus-ring focus-visible:outline-offset-[-2px]" role="region" aria-label={caption || 'Ma’lumotlar jadvali'} aria-describedby={hintId} tabIndex={0}>
       <table className={`oxu-data-table w-full ${minWidth} border-separate border-spacing-0 text-left text-sm`}>
         {caption && <caption className="sr-only">{caption}</caption>}
         {children}
       </table>
+    </div>
     </div>
   )
 }

@@ -24,19 +24,32 @@ export default function MentorshipAdminPage() {
   const { faculties, departments, isLoading: structureLoading, error: structureError, refresh: refreshStructure } = useAcademicStructure()
   const [groups, setGroups] = useState<Group[]>([]); const [loading, setLoading] = useState(true); const [error, setError] = useState(''); const [search, setSearch] = useState(''); const [version, setVersion] = useState(0)
   const [selected, setSelected] = useState<Group | null>(null); const [faculty, setFaculty] = useState(''); const [department, setDepartment] = useState(''); const [teacher, setTeacher] = useState(''); const [teachers, setTeachers] = useState<Teacher[]>([]); const [teacherLoading, setTeacherLoading] = useState(false); const [teacherError, setTeacherError] = useState(''); const [busy, setBusy] = useState(false)
-  useEffect(() => { const controller = new AbortController(); setLoading(true); setError(''); api<Group[]>('/mentorship/groups', { signal: controller.signal }).then(data => { if (!Array.isArray(data)) throw new Error('Guruhlar ma’lumotini yuklab bo‘lmadi.'); setGroups(data) }).catch(e => { if (!controller.signal.aborted) setError(e.message) }).finally(() => { if (!controller.signal.aborted) setLoading(false) }); return () => controller.abort() }, [version])
-  useEffect(() => { if (!selected || !department) { setTeachers([]); setTeacherLoading(false); setTeacherError(''); return }; const controller = new AbortController(); setTeacherLoading(true); setTeacherError(''); setTeachers([]); api<Teacher[]>(`/mentorship/teachers?departmentId=${encodeURIComponent(department)}`, { signal: controller.signal }).then(data => { if (!Array.isArray(data)) throw new Error('O‘qituvchilar ma’lumotini yuklab bo‘lmadi.'); setTeachers(data) }).catch(e => { if (!controller.signal.aborted) setTeacherError(e.message) }).finally(() => { if (!controller.signal.aborted) setTeacherLoading(false) }); return () => controller.abort() }, [selected, department])
+  useEffect(() => { const controller = new AbortController(); api<Group[]>('/mentorship/groups', { signal: controller.signal }).then(data => { if (!Array.isArray(data)) throw new Error('Guruhlar ma’lumotini yuklab bo‘lmadi.'); setGroups(data) }).catch(e => { if (!controller.signal.aborted) setError(e.message) }).finally(() => { if (!controller.signal.aborted) setLoading(false) }); return () => controller.abort() }, [version])
+  const teacherRequestKey = `${selected?.id || ''}:${department}`
+  const [previousTeacherRequestKey, setPreviousTeacherRequestKey] = useState('')
+  if (teacherRequestKey !== previousTeacherRequestKey) {
+    setPreviousTeacherRequestKey(teacherRequestKey)
+    setTeachers([]); setTeacherLoading(Boolean(selected && department)); setTeacherError('')
+  }
+  useEffect(() => { if (!selected || !department) return; const controller = new AbortController(); api<Teacher[]>(`/mentorship/teachers?departmentId=${encodeURIComponent(department)}`, { signal: controller.signal }).then(data => { if (!Array.isArray(data)) throw new Error('O‘qituvchilar ma’lumotini yuklab bo‘lmadi.'); if (!controller.signal.aborted) setTeachers(data) }).catch(e => { if (!controller.signal.aborted) setTeacherError(e.message) }).finally(() => { if (!controller.signal.aborted) setTeacherLoading(false) }); return () => controller.abort() }, [selected, department])
+  const linkedGroupId = (location.state as { groupId?: string } | null)?.groupId
+  const [handledLocationKey, setHandledLocationKey] = useState('')
+  if (linkedGroupId && !loading && handledLocationKey !== location.key) {
+    setHandledLocationKey(location.key)
+    const group = groups.find(item => item.id === linkedGroupId)
+    if (group) { setFaculty(group.mentorDepartment?.facultyId || ''); setDepartment(group.mentorDepartment?.id || ''); setTeacher(group.mentor?.id || ''); setSelected(group) }
+  }
   useEffect(() => {
     const groupId = (location.state as { groupId?: string } | null)?.groupId
     if (!groupId || loading) return
     const group = groups.find(item => item.id === groupId)
-    if (group) { setFaculty(group.mentorDepartment?.facultyId || ''); setDepartment(group.mentorDepartment?.id || ''); setTeacher(group.mentor?.id || ''); setSelected(group) }
-    else if (!error) toast.error('Faol guruh topilmadi.')
+    if (!group && !error) toast.error('Faol guruh topilmadi.')
     navigate(location.pathname, { replace: true, state: null })
   }, [groups, loading, error, location, navigate, toast])
   const filtered = useMemo(() => groups.filter(g => `${g.name} ${g.direction} ${g.faculty} ${g.mentor?.name || ''}`.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase())), [groups, search])
   function open(group: Group) { setFaculty(group.mentorDepartment?.facultyId || ''); setDepartment(group.mentorDepartment?.id || ''); setTeacher(group.mentor?.id || ''); setSelected(group) }
-  async function save(remove = false) { if (!selected || (!remove && (!department || !teacher))) return; setBusy(true); try { await api(`/mentorship/groups/${selected.id}`, { method: 'PUT', body: JSON.stringify(remove ? { teacherId: null, departmentId: null } : { teacherId: teacher, departmentId: department }) }); toast.success(remove ? 'Ustoz biriktiruvi olib tashlandi.' : 'Ustoz guruhga biriktirildi.'); setSelected(null); setVersion(v => v + 1) } catch (e) { toast.error((e as Error).message) } finally { setBusy(false) } }
+  function refreshGroups() { setLoading(true); setError(''); setVersion(v => v + 1) }
+  async function save(remove = false) { if (!selected || (!remove && (!department || !teacher))) return; setBusy(true); try { await api(`/mentorship/groups/${selected.id}`, { method: 'PUT', body: JSON.stringify(remove ? { teacherId: null, departmentId: null } : { teacherId: teacher, departmentId: department }) }); toast.success(remove ? 'Ustoz biriktiruvi olib tashlandi.' : 'Ustoz guruhga biriktirildi.'); setSelected(null); refreshGroups() } catch (e) { toast.error((e as Error).message) } finally { setBusy(false) } }
   return <div className="mx-auto max-w-[1500px] space-y-5 px-3 pb-10 text-slate-900"><PageHeading eyebrow="Ta’lim boshqaruvi" title="Ustoz-shogird biriktiruvi" description="Har bir guruhga mas’ul ustozni tanlang va biriktirilgan guruhlarni boshqaring." icon={<GroupsOutlinedIcon />} />
     <Card className="overflow-hidden">
       <div className="flex flex-col gap-4 border-b border-slate-200 px-4 py-5 sm:px-6 lg:flex-row lg:items-end lg:justify-between">
@@ -49,7 +62,7 @@ export default function MentorshipAdminPage() {
           <input className={`${inputBase} h-11 pl-10`} placeholder="Guruh yoki ustozni qidiring" aria-label="Guruh yoki ustozni qidiring" value={search} onChange={e => setSearch(e.target.value)} />
         </label>
       </div>
-      {error ? <div role="alert" className="m-4 flex flex-wrap items-center justify-between gap-3 rounded-panel border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700 sm:m-6"><span>{error}</span><Button variant="dangerSoft" size="sm" onClick={() => setVersion(v => v + 1)}>Qayta urinish</Button></div> : loading ? <div role="status" aria-label="Guruhlar yuklanmoqda"><Table caption="Guruhlar va ustozlar"><TableSkeleton rows={5} columns={5} /></Table></div> : filtered.length ? <Table caption="Guruhlar va ustozlar" minWidth="min-w-[850px]">
+      {error ? <div role="alert" className="m-4 flex flex-wrap items-center justify-between gap-3 rounded-panel border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700 sm:m-6"><span>{error}</span><Button variant="dangerSoft" size="sm" onClick={refreshGroups}>Qayta urinish</Button></div> : loading ? <div role="status" aria-label="Guruhlar yuklanmoqda"><Table caption="Guruhlar va ustozlar"><TableSkeleton rows={5} columns={5} /></Table></div> : filtered.length ? <Table caption="Guruhlar va ustozlar" minWidth="min-w-[850px]">
         <thead><tr><Th>Guruh</Th><Th>Fakultet / yo‘nalish</Th><Th>Biriktirilgan ustoz</Th><Th>Ustoz kafedrasi</Th><Th className="text-right">Amal</Th></tr></thead>
         <tbody>{filtered.map(g => <Tr key={g.id}>
           <Td><div className="flex items-center gap-3"><span aria-hidden="true" className="grid size-10 shrink-0 place-items-center rounded-control bg-accent-soft text-accent-ink"><GroupsOutlinedIcon sx={{ fontSize: 20 }} /></span><div><strong className="block whitespace-nowrap font-semibold text-slate-900">{g.name}</strong><span className="mt-0.5 block text-xs text-slate-500">{g.year}-kurs</span></div></div></Td>

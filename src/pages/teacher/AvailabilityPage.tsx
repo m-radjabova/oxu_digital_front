@@ -34,7 +34,7 @@ export default function AvailabilityPage() {
   const now = useNow()
   const [monday, setMonday] = useState(() => startOfWeek(tashkentWallTime()))
   const [view, setView] = useState<'week' | 'list'>('week')
-  const [draft, setDraft] = useState<Set<string>>(new Set())
+  const [draftEdits, setDraft] = useState<Set<string>>(new Set())
   const [dirty, setDirty] = useState(false)
   const [saving, setSaving] = useState(false)
   const [saveMessage, setSaveMessage] = useState('')
@@ -45,9 +45,7 @@ export default function AvailabilityPage() {
   const savedSlots = useMemo(() => busySlots.filter((slot) => slot.weekStart === weekStart), [busySlots, weekStart])
   const isLoading = lessonsLoading || availabilityLoading
   const loadError = lessonsError || availabilityError
-  useEffect(() => {
-    if (!availabilityLoading && !availabilityError && !dirty && !saving) setDraft(new Set(savedSlots.map((slot) => slotKey(slot.dayOfWeek, slot.period))))
-  }, [savedSlots, availabilityLoading, availabilityError, dirty, saving])
+  const draft = dirty || saving ? draftEdits : new Set(savedSlots.map((slot) => slotKey(slot.dayOfWeek, slot.period)))
   const selected = [...draft].map((key) => { const [day, period] = key.split(':').map(Number); return { key, day, period } }).sort((a, b) => a.day - b.day || a.period - b.period)
   const savedKeys = new Set(savedSlots.map((slot) => slotKey(slot.dayOfWeek, slot.period)))
   const hasChanges = draft.size !== savedKeys.size || [...draft].some((key) => !savedKeys.has(key))
@@ -76,7 +74,7 @@ export default function AvailabilityPage() {
     if (saving || isLoading || loadError || lessonsBySlot.has(key) || (!draft.has(key) && isPast(day, period, new Date()))) return
     setSaveMessage('')
     setDirty(true)
-    setDraft((current) => { const next = new Set(current); if (next.has(key)) next.delete(key); else next.add(key); return next })
+    setDraft(() => { const next = new Set(draft); if (next.has(key)) next.delete(key); else next.add(key); return next })
   }
   async function save() {
     if (saving || isLoading || loadError || !hasChanges) return

@@ -21,7 +21,7 @@ import { inputBase } from '../../components/ui/fieldStyles'
 type Group = { id: string; name: string; year: number; direction: string; department: string; faculty: string; students: { id: string; name: string; email: string }[] }
 export default function MentorshipPage() {
   const [groups, setGroups] = useState<Group[]>([]); const [loading, setLoading] = useState(true); const [error, setError] = useState(''); const [version, setVersion] = useState(0); const [selectedId, setSelectedId] = useState(''); const [search, setSearch] = useState('')
-  useEffect(() => { const controller = new AbortController(); setLoading(true); setError(''); api<Group[]>('/mentorship/my-groups', { signal: controller.signal }).then(data => { if (!Array.isArray(data)) throw new Error('Guruhlar ma’lumotini yuklab bo‘lmadi. Qayta urinib ko‘ring.'); setGroups(data); setSelectedId(current => data.some(g => g.id === current) ? current : data[0]?.id || '') }).catch(e => { if (!controller.signal.aborted) setError(e.message) }).finally(() => { if (!controller.signal.aborted) setLoading(false) }); return () => controller.abort() }, [version])
+  useEffect(() => { const controller = new AbortController(); api<Group[]>('/mentorship/my-groups', { signal: controller.signal }).then(data => { if (!Array.isArray(data)) throw new Error('Guruhlar ma’lumotini yuklab bo‘lmadi. Qayta urinib ko‘ring.'); setGroups(data); setSelectedId(current => data.some(g => g.id === current) ? current : data[0]?.id || '') }).catch(e => { if (!controller.signal.aborted) setError(e.message) }).finally(() => { if (!controller.signal.aborted) setLoading(false) }); return () => controller.abort() }, [version])
   const selected = groups.find(g => g.id === selectedId)
   const students = (selected?.students || []).filter(s => `${s.name} ${s.email}`.toLocaleLowerCase().includes(search.trim().toLocaleLowerCase()))
   return (
@@ -29,7 +29,7 @@ export default function MentorshipPage() {
       <PageHeading eyebrow="O‘qituvchi kabineti" title="Ustoz-shogird" description="Sizga biriktirilgan guruhlar va ularning talabalarini ko‘ring." icon={<GroupsOutlinedIcon />} />
       {error ? (
         <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-panel border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">
-          <span>{error}</span><Button variant="dangerSoft" size="sm" onClick={() => setVersion(v => v + 1)}>Qayta urinish</Button>
+          <span>{error}</span><Button variant="dangerSoft" size="sm" onClick={() => { setLoading(true); setError(''); setVersion(v => v + 1) }}>Qayta urinish</Button>
         </div>
       ) : loading ? (
         <div className="grid gap-4 lg:grid-cols-[300px_minmax(0,1fr)]" role="status" aria-label="Guruhlar yuklanmoqda"><Skeleton className="h-52 rounded-panel lg:h-72" /><Skeleton className="h-96 rounded-panel" /></div>

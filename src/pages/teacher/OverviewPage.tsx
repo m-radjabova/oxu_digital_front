@@ -72,7 +72,7 @@ export default function TeacherOverviewPage() {
         name={user.name}
         now={now}
         subtitle={subtitle}
-        badge={<span className="rounded-control bg-accent-soft px-3 py-1 text-accent-ink text-[11px] font-semibold">O‘qituvchi</span>}
+        badge={<span className="rounded-control bg-accent-soft px-3 py-1 text-accent-ink text-xs font-semibold">O‘qituvchi</span>}
         actions={
           <>
             <Link to="/teacher/schedule" className={heroPrimaryActionClass}>
@@ -99,21 +99,6 @@ export default function TeacherOverviewPage() {
           </Button>
         </div>
       )}
-
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
-        <StatCard icon={<TodayRoundedIcon />} label="Bugungi darslar" value={todayLessons.length} hint={todayLessons.length ? 'Jadval bo‘yicha' : 'Bugun bo‘sh kun'} tone="brand" loading={firstLoad} />
-        <StatCard icon={<EventNoteRoundedIcon />} label="Shu haftada" value={lessons.length} hint="Jami darslar" tone="sky" to="/teacher/schedule" loading={firstLoad} delay={60} />
-        <StatCard icon={<GroupsRoundedIcon />} label="Guruhlar" value={groupCount} hint={`${subjectCount} ta fan`} tone="indigo" loading={firstLoad} delay={120} />
-        <StatCard
-          icon={<FactCheckRoundedIcon />}
-          label="Bugungi davomat"
-          value={todayLessons.length ? `${takenToday}/${todayLessons.length}` : '—'}
-          hint={todayLessons.length && takenToday === todayLessons.length ? 'Hammasi olingan' : 'Olingan / jami'}
-          tone="emerald"
-          loading={firstLoad}
-          delay={180}
-        />
-      </div>
 
       <div className="grid gap-5 lg:grid-cols-[minmax(0,1.6fr)_minmax(0,1fr)] lg:gap-6">
         <Card className="p-3 sm:p-4">
@@ -210,6 +195,22 @@ export default function TeacherOverviewPage() {
           )}
         </div>
       </div>
+
+      <div className="grid grid-cols-2 gap-3 sm:gap-4 xl:grid-cols-4">
+        <StatCard icon={<TodayRoundedIcon />} label="Bugungi darslar" value={todayLessons.length} hint={todayLessons.length ? 'Jadval bo‘yicha' : 'Bugun bo‘sh kun'} tone="brand" loading={firstLoad} />
+        <StatCard icon={<EventNoteRoundedIcon />} label="Shu haftada" value={lessons.length} hint="Jami darslar" tone="sky" to="/teacher/schedule" loading={firstLoad} delay={60} />
+        <StatCard icon={<GroupsRoundedIcon />} label="Guruhlar" value={groupCount} hint={`${subjectCount} ta fan`} tone="indigo" loading={firstLoad} delay={120} />
+        <StatCard
+          icon={<FactCheckRoundedIcon />}
+          label="Bugungi davomat"
+          value={todayLessons.length ? `${takenToday}/${todayLessons.length}` : '—'}
+          hint={todayLessons.length && takenToday === todayLessons.length ? 'Hammasi olingan' : 'Olingan / jami'}
+          tone="emerald"
+          loading={firstLoad}
+          delay={180}
+        />
+      </div>
+
     </div>
   )
 }

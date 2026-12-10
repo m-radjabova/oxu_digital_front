@@ -19,8 +19,8 @@ export default function MobileTabBar({ role, onMenu }: { role: Role; onMenu: () 
             <NavLink
               to={`/${role}/${path}`}
               className={({ isActive }) =>
-                `flex h-16 flex-col items-center justify-center gap-1 rounded-panel text-xs font-semibold transition-colors duration-200 ${
-                  isActive ? 'text-accent-ink' : 'text-slate-500 active:text-slate-800'
+                `flex h-16 flex-col items-center justify-center gap-1 rounded-panel text-xs font-semibold transition-colors duration-200 focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus-ring focus-visible:outline-offset-[-2px] ${
+                  isActive ? 'bg-accent-soft/50 text-accent-ink' : 'text-slate-500 active:text-slate-800'
                 }`
               }
             >
@@ -43,7 +43,7 @@ export default function MobileTabBar({ role, onMenu }: { role: Role; onMenu: () 
           <button
             type="button"
             onClick={onMenu}
-            className="flex h-16 w-full flex-col items-center justify-center gap-1 rounded-panel text-xs font-semibold text-slate-500 transition-colors duration-200 active:text-slate-800"
+            className="flex h-16 w-full flex-col items-center justify-center gap-1 rounded-panel text-xs font-semibold text-slate-500 transition-colors duration-200 active:text-slate-800 focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus-ring focus-visible:outline-offset-[-2px]"
             aria-label="To‘liq menyuni ochish"
           >
             <span className="grid h-7 w-12 place-items-center rounded-full">

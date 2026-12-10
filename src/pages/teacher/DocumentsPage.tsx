@@ -40,6 +40,16 @@ export default function DocumentsPage() {
   const [coauthorError, setCoauthorError] = useState('')
   const path = location.pathname.replace(/\/$/, '')
   const creating = path.endsWith('/new')
+  const coauthorRequestKey = `${creating}:${debouncedCoauthorSearch}:${coauthorRole}`
+  const [previousCoauthorRequestKey, setPreviousCoauthorRequestKey] = useState('')
+  if (previousCoauthorRequestKey !== coauthorRequestKey) {
+    setPreviousCoauthorRequestKey(coauthorRequestKey)
+    if (creating) {
+      setCoauthorLoading(true)
+      setCoauthorOptions([])
+      setCoauthorError('')
+    }
+  }
   const listing = path.endsWith('/articles')
   const articleList = articles.filter((a) => !a.kind || a.kind === 'article')
   const myDepartments = departments.filter((d) => d.isActive && directions.some((dir) => user?.directionIds?.includes(dir.id) && dir.department.id === d.id))
@@ -53,9 +63,6 @@ export default function DocumentsPage() {
   useEffect(() => {
     let active = true
     if (!creating) return () => { active = false }
-    setCoauthorLoading(true)
-    setCoauthorOptions([])
-    setCoauthorError('')
     api<{ id: string; name: string; group: string; role: 'student' | 'teacher' }[]>(`/articles/coauthors?${new URLSearchParams({ search: debouncedCoauthorSearch.trim(), role: coauthorRole })}`)
       .then((items) => { if (active) setCoauthorOptions(items) })
       .catch(() => { if (active) setCoauthorError('Hammualliflarni qidirib bo‘lmadi. Qayta urinib ko‘ring.') })

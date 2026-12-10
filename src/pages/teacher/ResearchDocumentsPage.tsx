@@ -34,10 +34,17 @@ export default function ResearchDocumentsPage() {
   const [coauthorRole, setCoauthorRole] = useState<'all' | 'teacher' | 'student'>('all')
   const [options, setOptions] = useState<{ id: string; name: string; role: 'teacher' | 'student'; group: string }[]>([])
   const [coauthorLoading, setCoauthorLoading] = useState(false); const [coauthorError, setCoauthorError] = useState('')
+  const coauthorRequestKey = `${creating}:${kind}:${query}:${coauthorRole}`
+  const [previousCoauthorRequestKey, setPreviousCoauthorRequestKey] = useState('')
+  if (previousCoauthorRequestKey !== coauthorRequestKey) {
+    setPreviousCoauthorRequestKey(coauthorRequestKey)
+    if (creating && kind !== 'contract') {
+      setCoauthorLoading(true); setCoauthorError(''); setOptions([])
+    }
+  }
   useEffect(() => {
     let active = true
     if (!creating || kind !== 'monograph' && kind !== 'book' && kind !== 'thesis' && kind !== 'dgu') return () => { active = false }
-    setCoauthorLoading(true); setCoauthorError(''); setOptions([])
     api<typeof options>(`/articles/coauthors?${new URLSearchParams({ search: query.trim(), role: coauthorRole })}`)
       .then((items) => { if (active) setOptions(items) })
       .catch(() => { if (active) setCoauthorError('Hammualliflarni qidirib bo‘lmadi.') })

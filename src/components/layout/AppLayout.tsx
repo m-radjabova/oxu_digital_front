@@ -17,7 +17,7 @@ import TelegramConnectPrompt from '../TelegramConnectPrompt'
 import ThemeToggleButton, { ThemeSegmented } from '../ThemeSwitcher'
 import Card from '../ui/Card'
 import { Skeleton } from '../ui/Skeleton'
-import { ROLE_LABELS } from './navigation'
+import { ROLE_LABELS, navItemsFor } from './navigation'
 import useAuth from '../../hooks/useAuth'
 import useTelegram from '../../hooks/useTelegram'
 import WorkspaceNotificationsProvider from '../providers/WorkspaceNotificationsProvider'
@@ -200,7 +200,7 @@ function LayoutShell() {
               </button>
 
               <nav
-                className="flex min-w-0 items-center gap-2 text-sm @max-[1050px]/workspace-frame:max-w-[210px] @max-[430px]/workspace-frame:hidden"
+                className="flex min-w-0 items-center gap-2 text-sm @max-[1050px]/workspace-frame:max-w-[210px]"
                 aria-label="Bo‘limlar"
               >
                 <Link
@@ -219,7 +219,7 @@ function LayoutShell() {
                   className="truncate text-sm font-semibold text-slate-900 sm:text-[15px]"
                   aria-current="page"
                 >
-                  {TITLES[titleKey] || 'Panel'}
+                  {TITLES[titleKey] || navItemsFor(cabinetRole).find((item) => item.path === titleKey)?.title || 'Panel'}
                 </strong>
               </nav>
             </div>

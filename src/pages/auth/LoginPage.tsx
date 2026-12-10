@@ -1,4 +1,4 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Navigate } from "react-router-dom";
 import { useForm } from "react-hook-form";
 import MailOutlineRoundedIcon from "@mui/icons-material/MailOutlineRounded";
@@ -32,6 +32,7 @@ export default function LoginPage() {
   const [sent, setSent] = useState(false);
   const [requestError, setRequestError] = useState("");
   const [sending, setSending] = useState(false);
+  const loginPending = useRef(false);
   const {
     register,
     handleSubmit,
@@ -45,12 +46,16 @@ export default function LoginPage() {
   if (isLoading) return <PageLoader label="Tizimga ulanmoqda..." />;
   if (user) return <Navigate to={`/${user.role}/dashboard`} replace />;
   async function onSubmit(values: LoginValues) {
+    if (loginPending.current) return;
+    loginPending.current = true;
     try {
       await login(values.email.trim(), values.password, remember);
     } catch (error) {
       toast.error(
         error instanceof Error ? error.message : "Tizimga kirib bo‘lmadi.",
       );
+    } finally {
+      loginPending.current = false;
     }
   }
   async function requestReset(event: React.FormEvent<HTMLFormElement>) {
@@ -125,7 +130,7 @@ export default function LoginPage() {
             <div className="m-auto w-full">
               {!forgot ? (
                 <form
-                  onSubmit={handleSubmit(onSubmit)}
+                  onSubmit={(event) => void handleSubmit(onSubmit)(event)}
                   aria-busy={isSubmitting}
                   noValidate
                 >
@@ -138,10 +143,10 @@ export default function LoginPage() {
                   <div className="grid gap-[17px] min-[701px]:gap-[19px]">
                     <div>
                       <label
-                        className="sr-only"
+                        className="mb-2 block text-sm font-semibold text-slate-700"
                         htmlFor="login-email"
                       >
-                        Login yoki elektron pochta
+                        Elektron pochta
                       </label>
                       <div className={inputWrapClass}>
                         <span className={fieldIconClass} aria-hidden="true">
@@ -152,16 +157,16 @@ export default function LoginPage() {
                           className={fieldInputClass}
                           type="email"
                           autoComplete="username"
-                          placeholder="Login yoki elektron pochta"
+                          placeholder="Elektron pochta manzili"
                           aria-invalid={Boolean(errors.email)}
                           aria-describedby={
                             errors.email ? "login-email-error" : undefined
                           }
                           {...register("email", {
-                            required: "Email manzilni kiriting.",
+                            required: "Elektron pochta manzilini kiriting.",
                             pattern: {
                               value: /^[^\s@]+@[^\s@]+\.[^\s@]+$/,
-                              message: "Email manzil formati noto‘g‘ri.",
+                              message: "To‘g‘ri elektron pochta manzilini kiriting, masalan: ism@example.com.",
                             },
                           })}
                         />
@@ -169,7 +174,7 @@ export default function LoginPage() {
                       {errors.email && (
                         <p
                           id="login-email-error"
-                          className="mx-0.5 mt-[7px] text-[11px] leading-[1.7] text-rose-700"
+                          className="mx-0.5 mt-[7px] text-xs leading-relaxed text-rose-700"
                           role="alert"
                         >
                           {errors.email.message}
@@ -178,7 +183,7 @@ export default function LoginPage() {
                     </div>
                     <div>
                       <label
-                        className="sr-only"
+                        className="mb-2 block text-sm font-semibold text-slate-700"
                         htmlFor="login-password"
                       >
                         Parol
@@ -222,7 +227,7 @@ export default function LoginPage() {
                       {errors.password && (
                         <p
                           id="login-password-error"
-                          className="mx-0.5 mt-[7px] text-[11px] leading-[1.7] text-rose-700"
+                          className="mx-0.5 mt-[7px] text-xs leading-relaxed text-rose-700"
                           role="alert"
                         >
                           {errors.password.message}

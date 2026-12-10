@@ -47,14 +47,27 @@ export default function DepartmentStaffPage() {
   const [scheduleError, setScheduleError] = useState('')
   const reportCache = useRef(new Map<string, { data: Report; time: number }>())
   const scheduleCache = useRef(new Map<string, { data: Schedule; time: number }>())
+  function changeReport(nextYear: number, nextSemester: string) {
+    if (nextYear === year && nextSemester === semester) return
+    const cached = reportCache.current.get(`${nextYear}:${nextSemester}`)
+    const valid = cached && Date.now() - cached.time < 30000
+    setError(''); setReport(valid ? cached.data : null); setLoading(!valid)
+    setYear(nextYear); setSemester(nextSemester)
+  }
+  function changeSchedule(nextSelected: Staff, nextWeek: string, now: number) {
+    if (selected?.id === nextSelected.id && week === nextWeek) return
+    const cached = scheduleCache.current.get(`${nextSelected.id}:${nextWeek}`)
+    setScheduleError('')
+    const valid = cached && now - cached.time < 30000
+    setSchedule(valid ? cached.data : null)
+    setWeek(nextWeek); setSelected(nextSelected)
+  }
   useEffect(() => {
     let active = true
     const key = `${year}:${semester}`
     const cached = reportCache.current.get(key)
-    setError('')
-    if (cached && Date.now() - cached.time < 30000) { setReport(cached.data); setLoading(false); return () => { active = false } }
-    setLoading(true); setReport(null)
-    api<Report>(`/department-head/staff?year=${year}&semester=${semester}`).then(data => { reportCache.current.set(key, { data, time: Date.now() }); if (active) setReport(data) }).catch(e => { if (active) setError(e.message) }).finally(() => { if (active) setLoading(false) })
+    if (cached && Date.now() - cached.time < 30000) return () => { active = false }
+    api<Report>(`/department-head/staff?year=${year}&semester=${semester}`).then(data => { if (active) { reportCache.current.set(key, { data, time: Date.now() }); setReport(data) } }).catch(e => { if (active) setError(e.message) }).finally(() => { if (active) setLoading(false) })
     return () => { active = false }
   }, [year, semester])
   useEffect(() => {
@@ -62,30 +75,28 @@ export default function DepartmentStaffPage() {
     let active = true
     const key = `${selected.id}:${week}`
     const cached = scheduleCache.current.get(key)
-    setScheduleError('')
-    if (cached && Date.now() - cached.time < 30000) { setSchedule(cached.data); return () => { active = false } }
-    setSchedule(null)
-    api<Schedule>(`/department-head/staff/${selected.id}/schedule?weekStart=${week}`).then(data => { scheduleCache.current.set(key, { data, time: Date.now() }); if (active) setSchedule(data) }).catch(e => { if (active) setScheduleError(e.message) })
+    if (cached && Date.now() - cached.time < 30000) return () => { active = false }
+    api<Schedule>(`/department-head/staff/${selected.id}/schedule?weekStart=${week}`).then(data => { if (active) { scheduleCache.current.set(key, { data, time: Date.now() }); setSchedule(data) } }).catch(e => { if (active) setScheduleError(e.message) })
     return () => { active = false }
   }, [selected, week])
   const teachers = (report?.teachers || []).filter(t => `${t.name} ${t.email}`.toLocaleLowerCase().includes(query.trim().toLocaleLowerCase()))
   return <div className="mx-auto w-full max-w-[1680px] space-y-5 px-3 pb-10 sm:px-4 lg:px-5">
     <PageHeading eyebrow="Kafedra boshqaruvi" title="Kafedra xodimlari" description="O‘qituvchilar yuklamasi va haftalik bo‘sh vaqtlarini kuzating." icon={<GroupsOutlinedIcon />} />
     <Card className="overflow-hidden"><div className="border-b border-slate-200 p-4 sm:p-5">
-      <div className="grid items-end gap-4 sm:grid-cols-2 xl:grid-cols-[160px_190px_minmax(180px,1fr)_minmax(200px,1fr)]"><label className="grid gap-1.5 text-xs font-semibold text-slate-600">O‘quv yili<select className={field} value={year} onChange={e => setYear(Number(e.target.value))}>{Array.from({ length: 7 }, (_, i) => { const y = (today.getMonth() >= 8 ? today.getFullYear() : today.getFullYear() - 1) - 3 + i; return <option key={y} value={y}>{y}–{y + 1}</option> })}</select></label><label className="grid gap-1.5 text-xs font-semibold text-slate-600">Semestr<select className={field} value={semester} onChange={e => setSemester(e.target.value)}><option value="fall">Kuzgi semestr</option><option value="spring">Bahorgi semestr</option></select></label><div className="grid gap-1.5 text-xs font-semibold text-slate-600">Kafedra<span className={`${field} min-w-48`}>{report?.department || (loading ? <Skeleton className="h-5 w-32" /> : '—')}</span></div><label className="grid gap-1.5 text-xs font-semibold text-slate-600">Qidirish<span className="relative block"><SearchRoundedIcon aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" sx={{ fontSize: 19 }} /><input className={`${field} pl-10`} value={query} onChange={e => setQuery(e.target.value)} placeholder="Ism yoki email" /></span></label></div>
+      <div className="grid items-end gap-4 sm:grid-cols-2 xl:grid-cols-[160px_190px_minmax(180px,1fr)_minmax(200px,1fr)]"><label className="grid gap-1.5 text-xs font-semibold text-slate-600">O‘quv yili<select className={field} value={year} onChange={e => changeReport(Number(e.target.value), semester)}>{Array.from({ length: 7 }, (_, i) => { const y = (today.getMonth() >= 8 ? today.getFullYear() : today.getFullYear() - 1) - 3 + i; return <option key={y} value={y}>{y}–{y + 1}</option> })}</select></label><label className="grid gap-1.5 text-xs font-semibold text-slate-600">Semestr<select className={field} value={semester} onChange={e => changeReport(year, e.target.value)}><option value="fall">Kuzgi semestr</option><option value="spring">Bahorgi semestr</option></select></label><div className="grid gap-1.5 text-xs font-semibold text-slate-600">Kafedra<span className={`${field} min-w-48`}>{report?.department || (loading ? <Skeleton className="h-5 w-32" /> : '—')}</span></div><label className="grid gap-1.5 text-xs font-semibold text-slate-600">Qidirish<span className="relative block"><SearchRoundedIcon aria-hidden="true" className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" sx={{ fontSize: 19 }} /><input className={`${field} pl-10`} value={query} onChange={e => setQuery(e.target.value)} placeholder="Ism yoki email" /></span></label></div>
       <p className="mt-4 flex items-start gap-2 text-xs leading-5 text-slate-500"><InfoOutlinedIcon aria-hidden="true" className="shrink-0" sx={{ fontSize: 17 }} /><span>Yuklama tanlangan semestrdagi jadvalga qo‘yilgan darslarning akademik soatlari asosida hisoblanadi.</span></p></div>
-      {error ? <p role="alert" className="m-4 rounded-panel border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">{error}</p> : loading ? <StaffSkeleton /> : <div><Table caption="Kafedra xodimlari va yuklamalari" minWidth="min-w-[1150px]"><thead><tr>{headers.map(h => <Th key={h}>{h}</Th>)}</tr></thead><tbody>{teachers.map((t, i) => <Tr key={t.id}><Td>{i + 1}</Td><Td><div className="flex items-center gap-3"><span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-control bg-accent-soft text-accent-ink"><PersonOutlineRoundedIcon sx={{ fontSize: 19 }} /></span><div><strong className="block whitespace-nowrap font-semibold text-slate-900">{t.name}</strong><div className="mt-1 text-xs text-slate-500">{t.email}</div></div></div></Td><Td>{report?.department}</Td><Td><span className="inline-flex rounded-full bg-accent-soft px-2.5 py-1 text-xs font-semibold text-accent-ink">{t.role === 'department_head' ? 'Kafedra mudiri' : 'O‘qituvchi'}</span></Td><Td>{t.employmentShare == null ? '—' : t.employmentShare}</Td><Td className="font-semibold tabular-nums">{t.total} soat</Td><Td>{t.lecture} soat</Td><Td className="text-slate-400">—</Td><Td className="text-slate-400">—</Td><Td className="whitespace-nowrap text-xs text-slate-600">{formatLastLogin(t.lastLoginAt)}</Td><Td><Button variant="soft" size="sm" startIcon={<CalendarMonthOutlinedIcon sx={{ fontSize: 17 }} />} className="whitespace-nowrap" onClick={() => { setWeek(toDateKey(startOfWeek(tashkentWallTime()))); setSelected(t) }}>Bo‘sh vaqtlari</Button></Td></Tr>)}</tbody></Table>{!teachers.length && <EmptyState icon={<GroupsOutlinedIcon />} title={query ? 'Qidiruvga mos xodim topilmadi' : 'Kafedrada faol xodimlar topilmadi'} description={query ? 'Ism yoki emailni tekshirib, qayta qidiring.' : undefined} />}</div>}
+      {error ? <p role="alert" className="m-4 rounded-panel border border-rose-200 bg-rose-50 p-4 text-sm text-rose-700">{error}</p> : loading ? <StaffSkeleton /> : <div><Table caption="Kafedra xodimlari va yuklamalari" minWidth="min-w-[1150px]"><thead><tr>{headers.map(h => <Th key={h}>{h}</Th>)}</tr></thead><tbody>{teachers.map((t, i) => <Tr key={t.id}><Td>{i + 1}</Td><Td><div className="flex items-center gap-3"><span aria-hidden="true" className="grid size-9 shrink-0 place-items-center rounded-control bg-accent-soft text-accent-ink"><PersonOutlineRoundedIcon sx={{ fontSize: 19 }} /></span><div><strong className="block whitespace-nowrap font-semibold text-slate-900">{t.name}</strong><div className="mt-1 text-xs text-slate-500">{t.email}</div></div></div></Td><Td>{report?.department}</Td><Td><span className="inline-flex rounded-full bg-accent-soft px-2.5 py-1 text-xs font-semibold text-accent-ink">{t.role === 'department_head' ? 'Kafedra mudiri' : 'O‘qituvchi'}</span></Td><Td>{t.employmentShare == null ? '—' : t.employmentShare}</Td><Td className="font-semibold tabular-nums">{t.total} soat</Td><Td>{t.lecture} soat</Td><Td className="text-slate-400">—</Td><Td className="text-slate-400">—</Td><Td className="whitespace-nowrap text-xs text-slate-600">{formatLastLogin(t.lastLoginAt)}</Td><Td><Button variant="soft" size="sm" startIcon={<CalendarMonthOutlinedIcon sx={{ fontSize: 17 }} />} className="whitespace-nowrap" onClick={() => changeSchedule(t, toDateKey(startOfWeek(tashkentWallTime())), Date.now())}>Bo‘sh vaqtlari</Button></Td></Tr>)}</tbody></Table>{!teachers.length && <EmptyState icon={<GroupsOutlinedIcon />} title={query ? 'Qidiruvga mos xodim topilmadi' : 'Kafedrada faol xodimlar topilmadi'} description={query ? 'Ism yoki emailni tekshirib, qayta qidiring.' : undefined} />}</div>}
       <p className="border-t border-slate-200 bg-surface-muted px-4 py-3 text-xs leading-5 text-slate-500 sm:px-5">— Ma’lumot tizimda mavjud emas. Bo‘sh vaqtlar jadval va o‘qituvchi belgilagan band vaqtlarga asoslanadi.</p>
     </Card>
     <Modal open={!!selected} onClose={() => setSelected(null)} title="Darslar va bo‘sh vaqtlar" description={selected?.name} size="wide" icon={<CalendarMonthOutlinedIcon />}>
       <div className="space-y-4 p-4 sm:p-6">
         <div className="flex flex-col gap-3 rounded-panel border border-slate-200 bg-surface-muted p-3 sm:flex-row sm:items-center sm:justify-between">
           <div className="flex min-w-0 items-center gap-2">
-            <Button variant="secondary" className="!size-11 shrink-0 !p-0" onClick={() => setWeek(toDateKey(addDays(week, -7)))} aria-label="Oldingi hafta"><ChevronLeftRoundedIcon /></Button>
+            <Button variant="secondary" className="!size-11 shrink-0 !p-0" onClick={() => selected && changeSchedule(selected, toDateKey(addDays(week, -7)), Date.now())} aria-label="Oldingi hafta"><ChevronLeftRoundedIcon /></Button>
             <div className="min-w-0 flex-1 px-1 text-center sm:min-w-64"><span className="block text-xs text-slate-500">Haftalik jadval</span><strong className="mt-1 block text-sm leading-5 text-slate-900" aria-live="polite">{formatWeekRange(week, addDays(week, 6))}</strong></div>
-            <Button variant="secondary" className="!size-11 shrink-0 !p-0" onClick={() => setWeek(toDateKey(addDays(week, 7)))} aria-label="Keyingi hafta"><ChevronRightRoundedIcon /></Button>
+            <Button variant="secondary" className="!size-11 shrink-0 !p-0" onClick={() => selected && changeSchedule(selected, toDateKey(addDays(week, 7)), Date.now())} aria-label="Keyingi hafta"><ChevronRightRoundedIcon /></Button>
           </div>
-          <Button variant="soft" className="shrink-0" onClick={() => setWeek(toDateKey(startOfWeek(tashkentWallTime())))}>Joriy hafta</Button>
+          <Button variant="soft" className="shrink-0" onClick={() => selected && changeSchedule(selected, toDateKey(startOfWeek(tashkentWallTime())), Date.now())}>Joriy hafta</Button>
         </div>
         <div className="flex flex-wrap items-center gap-x-5 gap-y-2 text-xs text-slate-600">
           <span className="inline-flex items-center gap-2"><i aria-hidden="true" className="size-2 rounded-full bg-action-primary" />Dars — jadvaldagi mashg‘ulot</span>

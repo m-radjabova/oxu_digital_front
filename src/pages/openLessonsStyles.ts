@@ -74,18 +74,22 @@ export const openLessonStyles = {
   },
   ".ol-stat": {
     "position": "relative",
-    "padding": "16px !important",
-    "display": "flex",
-    "flexDirection": "column",
-    "gap": "4px"
+    "padding": "12px 14px !important",
+    "display": "grid",
+    "gridTemplateColumns": "36px minmax(0,1fr)",
+    "alignContent": "center",
+    "columnGap": "12px",
+    "rowGap": "2px"
   },
   ".ol-stat-icon": {
     "display": "grid",
     "placeItems": "center",
-    "width": "40px",
-    "height": "40px",
-    "borderRadius": "13px",
-    "marginBottom": "10px",
+    "gridRow": "1 / span 2",
+    "alignSelf": "center",
+    "width": "36px",
+    "height": "36px",
+    "borderRadius": "10px",
+    "marginBottom": "0",
     "background": "var(--color-brand-50)",
     "color": "var(--color-brand-600)"
   },
@@ -102,8 +106,8 @@ export const openLessonStyles = {
     "color": "var(--color-amber-500)"
   },
   ".ol-stat-4 .ol-stat-icon": {
-    "background": "var(--color-violet-100)",
-    "color": "var(--color-violet-500)"
+    "background": "var(--color-slate-100)",
+    "color": "var(--color-slate-600)"
   },
   ".ol-badge": {
     "display": "inline-flex",
@@ -122,36 +126,36 @@ export const openLessonStyles = {
     "flexShrink": "0"
   },
   ".ol-kind-open": {
-    "background": "var(--color-brand-50)",
-    "color": "var(--color-brand-600)"
+    "background": "var(--color-slate-100)",
+    "color": "var(--color-slate-600)"
   },
   ".ol-kind-offsite": {
-    "background": "var(--color-violet-100)",
-    "color": "var(--color-violet-500)"
+    "background": "var(--color-slate-100)",
+    "color": "var(--color-slate-600)"
   },
   ".ol-kind-binary": {
-    "background": "var(--color-green-100)",
-    "color": "var(--color-brand-800)"
+    "background": "var(--color-slate-100)",
+    "color": "var(--color-slate-600)"
   },
   ".ol-status-pending": {
-    "background": "var(--color-amber-100)",
+    "background": "var(--color-amber-50)",
     "color": "var(--color-amber-700)"
   },
   ".ol-status-permitted": {
     "background": "var(--color-brand-50)",
-    "color": "var(--color-brand-600)"
+    "color": "var(--color-brand-700)"
   },
   ".ol-status-report_review": {
-    "background": "var(--color-amber-100)",
-    "color": "var(--color-amber-500)"
+    "background": "var(--color-amber-50)",
+    "color": "var(--color-amber-700)"
   },
   ".ol-status-approved": {
-    "background": "var(--color-green-100)",
-    "color": "var(--color-green-700)"
+    "background": "var(--color-emerald-50)",
+    "color": "var(--color-emerald-700)"
   },
   ".ol-status-rejected": {
-    "background": "var(--color-red-50)",
-    "color": "var(--color-red-500)"
+    "background": "var(--color-rose-50)",
+    "color": "var(--color-rose-700)"
   },
   ".ol-page table": {
     "borderCollapse": "separate",
@@ -180,7 +184,7 @@ export const openLessonStyles = {
   ".ol-page tbody tr:hover": {
     "background": "var(--color-brand-50)"
   },
-  ".ol-page td button": {
+  ".ol-page td button:not([aria-label])": {
     "display": "inline-flex",
     "alignItems": "center",
     "gap": "5px",

@@ -1,4 +1,7 @@
+import { groupLabel } from '../utils/groups'
 import FilterSelect from './ui/FilterSelect'
+import { inputBase } from './ui/fieldStyles'
+import KeyboardArrowDownRoundedIcon from '@mui/icons-material/KeyboardArrowDownRounded'
 import AccountBalanceRoundedIcon from '@mui/icons-material/AccountBalanceRounded'
 import AccountTreeRoundedIcon from '@mui/icons-material/AccountTreeRounded'
 import PersonRoundedIcon from '@mui/icons-material/PersonRounded'
@@ -34,6 +37,7 @@ import Pagination from './Pagination'
 import Button, { Spinner } from './ui/Button'
 import Badge from './ui/Badge'
 import Card from './ui/Card'
+import Modal from './ui/Modal'
 import EmptyState from './ui/EmptyState'
 import { Skeleton } from './ui/Skeleton'
 
@@ -120,6 +124,7 @@ export default function AdminScheduleGrid() {
     lesson?: Lesson
     isPastOrToday?: boolean
   } | null>(null)
+  const [substitutionDetails, setSubstitutionDetails] = useState<Lesson | null>(null)
   const [isMutating, setIsMutating] = useState(false)
 
   const todayDateKey = getTodayDateKey()
@@ -157,6 +162,16 @@ export default function AdminScheduleGrid() {
     }
     return index
   }, [lessons])
+  const transferredBySlot = useMemo(() => {
+    const index = new Map<string, Lesson[]>()
+    for (const lesson of visibleLessons) {
+      const original = lesson.substitution?.originalTeacher
+      if (!original?.id) continue
+      const key = `${original.id}:${lesson.dayOfWeek}:${lesson.period}`
+      index.set(key, [...(index.get(key) || []), lesson])
+    }
+    return index
+  }, [visibleLessons])
   const roomLessonsBySlot = useMemo(() => {
     const index = new Map<string, Lesson[]>()
     for (const lesson of lessons) {
@@ -381,7 +396,7 @@ export default function AdminScheduleGrid() {
                   <option value="">Barcha guruhlar</option>
                   {visibleGroupOptions.map((group) => (
                     <option value={group.id} key={group.id}>
-                      {group.name}{group.isActive === false ? ' · nofaol' : ''}
+                      {groupLabel(group)}{group.isActive === false ? ' · nofaol' : ''}
                     </option>
                   ))}
                 </FilterSelect>
@@ -478,15 +493,25 @@ export default function AdminScheduleGrid() {
             </div>
           </div>
 
-          <details className="table-filters" aria-label="Jadval ustunlari bo‘yicha filtrlar">
-            <summary>Qo‘shimcha filtrlar</summary>
-            <div className="table-filter-fields">
-              <label><span>O‘qituvchi</span><input aria-label="O‘qituvchi bo‘yicha qidirish" value={teacherName} onChange={(event) => setTeacherName(event.target.value)} /></label>
-              <label><span>Email</span><input aria-label="Email bo‘yicha qidirish" value={teacherEmail} onChange={(event) => setTeacherEmail(event.target.value)} /></label>
-              <label><span>Holat</span><select aria-label="Holat bo‘yicha filtrlash" value={teacherStatus} onChange={(event) => setTeacherStatus(event.target.value)}><option value="">Barchasi</option><option value="active">Faol</option><option value="inactive">Nofaol</option></select></label>
-              <label><span>Saralash</span><select aria-label="Jadvalni saralash" value={teacherSort} onChange={(event) => setTeacherSort(event.target.value)}><option value="">Asl tartib</option>{[['name', 'O‘qituvchi'], ['email', 'Email'], ['status', 'Holat']].flatMap(([field, label]) => [<option key={`${field}:asc`} value={`${field}:asc`}>{label} ↑</option>, <option key={`${field}:desc`} value={`${field}:desc`}>{label} ↓</option>])}</select></label>
+          <details className="group min-w-0 border-b border-slate-200 bg-surface print:hidden" aria-label="Jadval ustunlari bo‘yicha filtrlar">
+            <summary className="flex min-h-14 cursor-pointer list-none items-center justify-between gap-3 px-4 py-3 text-sm font-semibold text-slate-700 transition-colors hover:bg-surface-muted focus-visible:outline-2 focus-visible:outline-offset-[-2px] focus-visible:outline-focus-ring sm:px-6 [&::-webkit-details-marker]:hidden">
+              <span className="flex items-center gap-2"><TuneRoundedIcon sx={{ fontSize: 19 }} className="text-brand-600" />Qo‘shimcha filtrlar
+                {(teacherName || teacherEmail || teacherStatus || teacherSort) && <span className="rounded-full bg-accent-soft px-2 py-0.5 text-xs text-accent-ink">{[teacherName, teacherEmail, teacherStatus, teacherSort].filter(Boolean).length}</span>}
+              </span>
+              <KeyboardArrowDownRoundedIcon sx={{ fontSize: 20 }} className="shrink-0 text-slate-400 transition-transform group-open:rotate-180" />
+            </summary>
+            <div className="border-t border-slate-100 bg-surface-muted/40 px-4 pb-3 pt-4 sm:px-6">
+              <div className="grid min-w-0 grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                <label className="flex min-w-0 flex-col gap-2"><span className="text-xs font-semibold text-slate-600">O‘qituvchi</span><input className={`${inputBase} h-11`} aria-label="O‘qituvchi bo‘yicha qidirish" placeholder="Ism yoki familiya…" value={teacherName} onChange={(event) => setTeacherName(event.target.value)} /></label>
+                <label className="flex min-w-0 flex-col gap-2"><span className="text-xs font-semibold text-slate-600">Email</span><input className={`${inputBase} h-11`} aria-label="Email bo‘yicha qidirish" placeholder="Email bo‘yicha qidirish…" value={teacherEmail} onChange={(event) => setTeacherEmail(event.target.value)} /></label>
+                <label className="flex min-w-0 flex-col gap-2"><span className="text-xs font-semibold text-slate-600">Holat</span><select className={`${inputBase} h-11 cursor-pointer`} aria-label="Holat bo‘yicha filtrlash" value={teacherStatus} onChange={(event) => setTeacherStatus(event.target.value)}><option value="">Barchasi</option><option value="active">Faol</option><option value="inactive">Nofaol</option></select></label>
+                <label className="flex min-w-0 flex-col gap-2"><span className="text-xs font-semibold text-slate-600">Saralash</span><select className={`${inputBase} h-11 cursor-pointer`} aria-label="Jadvalni saralash" value={teacherSort} onChange={(event) => setTeacherSort(event.target.value)}><option value="">Asl tartib</option>{[['name', 'O‘qituvchi'], ['email', 'Email'], ['status', 'Holat']].flatMap(([field, label]) => [<option key={`${field}:asc`} value={`${field}:asc`}>{label} ↑</option>, <option key={`${field}:desc`} value={`${field}:desc`}>{label} ↓</option>])}</select></label>
+              </div>
+              <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t border-slate-200 pt-3">
+                <small className="text-xs text-slate-500"><span className="font-semibold tabular-nums text-slate-700">{visibleTeachers.length}</span> / {visibleTeachersSource.length} ta natija</small>
+                <Button variant="ghost" size="sm" startIcon={<FilterAltOffRoundedIcon sx={{ fontSize: 17 }} />} disabled={!teacherName && !teacherEmail && !teacherStatus && !teacherSort} onClick={() => { setTeacherName(''); setTeacherEmail(''); setTeacherStatus(''); setTeacherSort('') }}>Filtrlarni tozalash</Button>
+              </div>
             </div>
-            <div className="table-filter-footer"><small>{visibleTeachers.length} / {visibleTeachersSource.length} ta natija</small><button type="button" disabled={!teacherName && !teacherEmail && !teacherStatus && !teacherSort} onClick={() => { setTeacherName(''); setTeacherEmail(''); setTeacherStatus(''); setTeacherSort('') }}>Filtrlarni tozalash</button></div>
           </details>
           {firstLoad ? (
             <TableSkeleton groups={filteredGroups.length} />
@@ -586,6 +611,7 @@ export default function AdminScheduleGrid() {
                         </span>
                       </th>
                       {DAYS.flatMap((day) => PERIODS.map((period) => {
+                        const transferred = transferredBySlot.get(`${teacher.id}:${day.value}:${period.number}`) || []
                         const lesson = getLesson(teacher.id, day.value, period.number)
                         const roomLessons = getRoomLessons(day.value, period.number)
                         const roomSummary = roomLessons
@@ -610,22 +636,25 @@ export default function AdminScheduleGrid() {
 
                         return (
                           <td key={`${day.value}-${period.number}`} className={`border-r border-slate-100 p-0.5 ${isToday ? 'bg-brand-50/30' : ''}`}>
-                            <button
+                            {transferred.map(item => <button key={item.id} type="button" onClick={() => setSubstitutionDetails(item)} title={`${item.subject.name} → ${item.teacher.name}`} aria-label={`${item.subject.name}, ${period.number}-para ${item.teacher.name}ga berilgan. Tafsilotlar`} className="mb-1 flex min-h-9 w-full flex-col items-center justify-center rounded-md border border-dashed border-slate-400 bg-slate-100 px-0.5 py-1 text-[8px] font-bold text-slate-600 hover:brightness-95">
+                              <span>→ {item.subject.name.slice(0, 3)}</span><span>Berildi</span>
+                            </button>)}
+                            {(!transferred.length || lesson || busySlot) && <button
                               type="button"
-                              onClick={canClick ? () => setDialog({ teacher, day: day.value, period: period.number, lesson, isPastOrToday }) : undefined}
+                              onClick={canClick ? () => lesson?.substitution?.originalTeacher ? setSubstitutionDetails(lesson) : setDialog({ teacher, day: day.value, period: period.number, lesson, isPastOrToday }) : undefined}
                               disabled={!canClick}
                               title={
                                 busySlot
-                                  ? `${teacher.name} · ${day.label} · ${period.number}-para band vaqt · ${roomOccupancyHint}`
+                                  ? `${teacher.name} · ${day.label} · ${period.number}-para ${busySlot.kind === 'event' ? 'tadbir uchun band' : 'band vaqt'} · ${roomOccupancyHint}`
                                   : lesson
-                                  ? `${lessonGroupNames(lesson)} · ${lesson.subject.name} (${lessonTypeLabel(lesson.type)}) · ${lesson.teacher.name} · Xona: ${lesson.room || 'belgilanmagan'} · ${roomOccupancyHint}${isPastOrToday ? ' (o‘zgartirib bo‘lmaydi)' : ''}`
+                                  ? `${lessonGroupNames(lesson)} · ${lesson.subject.name} (${lessonTypeLabel(lesson.type)}) · ${lesson.teacher.name} · Xona: ${lesson.room || 'belgilanmagan'} · ${roomOccupancyHint}${lesson.substitution?.originalTeacher ? ` · O‘rinbosar: ${lesson.substitution.originalTeacher.name} o‘rniga · Sabab: ${lesson.substitution.reason || '—'}` : ''}${isPastOrToday ? ' (o‘zgartirib bo‘lmaydi)' : ''}`
                                   : isPastOrToday
                                   ? `${day.label} (${formatDayDate(slotDate)}) — bugungi va o‘tgan kunga dars qo‘yib bo‘lmaydi (kamida 1 kun oldin rejalashtiriladi) · ${roomOccupancyHint}`
                                   : `${teacher.name} · ${day.label} · ${period.number}-para dars biriktirish · ${roomOccupancyHint}`
                               }
                               aria-label={
                                 busySlot
-                                  ? `${teacher.name}, ${day.label}, ${period.number}-para band vaqt. ${roomOccupancyHint}`
+                                  ? `${teacher.name}, ${day.label}, ${period.number}-para ${busySlot.kind === 'event' ? 'tadbir uchun band' : 'band vaqt'}. ${roomOccupancyHint}`
                                   : lesson
                                   ? `${lessonGroupNames(lesson)} ${lesson.subject.name}, xona ${lesson.room || 'belgilanmagan'}${belongsToGroupFilter ? ', ko‘rish yoki tahrirlash' : ', o‘qituvchi bu vaqtda band'}. ${roomOccupancyHint}`
                                   : isPastOrToday
@@ -634,16 +663,16 @@ export default function AdminScheduleGrid() {
                               }
                               className={`group/cell grid h-9 w-full place-items-center rounded-md border transition ${
                                 busySlot
-                                  ? 'cursor-not-allowed border-amber-300 bg-amber-100 text-amber-900'
+                                  ? busySlot.kind === 'event' ? 'cursor-not-allowed border-violet-300 bg-violet-100 text-violet-900' : 'cursor-not-allowed border-amber-300 bg-amber-100 text-amber-900'
                                   : lesson
                                   ? belongsToGroupFilter
-                                    ? 'border-transparent hover:brightness-105'
+                                    ? lesson.substitution?.originalTeacher ? 'border-brand-500 bg-brand-100 text-brand-800 ring-2 ring-inset ring-brand-400 hover:brightness-95' : 'border-transparent hover:brightness-105'
                                     : 'cursor-not-allowed border-slate-200 bg-slate-100 text-slate-300'
                                   : isPastOrToday
                                   ? 'cursor-not-allowed border-dashed border-slate-200/80 bg-slate-100/60 text-slate-300'
                                   : 'border-transparent bg-slate-50/60 text-slate-300 hover:border-brand-300 hover:bg-brand-50 hover:text-brand-600'
                               }`}
-                              style={!busySlot && lesson && belongsToGroupFilter ? {
+                              style={!busySlot && lesson && !lesson.substitution?.originalTeacher && belongsToGroupFilter ? {
                                 backgroundColor: tint(lesson.subject.color, '1f'),
                                 color: normalizeColor(lesson.subject.color),
                                 boxShadow: `inset 0 0 0 1px ${tint(lesson.subject.color, '45')}`,
@@ -651,19 +680,19 @@ export default function AdminScheduleGrid() {
                             >
                               {busySlot ? (
                                 <span className="max-w-full truncate px-0.5 text-[8px] font-extrabold uppercase tracking-wide">
-                                  BAND
+                                  {busySlot.kind === 'event' ? 'TADBIR' : 'BAND'}
                                 </span>
                               ) : lesson ? (
                                 <span className="flex max-w-full items-center gap-0.5 truncate px-0.5 text-[8px] font-extrabold uppercase tracking-wide">
                                   <span className="shrink-0 rounded-sm bg-surface/70 px-0.5 leading-3">{lessonTypeShort(lesson.type)}</span>
-                                  <span className="truncate">{lesson.subject.name.slice(0, 3)}</span>
+                                  <span className="truncate">{lesson.subject.name.slice(0, 3)}</span>{lesson.substitution?.originalTeacher && <span className="rounded bg-brand-700 px-0.5 text-[7px] text-white">Z</span>}
                                 </span>
                               ) : isPastOrToday ? (
                                 <span className="text-[10px] text-slate-300 select-none">•</span>
                               ) : (
                                 <AddRoundedIcon sx={{ fontSize: 13 }} className="opacity-0 transition-opacity group-hover/cell:opacity-100" />
                               )}
-                            </button>
+                            </button>}
                           </td>
                         )
                       }))}
@@ -684,11 +713,23 @@ export default function AdminScheduleGrid() {
             />
           </div>
           <p className="border-t border-slate-100 bg-slate-50/60 px-4 py-3 text-xs leading-5 text-slate-500 sm:px-6">
-            Bo‘sh katakni bosing — o‘qituvchi, hafta kuni va para modalda avtomatik tanlanadi. Xona bandligini katak ustiga olib borib yoki bo‘sh katakni bosib, “Xona” maydoni ostidagi ro‘yxatdan ko‘ring. Dars katagi ustiga olib borilganda uning xonasi ham ko‘rinadi. O‘qituvchi va talabalar oldindan bilishi uchun darslar faqat kamida 1 kun oldin (ertangi kundan boshlab) biriktiriladi; bugungi va o‘tgan kunlarga dars qo‘yib bo‘lmaydi. Sariq katak o‘qituvchi band qilgan vaqtni bildiradi. <span className="sm:hidden">Jadvalni yon tomonga suring.</span>
+            <span className="font-semibold text-accent-ink">“→ Berildi” — dars boshqa o‘qituvchiga berilgan (tafsilot uchun bosing). “Z” — o‘rinbosar o‘tadigan dars.</span>{' '}Bo‘sh katakni bosing — o‘qituvchi, hafta kuni va para modalda avtomatik tanlanadi. Xona bandligini katak ustiga olib borib yoki bo‘sh katakni bosib, “Xona” maydoni ostidagi ro‘yxatdan ko‘ring. Dars katagi ustiga olib borilganda uning xonasi ham ko‘rinadi. O‘qituvchi va talabalar oldindan bilishi uchun darslar faqat kamida 1 kun oldin (ertangi kundan boshlab) biriktiriladi; bugungi va o‘tgan kunlarga dars qo‘yib bo‘lmaydi. Sariq katak — band vaqt; binafsha “TADBIR” katagi — o‘qituvchi tadbiri uchun band para. <span className="sm:hidden">Jadvalni yon tomonga suring.</span>
           </p>
         </Card>
       </div>
 
+      {substitutionDetails && <Modal open onClose={() => setSubstitutionDetails(null)} title="Dars boshqa o‘qituvchiga berilgan" size="sm">
+        <div className="space-y-4 p-6 text-sm text-slate-700">
+          <p className="text-lg font-bold text-slate-900">{substitutionDetails.subject.name}</p>
+          <p>{DAYS.find(day => day.value === substitutionDetails.dayOfWeek)?.label} · {substitutionDetails.period}-para · {lessonGroupNames(substitutionDetails)}</p>
+          <dl className="space-y-4 rounded-control border border-slate-200 p-4">
+            <div><dt className="text-xs text-slate-500">Asl o‘qituvchi</dt><dd className="mt-1 font-semibold">{substitutionDetails.substitution?.originalTeacher?.name}</dd></div>
+            <div><dt className="text-xs text-slate-500">Darsni o‘tadigan o‘qituvchi</dt><dd className="mt-1 font-semibold text-accent-ink">{substitutionDetails.teacher.name}</dd></div>
+            <div><dt className="text-xs text-slate-500">Almashtirish sababi</dt><dd className="mt-1 whitespace-pre-wrap break-words">{substitutionDetails.substitution?.reason}</dd></div>
+          </dl>
+          <p className="text-xs leading-5 text-slate-500">Dars o‘rinbosar o‘qituvchi qatorida shu kun va parada joylashgan. Asl o‘qituvchining katagida almashtirish belgisi saqlanadi.</p>
+        </div>
+      </Modal>}
       {dialog && (
         <LessonDialog
           key={`${dialog.teacher.id}-${dialog.day}-${dialog.period}-${dialog.lesson?.id || 'new'}`}

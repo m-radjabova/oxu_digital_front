@@ -84,13 +84,13 @@ export default function Modal({
           <div
             className={
               isDrawer
-                ? 'relative isolate flex shrink-0 items-start justify-between gap-4 overflow-hidden border-b border-brand-100 bg-surface px-4 py-4 sm:px-6 sm:py-5'
-                : 'relative isolate flex shrink-0 items-start justify-between gap-4 overflow-hidden border-b border-brand-100 bg-surface px-4 py-4 sm:px-6 sm:py-5'
+                ? 'relative isolate flex shrink-0 items-start justify-between gap-4 overflow-hidden border-b border-brand-100 bg-surface-muted/60 px-4 py-4 sm:px-6 sm:py-5'
+                : 'relative isolate flex shrink-0 items-start justify-between gap-4 overflow-hidden border-b border-brand-100 bg-surface-muted/60 px-4 py-4 sm:px-6 sm:py-5'
             }
           >
             <div className="flex min-w-0 items-start gap-2.5">
               {icon && (
-                <IconTile className="size-12 bg-brand-100 text-brand-700 shadow-sm [&_svg]:size-6">
+                <IconTile className="size-12 border border-brand-100 bg-brand-50 text-brand-700 [&_svg]:size-6">
                   {icon}
                 </IconTile>
               )}

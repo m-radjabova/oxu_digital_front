@@ -1,3 +1,4 @@
+import { groupLabel } from '../../utils/groups'
 import { useColumnTable } from '../../hooks/useColumnTable'
 import TableFilters from '../../components/ui/TableFilters'
 import MetricCard from '../../components/ui/MetricCard'
@@ -337,7 +338,7 @@ function AccountRow({
   onEdit: () => void
   onToggleStatus: () => void
 }) {
-  const isTeacher = account.role !== 'student'
+  const isTeacher = account.role === 'teacher' || account.role === 'department_head'
   const directionNames = (account.directionIds || [])
     .map((id) => directions.find((direction) => direction.id === id)?.name)
     .filter((name): name is string => Boolean(name))
@@ -366,7 +367,7 @@ function AccountRow({
       <Td>
         <Badge tone={isTeacher ? 'brand' : 'warning'} className="whitespace-nowrap">
           {isTeacher ? <SchoolRoundedIcon sx={{ fontSize: 13 }} /> : <PeopleAltRoundedIcon sx={{ fontSize: 13 }} />}
-          {account.role === 'department_head' ? 'Kafedra mudiri' : isTeacher ? 'O‘qituvchi' : 'Talaba'}
+          {account.role === 'scientific_department' ? 'Ilmiy bo‘lim' : account.role === 'department_head' ? 'Kafedra mudiri' : isTeacher ? 'O‘qituvchi' : 'Talaba'}
         </Badge>
       </Td>
       <Td>
@@ -386,7 +387,7 @@ function AccountRow({
         ) : account.group ? (
           <span className="inline-flex items-center gap-1.5 rounded-lg bg-slate-100 px-2 py-1 text-xs font-semibold text-slate-700">
             <ClassRoundedIcon sx={{ fontSize: 14 }} className="text-slate-400" />
-            {account.group.name}
+            {groupLabel(account.group)}
           </span>
         ) : (
           <span className="text-xs font-medium text-amber-600">Guruhsiz</span>

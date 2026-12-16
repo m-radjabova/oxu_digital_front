@@ -28,11 +28,14 @@ import type { Role } from '../../types'
 
 const TITLES: Record<string, string> = {
   dashboard: 'Dashboard',
+  bonuses: 'Ustamalar',
+  table: 'Ustamalar jadvali',
   calendar: 'Kalendar',
   notifications: 'Bildirishnomalar',
   schedule: 'Dars jadvali',
   limits: 'Kafedra limitlari',
   availability: 'Band vaqtlarim',
+  'academic-positions': 'O‘qituvchi turlari',
   workload: 'Mening yuklamalarim',
   accounts: 'Hisoblar',
   groups: 'Guruhlar',
@@ -53,6 +56,7 @@ const TITLES: Record<string, string> = {
 }
 
 const ROLE_DOTS: Record<Role, string> = {
+  scientific_department: 'bg-indigo-500',
   department_head: 'bg-emerald-500',
   admin: 'bg-brand-500',
   teacher: 'bg-sky-500',
@@ -459,7 +463,7 @@ function MenuLink({
 function TelegramHeaderButton({ role }: { role: Role }) {
   const { status, isInsideTelegram, openPrompt } = useTelegram()
 
-  if (!status || isInsideTelegram) return null
+  if (role === 'admin' || !status || isInsideTelegram) return null
 
   const baseClass = `relative grid size-10 shrink-0 place-items-center rounded-xl border transition-all duration-200 active:scale-95 @max-[400px]/workspace-frame:hidden ${focusRing}`
 

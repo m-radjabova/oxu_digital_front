@@ -1,3 +1,5 @@
+import Modal from "../../components/ui/Modal";
+import SubstitutionWorkload from "../../components/SubstitutionWorkload";
 import { downloadFilename } from "../../utils/downloadFilename";
 import { useColumnTable } from "../../hooks/useColumnTable";
 import TableFilters from "../../components/ui/TableFilters";
@@ -17,6 +19,8 @@ import { subscribeToRealtime } from "../../lib/realtime";
 import { getTodayDateKey } from "../../utils/date";
 import Pagination from "../../components/Pagination";
 import { Skeleton } from "../../components/ui/Skeleton";
+import MetricCard from "../../components/ui/MetricCard";
+import { Table, Th, Td, Tr } from "../../components/ui/Table";
 import Button from "../../components/ui/Button";
 import FilterSelect from "../../components/ui/FilterSelect";
 import PageHeading from "../../components/PageHeading";
@@ -42,7 +46,11 @@ type Workload = {
   teacher: { name: string; email: string; departments: string[] };
   totals: Totals;
   annual: Totals;
+  position: { label: string; hours: number; tariffShare?: number } | null;
+  employmentShare: number | null;
+  quota: { expected: number | null; planned: number; completed: number; remaining: number | null; excess: number | null; toComplete: number | null; status: string };
   rows: Row[];
+  substitutions?: { id: string; subject: string; groups: string[]; date: string; period: number; originalTeacher: string; reason: string; hours: number; completed: boolean }[];
 };
 const typeLabels: Record<Kind, string> = {
   lecture: "Ma’ruza",
@@ -55,9 +63,9 @@ const colors: Record<Kind, string> = {
   lab: "var(--color-chart-accent)",
 };
 const tones: Record<Kind, string> = {
-  lecture: "bg-blue-50 text-blue-700",
-  practice: "bg-teal-50 text-teal-700",
-  lab: "bg-violet-50 text-violet-700",
+  lecture: "bg-brand-50 text-brand-700",
+  practice: "bg-slate-100 text-slate-700",
+  lab: "bg-slate-100 text-slate-700",
 };
 const limit = 10;
 
@@ -81,7 +89,7 @@ function WorkloadSkeleton() {
         {Array.from({ length: 4 }, (_, index) => (
           <div
             key={index}
-            className="flex items-center gap-4 rounded-2xl border border-slate-200/70 bg-surface p-5 shadow-sm"
+            className="flex items-center gap-4 rounded-2xl border border-slate-200/70 bg-surface p-5 shadow-card"
           >
             <Skeleton className="size-12 shrink-0 rounded-2xl" />
             <div className="flex-1 space-y-3">
@@ -93,7 +101,7 @@ function WorkloadSkeleton() {
       </div>
       <div
         aria-hidden="true"
-        className="flex flex-wrap items-center gap-5 rounded-2xl border border-slate-200 bg-surface p-5 shadow-sm"
+        className="flex flex-wrap items-center gap-5 rounded-panel border border-slate-200 bg-surface p-5 shadow-card"
       >
         <Skeleton className="size-12 shrink-0 rounded-full" />
         <div className="min-w-32 space-y-2">
@@ -114,7 +122,7 @@ function WorkloadSkeleton() {
         aria-hidden="true"
         className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_330px]"
       >
-        <div className="overflow-hidden rounded-2xl border border-slate-200 bg-surface p-4 shadow-sm">
+        <div className="overflow-hidden rounded-panel border border-slate-200 bg-surface p-4 shadow-card">
           <div className="mb-4 flex items-center justify-between gap-3">
             <Skeleton className="h-5 w-48" />
             <Skeleton className="h-3 w-16" />
@@ -145,7 +153,7 @@ function WorkloadSkeleton() {
           </div>
         </div>
         <div className="grid gap-4 sm:grid-cols-2 xl:grid-cols-1">
-          <div className="rounded-2xl border border-slate-200 bg-surface p-5 shadow-sm">
+          <div className="rounded-panel border border-slate-200 bg-surface p-5 shadow-card">
             <Skeleton className="h-5 w-36" />
             <div className="mt-6 flex items-center justify-center gap-5">
               <Skeleton className="size-36 shrink-0 rounded-full" />
@@ -156,7 +164,7 @@ function WorkloadSkeleton() {
               </div>
             </div>
           </div>
-          <div className="rounded-2xl border border-slate-200 bg-surface p-5 shadow-sm">
+          <div className="rounded-panel border border-slate-200 bg-surface p-5 shadow-card">
             <Skeleton className="h-4 w-40" />
             <Skeleton className="mt-4 h-8 w-28" />
             <Skeleton className="mt-3 h-3 w-32" />
@@ -168,6 +176,7 @@ function WorkloadSkeleton() {
 }
 
 export default function WorkloadPage() {
+  const [substitutionsOpen, setSubstitutionsOpen] = useState(false);
   const [year, setYear] = useState(todayAcademicYear);
   const [semester, setSemester] = useState(() => {
     const month = Number(getTodayDateKey().slice(5, 7));
@@ -220,6 +229,7 @@ export default function WorkloadPage() {
         if (
           event.type === "lessons:changed" ||
           event.type === "attendance:changed" ||
+          event.type === "employment:changed" ||
           event.type === "reconnected"
         )
           refresh();
@@ -300,73 +310,65 @@ export default function WorkloadPage() {
       label: "Tanlangan davr yuklamasi",
       value: progress.total,
       icon: <LayersRoundedIcon />,
-      tone: "bg-gradient-to-br from-action-primary to-sidebar-end text-white",
-      iconTone: "bg-white/20 text-white",
     },
     {
       label: "Ma’ruza",
       value: progress.lecture,
       icon: <MenuBookRoundedIcon />,
-      tone: "bg-blue-50 text-blue-950",
-      iconTone: "bg-blue-100 text-blue-600",
     },
     {
       label: "Amaliyot",
       value: progress.practice,
       icon: <GroupsRoundedIcon />,
-      tone: "bg-teal-50 text-teal-950",
-      iconTone: "bg-teal-100 text-teal-700",
     },
     {
       label: "Laboratoriya",
       value: progress.lab,
       icon: <ScienceRoundedIcon />,
-      tone: "bg-violet-50 text-violet-950",
-      iconTone: "bg-violet-100 text-violet-700",
     },
   ];
   function table(list: Row[], start: number) {
     return (
-      <table className="w-full min-w-[760px] text-left text-sm">
-        <thead className="bg-[var(--color-sidebar-start)] text-xs text-white">
-          <tr>
-            <th className="px-3 py-3">№</th>
-            <th className="px-3 py-3">Guruh</th>
-            <th className="px-3 py-3">Fan nomi</th>
-            <th className="px-3 py-3">Dars turi</th>
-            <th className="px-3 py-3">Reja <Help text="Tanlangan davrda jadvalga kiritilgan, bekor qilinmagan darslarning akademik soatlari jami." /></th>
-            <th className="px-3 py-3">O‘tilgan <Help text="O‘tilgan deb belgilangan yoki shu sana uchun davomati kiritilgan darslarning akademik soatlari." /></th>
-            <th className="px-3 py-3">Talabalar</th>
-          </tr>
+      <Table caption="Darslar bo‘yicha yuklama" minWidth="min-w-[760px]">
+        <thead className="bg-surface-muted text-xs text-table-heading">
+          <Tr>
+            <Th className="px-3 py-3">№</Th>
+            <Th className="px-3 py-3">Guruh</Th>
+            <Th className="px-3 py-3">Fan nomi</Th>
+            <Th className="px-3 py-3">Dars turi</Th>
+            <Th className="px-3 py-3">Reja <Help text="Tanlangan davrda jadvalga kiritilgan, bekor qilinmagan darslarning akademik soatlari jami." /></Th>
+            <Th className="px-3 py-3">O‘tilgan <Help text="O‘tilgan deb belgilangan yoki shu sana uchun davomati kiritilgan darslarning akademik soatlari." /></Th>
+            <Th className="px-3 py-3">Talabalar</Th>
+          </Tr>
         </thead>
         <tbody>
           {list.map((row, index) => (
-            <tr
+            <Tr
               className="border-b border-slate-100 even:bg-slate-50/70"
               key={`${row.subjectId}-${row.type}-${row.groupIds.join("-")}`}
             >
-              <td className="px-3 py-3 text-slate-500">{start + index + 1}</td>
-              <td className="px-3 py-3 font-semibold text-slate-700">
+              <Td className="px-3 py-3 text-slate-500">{start + index + 1}</Td>
+              <Td className="px-3 py-3 font-semibold text-slate-700">
                 {row.groups.join(", ")}
-              </td>
-              <td className="px-3 py-3 font-medium text-slate-800">
+              </Td>
+              <Td className="px-3 py-3 font-medium text-slate-800">
                 {row.subject}
                 <small className="block text-slate-400">{row.code}</small>
-              </td>
-              <td className="px-3 py-3">
+              </Td>
+              <Td className="px-3 py-3">
                 <span
-                  className={`rounded-md px-2 py-1 text-xs font-bold ${tones[row.type]}`}
+                  className={`rounded-md px-2 py-1 text-xs font-semibold ${tones[row.type]}`}
                 >
                   {typeLabels[row.type]}
                 </span>
-              </td>
-              <td className="px-3 py-3 font-semibold">{row.hours} soat</td>
-              <td className="px-3 py-3">{row.completed} soat</td>
-              <td className="px-3 py-3">{row.students}</td>
-            </tr>
+              </Td>
+              <Td className="px-3 py-3 font-semibold">{row.hours} soat</Td>
+              <Td className="px-3 py-3">{row.completed} soat</Td>
+              <Td className="px-3 py-3">{row.students}</Td>
+            </Tr>
           ))}
         </tbody>
-      </table>
+      </Table>
     );
   }
   return (
@@ -379,38 +381,33 @@ export default function WorkloadPage() {
           "@media print { body * { visibility: hidden !important; } #teacher-workload, #teacher-workload * { visibility: visible !important; } #teacher-workload { position: absolute; inset: 0; width: 100%; max-width: none; padding: 0; } .workload-no-print { display: none !important; } .workload-print { display: block !important; } }"
         }
       </style>
+      <Modal open={substitutionsOpen} onClose={() => setSubstitutionsOpen(false)} title="O‘rinbosarlik darslari" description="Tanlangan davrdagi darslar" size="md" scrollable><div className="p-4 sm:p-5"><SubstitutionWorkload items={data?.substitutions || []} /></div></Modal>
       <PageHeading
         eyebrow="O‘qituvchi kabineti"
         title="O‘qituvchi yuklamasi"
         description="Semestr va yillik dars yuklamalari tahlili."
         icon={<SchoolRoundedIcon />}
+        action={<Button variant="secondary" onClick={() => setSubstitutionsOpen(true)}>O‘rinbosarlik darslari {data?.substitutions?.length ? `(${data.substitutions.length})` : ""}</Button>}
       />
-      <div className="workload-no-print grid gap-3 md:grid-cols-2 xl:grid-cols-[170px_190px_minmax(200px,1fr)_auto_auto]">
+
+      <div className="workload-no-print grid gap-3 md:grid-cols-2 xl:grid-cols-[minmax(280px,340px)_minmax(200px,1fr)_auto_auto]">
         <FilterSelect
-          aria-label="O‘quv yili"
-          value={year}
+          aria-label="O‘quv yili va semestr"
+          value={`${year}:${semester}`}
           onChange={(e) => {
-            setYear(Number(e.target.value));
+            const [selectedYear, selectedSemester] = e.target.value.split(':');
+            setYear(Number(selectedYear));
+            setSemester(selectedSemester);
             setPage(1);
           }}
         >
           {years.map((y) => (
-            <option value={y} key={y}>
-              {y}–{y + 1} o‘quv yili
-            </option>
+            <optgroup key={y} label={`${y}–${y + 1} o‘quv yili`}>
+              <option value={`${y}:fall`}>{y}–{y + 1} · Kuzgi semestr</option>
+              <option value={`${y}:spring`}>{y}–{y + 1} · Bahorgi semestr</option>
+              <option value={`${y}:all`}>{y}–{y + 1} · Butun o‘quv yili</option>
+            </optgroup>
           ))}
-        </FilterSelect>
-        <FilterSelect
-          aria-label="Semestr"
-          value={semester}
-          onChange={(e) => {
-            setSemester(e.target.value);
-            setPage(1);
-          }}
-        >
-          <option value="fall">Kuzgi semestr</option>
-          <option value="spring">Bahorgi semestr</option>
-          <option value="all">Butun o‘quv yili</option>
         </FilterSelect>
         <div className="relative">
           <SearchRoundedIcon
@@ -466,37 +463,40 @@ export default function WorkloadPage() {
           className="rounded-2xl bg-rose-50 p-5 text-sm text-rose-700"
         >
           {result.error}{" "}
-          <button onClick={refresh} className="font-bold underline">
+          <button onClick={refresh} className="font-semibold underline">
             Qayta urinish
           </button>
         </div>
       ) : (
         data && (
           <>
-            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
-              {stats.map((item) => (
-                <div
-                  key={item.label}
-                  className={`flex items-center gap-4 rounded-2xl p-5 shadow-sm ${item.tone}`}
-                >
-                  <span
-                    className={`grid size-12 shrink-0 place-items-center rounded-2xl ${item.iconTone}`}
-                  >
-                    {item.icon}
-                  </span>
-                  <div>
-                    <p className="text-sm font-semibold opacity-80">
-                      {item.label}
-                    </p>
-                    <p className="mt-1 text-2xl font-extrabold">
-                      {item.value} <span className="text-base">soat</span>
-                    </p>
-                  </div>
+            <section className="min-w-0 overflow-hidden rounded-panel border border-slate-200 bg-surface shadow-card" aria-label="Yillik me’yor nazorati">
+              <div className="flex flex-wrap items-baseline justify-between gap-2 border-b border-slate-200 px-4 py-4 sm:px-5"><div><h2 className="text-base font-semibold text-slate-900">Yillik me’yor nazorati</h2><p className="mt-1 text-xs text-slate-500">Butun o‘quv yili bo‘yicha · semestr filtri ta’sir qilmaydi</p></div><span className="text-xs text-slate-500">{year}–{year + 1} o‘quv yili</span></div>
+              {data.quota.expected === null ? <p className="px-4 py-4 text-sm leading-6 text-amber-800 sm:px-5">Lavozim yoki ish hissasi belgilanmagan. Administratorga murojaat qiling.</p> : <>
+                <dl className="grid grid-cols-1 gap-3 px-4 py-4 sm:grid-cols-3 sm:px-5">{[
+                  ['Yillik me’yor', data.quota.expected], ['Jadvalga kiritilgan', data.quota.planned], ['O‘tilgan', data.quota.completed],
+                ].map(([label, value]) => <div key={label} className="min-w-0 rounded-control border border-slate-100 bg-surface-muted/50 p-4"><dt className="text-xs leading-5 text-slate-500">{label}</dt><dd className="mt-1 break-words text-xl font-semibold text-slate-900 tabular-nums">{value} <span className="text-xs font-normal text-slate-500">soat</span></dd></div>)}</dl>
+                {data.quota.expected > 0 && <div className="grid gap-5 border-t border-slate-100 px-4 py-4 sm:grid-cols-2 sm:px-5">
+                  {[{ id: 'annual-plan-progress', label: 'Yillik rejani to‘ldirish', value: data.quota.planned, remaining: data.quota.remaining, note: 'Rejalashtirilmagan' }, { id: 'annual-completed-progress', label: 'Darslarni o‘tish', value: data.quota.completed, remaining: data.quota.toComplete, note: 'O‘tish uchun qolgan' }].map(item => <div key={item.id}>
+                    <div className="mb-2 flex items-center justify-between gap-2 text-xs"><label htmlFor={item.id} className="font-medium text-slate-700">{item.label}</label><span className="tabular-nums text-slate-500">{item.value} / {data.quota.expected} soat</span></div>
+                    <progress id={item.id} max={data.quota.expected ?? 0} value={Math.min(item.value, data.quota.expected ?? 0)} className="block h-2 w-full overflow-hidden rounded-full bg-surface-muted accent-action-primary [&::-webkit-progress-bar]:bg-surface-muted [&::-webkit-progress-value]:rounded-full [&::-webkit-progress-value]:bg-action-primary [&::-moz-progress-bar]:bg-action-primary" />
+                    <p className="mt-2 text-xs text-slate-500">{item.note}: <strong className="font-semibold text-slate-700">{item.remaining} soat</strong></p>
+                  </div>)}
+                </div>}
+                <div className="border-t border-slate-200 bg-surface-muted px-4 py-3 sm:px-5">
+                  <p className={`border-l-2 pl-3 text-sm font-medium leading-6 ${data.quota.status === 'exact' ? 'border-emerald-500 text-emerald-700' : data.quota.status === 'over' ? 'border-rose-500 text-rose-700' : 'border-amber-500 text-amber-800'}`}>
+                    {data.quota.status === 'exact' ? 'Yillik reja me’yorga to‘liq mos.' : data.quota.status === 'over' ? `Me’yordan ${data.quota.excess} soat ortiq. Jadvalni tuzating.` : `Yillik reja hali to‘liq emas: ${data.quota.remaining} soat yetishmaydi.`}
+                  </p>
+                  <p className="mt-2 text-xs leading-5 text-slate-500">{data.position?.label}: {data.position?.hours} soat × {data.employmentShare} hissa ÷ {data.position?.tariffShare ?? 1} tarif hissasi = {data.quota.expected} soat. Me’yor butun o‘quv yili uchun; filtrlar uni o‘zgartirmaydi.</p>
                 </div>
-              ))}
+              </>}
+            </section>
+
+            <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
+              {stats.map((item, index) => <MetricCard key={item.label} icon={item.icon} label={item.label} value={<>{item.value} <span className="text-xs font-normal text-slate-500">soat</span></>} tone={index === 0 ? 'brand' : 'slate'} />)}
             </div>
-            <div className="flex flex-wrap items-center gap-5 rounded-2xl border border-slate-200 bg-surface p-5 shadow-sm">
-              <span className="grid size-12 place-items-center rounded-full bg-blue-100 font-bold text-blue-700">
+            <div className="flex flex-wrap items-center gap-5 rounded-panel border border-slate-200 bg-surface p-5 shadow-card">
+              <span className="grid size-12 place-items-center rounded-full bg-blue-100 font-semibold text-blue-700">
                 {data.teacher.name
                   .split(" ")
                   .map((part) => part[0])
@@ -505,7 +505,7 @@ export default function WorkloadPage() {
               </span>
               <div>
                 <p className="text-xs text-slate-500">F.I.O.</p>
-                <p className="mt-1 font-bold text-slate-900">
+                <p className="mt-1 font-semibold text-slate-900">
                   {data.teacher.name}
                 </p>
               </div>
@@ -526,9 +526,9 @@ export default function WorkloadPage() {
               </div>
             </div>
             <div className="grid items-start gap-4 xl:grid-cols-[minmax(0,1fr)_330px]">
-              <div className="overflow-hidden rounded-2xl border border-slate-200 bg-surface p-4 shadow-sm">
+              <div className="overflow-hidden rounded-panel border border-slate-200 bg-surface p-4 shadow-card">
                 <div className="mb-3 flex items-center justify-between">
-                  <h2 className="font-bold text-slate-900">
+                  <h2 className="font-semibold text-slate-900">
                     Darslar bo‘yicha yuklama
                   </h2>
                   <span className="text-xs text-slate-500">
@@ -563,15 +563,15 @@ export default function WorkloadPage() {
                 )}
               </div>
               <div className="space-y-4">
-                <section className="rounded-2xl border border-slate-200 bg-surface p-5 shadow-sm">
-                  <h2 className="font-bold text-slate-900">Yuklama tarkibi</h2>
+                <section className="rounded-panel border border-slate-200 bg-surface p-5 shadow-card">
+                  <h2 className="font-semibold text-slate-900">Yuklama tarkibi</h2>
                   <div className="mt-5 flex flex-wrap items-center justify-center gap-5">
                     <DonutChart
                       title="Yuklama tarkibi"
                       size={144}
                       stroke={24}
                       label={
-                        <div className="text-xl font-extrabold">
+                        <div className="text-xl font-semibold">
                           {progress.total}
                           <small className="block text-xs">soat</small>
                         </div>
@@ -602,14 +602,14 @@ export default function WorkloadPage() {
                     </div>
                   </div>
                 </section>
-                <section className="rounded-2xl border border-teal-100 bg-gradient-to-br from-teal-50 to-cyan-50 p-5">
-                  <h2 className="text-sm font-bold text-teal-800">
+                <section className="rounded-panel border border-slate-200 bg-surface p-5 shadow-card">
+                  <h2 className="text-sm font-semibold text-slate-700">
                     Yillik umumiy yuklama
                   </h2>
-                  <p className="mt-3 text-3xl font-extrabold text-slate-900">
+                  <p className="mt-3 text-3xl font-semibold text-slate-900">
                     {data.annual.total} <span className="text-lg">soat</span>
                   </p>
-                  <p className="mt-2 text-xs text-teal-700">
+                  <p className="mt-2 text-xs text-slate-500">
                     {year}–{year + 1} o‘quv yili
                   </p>
                 </section>

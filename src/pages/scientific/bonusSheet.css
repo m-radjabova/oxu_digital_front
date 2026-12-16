@@ -1,0 +1,53 @@
+/* A bounded sheet keeps both scrolling axes in one place for frozen panes. */
+.bonus-sheet [role='region'] {
+  max-height: 72vh;
+  overflow: auto;
+  scrollbar-gutter: stable;
+  scrollbar-color: var(--color-slate-400) var(--color-surface-muted);
+}
+.bonus-sheet table {
+  table-layout: fixed;
+  width: max(100%, 3600px);
+}
+.bonus-sheet th,
+.bonus-sheet td {
+  border-right: 1px solid var(--color-slate-200);
+  border-bottom: 1px solid var(--color-slate-200);
+  padding: 8px 10px;
+  overflow-wrap: anywhere;
+}
+.bonus-sheet thead th {
+  white-space: normal;
+  background: var(--color-surface-muted);
+}
+.bonus-sheet thead tr:first-child th { border-bottom-width: 2px; }
+.bonus-sheet tbody tr:nth-child(even) { background: var(--color-surface-muted); }
+.bonus-sheet tbody tr:hover,
+.bonus-sheet tbody tr:focus-within { background: var(--color-brand-50); }
+.bonus-sheet .sheet-number,
+.bonus-sheet .sheet-teacher {
+  position: sticky;
+  z-index: 2;
+  background: var(--color-surface);
+}
+.bonus-sheet .sheet-number { left: 0; width: 48px; min-width: 48px; max-width: 48px; }
+.bonus-sheet .sheet-teacher {
+  left: 48px;
+  width: 280px;
+  min-width: 280px;
+  max-width: 280px;
+  border-right: 2px solid var(--color-brand-300);
+  box-shadow: 4px 0 6px -4px rgb(15 23 42 / 25%);
+}
+.bonus-sheet tbody tr:nth-child(even) .sheet-number,
+.bonus-sheet tbody tr:nth-child(even) .sheet-teacher { background: var(--color-surface-muted); }
+.bonus-sheet tbody tr:hover .sheet-number,
+.bonus-sheet tbody tr:hover .sheet-teacher,
+.bonus-sheet tbody tr:focus-within .sheet-number,
+.bonus-sheet tbody tr:focus-within .sheet-teacher { background: var(--color-brand-50); }
+.bonus-sheet thead .sheet-number,
+.bonus-sheet thead .sheet-teacher { z-index: 3; background: var(--color-surface-muted); }
+.bonus-sheet tfoot { z-index: 4; }
+.bonus-sheet tfoot .sheet-number,
+.bonus-sheet tfoot .sheet-teacher { background: var(--color-surface-muted); }
+.bonus-sheet td:focus-within { outline: 2px solid var(--color-action-primary); outline-offset: -2px; }

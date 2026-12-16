@@ -1,3 +1,4 @@
+import { groupLabel } from '../../utils/groups'
 import { MiniBar } from '../../components/charts/Charts'
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
@@ -87,7 +88,7 @@ export default function StudentOverviewPage() {
         subtitle={subtitle}
         badge={
           <span className="rounded-control bg-accent-soft px-3 py-1 text-accent-ink text-[11px] font-semibold">
-            {user.group?.name ? `${user.group.name} guruhi` : 'Talaba'}
+            {user.group?.name ? `${groupLabel(user.group)} guruhi` : 'Talaba'}
           </span>
         }
         actions={
@@ -138,7 +139,7 @@ export default function StudentOverviewPage() {
             <SectionHeader
               icon={<TodayRoundedIcon sx={{ fontSize: 20 }} />}
               title="Bugungi darslar"
-              description={user.group?.name ? `${user.group.name} guruhi jadvali` : undefined}
+              description={user.group?.name ? `${groupLabel(user.group)} guruhi jadvali` : undefined}
               action={<Link to="/student/schedule" className={buttonClass({ variant: 'ghost', size: 'sm' })}>Barchasi <ArrowForwardRoundedIcon sx={{ fontSize: 16 }} /></Link>}
             />
             <div className="mt-5">

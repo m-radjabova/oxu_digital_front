@@ -1,3 +1,4 @@
+import { groupLabel } from '../utils/groups'
 import { useEffect, useMemo, useState, type CSSProperties, type ReactNode } from 'react'
 import { Link } from 'react-router-dom'
 import ChevronLeftRoundedIcon from '@mui/icons-material/ChevronLeftRounded'
@@ -150,7 +151,7 @@ export default function PersonalScheduleWeek({ role }: { role: ScheduleRole }) {
 
   const statLine = [
     `${totalLessons} ta dars`,
-    role === 'teacher' ? `${groupCount} ta guruh` : user.group?.name || 'Guruh',
+    role === 'teacher' ? `${groupCount} ta guruh` : user.group ? groupLabel(user.group) : 'Guruh',
     timeRange,
   ]
 
@@ -162,7 +163,7 @@ export default function PersonalScheduleWeek({ role }: { role: ScheduleRole }) {
         description={
           role === 'teacher'
             ? 'Haftalik darslaringiz. Bugungi darslar uchun davomatni shu yerdan olasiz.'
-            : `${user.group?.name || 'Guruh'} guruhining haftalik dars jadvali.`
+            : `${user.group ? groupLabel(user.group) : 'Guruh'} guruhining haftalik dars jadvali.`
         }
         icon={role === 'teacher' ? <EventNoteRoundedIcon /> : <CalendarTodayRoundedIcon />}
         action={

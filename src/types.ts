@@ -1,4 +1,4 @@
-export type Role = 'admin' | 'teacher' | 'student' | 'department_head'
+export type Role = 'admin' | 'teacher' | 'student' | 'department_head' | 'scientific_department'
 
 export interface Group {
   id: string
@@ -102,7 +102,10 @@ export interface LessonRoom {
   building: Pick<Building, 'id' | 'name'>
 }
 
+export type AcademicPosition = string
+
 export interface User {
+  academicPosition?: AcademicPosition | null
   employmentShare?: number | null
   id: string
   name: string
@@ -118,6 +121,7 @@ export interface User {
 export type LessonType = 'lecture' | 'practice' | 'lab'
 
 export interface Lesson {
+  substitution?: { originalTeacher?: Pick<User, 'id' | 'name' | 'email'> | null; reason?: string; assignedAt?: string }
   id: string
   groups: Pick<Group, 'id' | 'name'>[]
   type: LessonType
@@ -134,6 +138,7 @@ export interface Lesson {
 }
 
 export interface TeacherAvailability {
+  kind?: 'event'
   id: string
   teacher: Pick<User, 'id' | 'name' | 'email'>
   dayOfWeek: number
@@ -149,6 +154,7 @@ export interface AttendanceRecordStatus {
 
 export interface AttendanceDetails {
   lesson: Pick<Lesson, 'id' | 'dayOfWeek' | 'period' | 'room' | 'type'> & {
+    isSubstitution?: boolean
     groups: Pick<Group, 'id' | 'name'>[]
     subject: Pick<Subject, 'id' | 'name'>
   }

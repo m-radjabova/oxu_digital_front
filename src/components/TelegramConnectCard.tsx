@@ -10,10 +10,11 @@ import Badge from './ui/Badge'
 import Button, { Spinner } from './ui/Button'
 import Card, { SectionHeader } from './ui/Card'
 import ConfirmDialog from './ui/ConfirmDialog'
+import { api } from '../lib/api'
 
 export default function TelegramConnectCard() {
   const { user } = useAuth()
-  const { status, isLoading, error, linkUrl, isMutating, openPrompt, unlink } = useTelegram()
+  const { status, isLoading, error, linkUrl, isMutating, openPrompt, unlink, refresh } = useTelegram()
   const [confirmUnlink, setConfirmUnlink] = useState(false)
 
   return (
@@ -74,6 +75,32 @@ export default function TelegramConnectCard() {
               </a>
             )}
           </div>
+        )}
+        {status?.linked && status.preferences && (
+          <section aria-label="Telegram xabarnoma sozlamalari" className="mt-4 grid gap-2 rounded-2xl border border-slate-200 bg-surface p-3 sm:grid-cols-3">
+            {([
+              ['lessonImmediate', 'Jadval o‘zgarishi', 'Darhol'],
+              ['salaryDaily', 'Ustama va maosh', 'Kunlik jamlanma'],
+              ['researchDaily', 'Ilmiy hisobotlar', 'Kunlik jamlanma'],
+            ] as const).map(([key, title, hint]) => (
+              <label key={key} className="flex min-h-16 cursor-pointer items-center justify-between gap-3 rounded-xl border border-slate-100 px-3 py-2.5 hover:bg-slate-50">
+                <span className="min-w-0">
+                  <span className="block text-xs font-bold text-slate-800">{title}</span>
+                  <span className="mt-1 block text-[11px] text-slate-500">{hint}</span>
+                </span>
+                <input
+                  type="checkbox"
+                  className="size-5 accent-brand-600"
+                  checked={status.preferences?.[key] !== false}
+                  disabled={isMutating}
+                  onChange={async (event) => {
+                    await api('/telegram/preferences', { method: 'PATCH', body: JSON.stringify({ preferences: { [key]: event.target.checked } }) })
+                    await refresh()
+                  }}
+                />
+              </label>
+            ))}
+          </section>
         )}
         {(user?.role === 'teacher' || user?.role === 'department_head') && status && !isLoading && !error && (
           <div className={`mt-4 flex items-start gap-3 rounded-2xl border p-4 ${

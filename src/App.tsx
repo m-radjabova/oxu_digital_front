@@ -9,11 +9,16 @@ import PageLoader from './components/PageLoader'
 import useToast from './hooks/useToast'
 import { API_ERROR_EVENT, type ApiErrorNotification } from './lib/api'
 
+const ScientificMentorshipPage = lazy(() => import('./pages/scientific/MentorshipPage'))
+const ScientificOverviewPage = lazy(() => import('./pages/scientific/OverviewPage'))
+const ScientificBonusesPage = lazy(() => import('./pages/scientific/BonusesPage'))
 const StudentResourcesPage = lazy(() => import('./pages/student/ResourcesPage'))
 const NbPage = lazy(() => import('./pages/NbPage'))
 const NotificationsPage = lazy(() => import('./pages/NotificationsPage'))
 const MentorshipAdminPage = lazy(() => import('./pages/admin/MentorshipAdminPage'))
 const MentorshipPage = lazy(() => import('./pages/teacher/MentorshipPage'))
+const SocialSubmissionsPage = lazy(() => import('./pages/SocialSubmissionsPage'))
+const SalaryPage = lazy(() => import('./pages/teacher/SalaryPage'))
 const OpenLessonsPage = lazy(() => import('./pages/OpenLessonsPage'))
 const LoginPage = lazy(() => import('./pages/auth/LoginPage'))
 const ResetPasswordPage = lazy(() => import('./pages/auth/ResetPasswordPage'))
@@ -23,6 +28,7 @@ const AdminDashboardPage = lazy(() => import('./pages/admin/DashboardPage'))
 const AccountsPage = lazy(() => import('./pages/admin/AccountsPage'))
 const GroupsPage = lazy(() => import('./pages/admin/GroupsPage'))
 const SubjectsPage = lazy(() => import('./pages/admin/SubjectsPage'))
+const AcademicPositionsPage = lazy(() => import('./pages/admin/AcademicPositionsPage'))
 const AcademicLoadPage = lazy(() => import('./pages/admin/AcademicLoadPage'))
 const StructurePage = lazy(() => import('./pages/admin/StructurePage'))
 const BuildingsPage = lazy(() => import('./pages/admin/BuildingsPage'))
@@ -88,14 +94,13 @@ export default function App() {
                 <Route path="calendar" element={<CalendarPage />} />
                 <Route path="schedule" element={<Navigate to="groups" replace />} />
                 <Route path="schedule/:view" element={<AdminDashboardPage />} />
-                <Route path="research" element={<ResearchReviewPage />} />
                 <Route path="nb" element={<NbPage />} />
-                <Route path="open-lessons" element={<OpenLessonsPage admin />} />
                 <Route path="accounts" element={<AccountsPage />} />
                 <Route path="groups" element={<GroupsPage />} />
                 <Route path="mentorship" element={<MentorshipAdminPage />} />
                 <Route path="subjects" element={<SubjectsPage />} />
                 <Route path="academic-load" element={<AcademicLoadPage />} />
+                <Route path="academic-positions" element={<AcademicPositionsPage />} />
                 <Route path="structure" element={<StructurePage />} />
                 <Route path="buildings" element={<BuildingsPage />} />
                 <Route path="rooms" element={<Navigate to="/admin/buildings" replace />} />
@@ -103,15 +108,19 @@ export default function App() {
                 <Route path="profile" element={<ProfilePage />} />
               </Route>
             </Route>
+            <Route path="/scientific_department" element={<ProtectedRoute roles={['scientific_department']} />}><Route element={<AppLayout />}><Route index element={<Navigate to="dashboard" replace />} /><Route path="dashboard" element={<ScientificOverviewPage />} /><Route path="bonuses" element={<ScientificBonusesPage view="dashboard" />} /><Route path="bonuses/table" element={<ScientificBonusesPage view="table" />} /><Route path="research" element={<ResearchReviewPage />} /><Route path="open-lessons" element={<OpenLessonsPage admin />} /><Route path="social-submissions" element={<SocialSubmissionsPage review />} /><Route path="mentorship" element={<ScientificMentorshipPage />} /><Route path="mentorship/assignments" element={<MentorshipAdminPage />} /><Route path="profile" element={<ProfilePage />} /><Route path="notifications" element={<NotificationsPage />} /></Route></Route>
             <Route path="/department_head" element={<ProtectedRoute roles={['department_head']} />}>
               <Route element={<AppLayout />}>
                 <Route index element={<Navigate to="dashboard" replace />} />
                 <Route path="dashboard" element={<DepartmentDashboard />} />
                 <Route path="limits" element={<DepartmentLimitsPage />} />
+                <Route path="salary" element={<SalaryPage />} />
+                <Route path="penalties" element={<SalaryPage view="penalties" />} />
                 <Route path="nb" element={<NbPage />} />
                 <Route path="staff" element={<DepartmentStaffPage />} />
                 <Route path="calendar" element={<CalendarPage />} />
                 <Route path="open-lessons" element={<OpenLessonsPage />} />
+                <Route path="social-submissions" element={<SocialSubmissionsPage />} />
                 <Route path="mentorship" element={<MentorshipPage />} />
                 <Route path="my-teaching" element={<Navigate to="/teacher/dashboard" replace />} />
                 <Route path="schedule" element={<Navigate to="/teacher/schedule" replace />} />
@@ -134,7 +143,10 @@ export default function App() {
                 <Route path="availability" element={<AvailabilityPage />} />
                 <Route path="nb" element={<NbPage />} />
                 <Route path="open-lessons" element={<OpenLessonsPage />} />
+                <Route path="social-submissions" element={<SocialSubmissionsPage />} />
                 <Route path="workload" element={<TeacherWorkloadPage />} />
+                <Route path="salary" element={<SalaryPage />} />
+                <Route path="penalties" element={<SalaryPage view="penalties" />} />
                 <Route path="mentorship" element={<MentorshipPage />} />
                 <Route path="research-documents" element={<ResearchDocumentsPage />} />
                 <Route path="research-rating" element={<ResearchRatingPage />} />

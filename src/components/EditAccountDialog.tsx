@@ -1,3 +1,7 @@
+import EmploymentPreview from './EmploymentPreview'
+import useAcademicPositions from '../hooks/useAcademicPositions'
+import type { AcademicPosition } from '../types'
+import { groupLabel } from '../utils/groups'
 import LockRoundedIcon from '@mui/icons-material/LockRounded'
 import MenuBookRoundedIcon from '@mui/icons-material/MenuBookRounded'
 import GroupsRoundedIcon from '@mui/icons-material/GroupsRounded'
@@ -22,10 +26,11 @@ interface AccountValues {
   name: string
   email: string
   password: string
-  role: 'teacher' | 'student' | 'department_head'
+  role: 'teacher' | 'student' | 'department_head' | 'scientific_department'
   groupId: string
   managedDepartmentId: string
   directionIds: string[]
+  academicPosition: AcademicPosition | ''
   employmentShare: string
 }
 
@@ -48,6 +53,7 @@ export default function EditAccountDialog({
   onClose: () => void
   onSave: (values: UserUpdateInput) => void | Promise<void>
 }) {
+  const { items: academicPositions, loading: positionsLoading, error: positionsError, refresh: refreshPositions } = useAcademicPositions()
   const [showPassword, setShowPassword] = useState(false)
   const [subjectIds, setSubjectIds] = useState<string[]>(account.subjectIds || [])
   const [directionIds, setDirectionIds] = useState<string[]>(account.directionIds || [])
@@ -63,14 +69,17 @@ export default function EditAccountDialog({
       name: account.name,
       email: account.email,
       password: '',
-      role: account.role === 'department_head' ? 'department_head' : account.role === 'student' ? 'student' : 'teacher',
+      role: account.role === 'scientific_department' ? 'scientific_department' : account.role === 'department_head' ? 'department_head' : account.role === 'student' ? 'student' : 'teacher',
       managedDepartmentId: account.managedDepartmentId || '',
       groupId: account.group?.id || '',
+      academicPosition: account.academicPosition || '',
       employmentShare: account.employmentShare == null ? '' : String(account.employmentShare),
     },
   })
 
   const role = useWatch({ control, name: 'role' }) || 'teacher'
+  const positionValue = useWatch({ control, name: 'academicPosition' }) || ''
+  const shareValue = useWatch({ control, name: 'employmentShare' }) || ''
   const pending = busy || isSubmitting
   const roleChanged = role !== account.role
 
@@ -94,7 +103,8 @@ export default function EditAccountDialog({
       name: values.name,
       email: values.email,
       role: values.role,
-      employmentShare: values.role === 'student' || !values.employmentShare.trim() ? null : Number(values.employmentShare),
+      academicPosition: !['teacher', 'department_head'].includes(values.role) ? null : values.academicPosition || null,
+      employmentShare: !['teacher', 'department_head'].includes(values.role) || !values.employmentShare.trim() ? null : Number(values.employmentShare),
       managedDepartmentId: values.role === 'department_head' ? values.managedDepartmentId : undefined,
       groupId: values.role === 'student' ? values.groupId : undefined,
       password: values.password ? values.password : undefined,
@@ -179,7 +189,7 @@ export default function EditAccountDialog({
 
           <div>
             <span className="block text-[13px] font-semibold text-slate-700">Foydalanuvchi turi</span>
-            <div className="mt-2 grid grid-cols-1 gap-1 rounded-xl bg-slate-100 sm:grid-cols-3 p-1" role="group" aria-label="Foydalanuvchi turi">
+            <div className="mt-2 grid grid-cols-1 gap-1 rounded-xl bg-slate-100 sm:grid-cols-2 p-1" role="group" aria-label="Foydalanuvchi turi">
               <button
                 type="button"
                 aria-pressed={role === 'teacher'}
@@ -192,6 +202,7 @@ export default function EditAccountDialog({
                 <SchoolRoundedIcon sx={{ fontSize: 17 }} />
                 O‘qituvchi
               </button>
+              <button type="button" aria-pressed={role === 'scientific_department'} disabled={pending} className="rounded-lg px-2 text-sm font-semibold" onClick={() => setValue('role', 'scientific_department')}>Ilmiy bo‘lim</button>
               <button type="button" aria-pressed={role === 'department_head'} disabled={pending} className={`rounded-lg px-2 text-sm font-semibold ${role === 'department_head' ? 'bg-surface text-emerald-700 shadow-sm' : 'text-slate-500'}`} onClick={() => setValue('role', 'department_head')}>Kafedra mudiri</button>
               <button
                 type="button"
@@ -257,9 +268,12 @@ export default function EditAccountDialog({
             </FormField>
           )}
 
-          {role !== 'student' && <FormField label="Shtat hissasi" htmlFor="employment-share" error={errors.employmentShare?.message} hint="Ixtiyoriy. Masalan: 1 — to‘liq shtat, 0.5 — yarim shtat. Qiymat xodim hisobiga tegishli.">
-            <input id="employment-share" className={inputClass} type="number" min="0" step="any" inputMode="decimal" placeholder="Masalan, 1 yoki 0.5" {...register('employmentShare', { validate: value => !value || (Number.isFinite(Number(value)) && Number(value) >= 0) || 'Manfiy bo‘lmagan son kiriting.' })} />
+          {(role === 'teacher' || role === 'department_head') && <FormField label="O‘qituvchi lavozimi" error={errors.academicPosition?.message}><select disabled={positionsLoading || !!positionsError} className={selectClass} {...register('academicPosition')}><option value="">Lavozimni tanlang</option>{academicPositions.map(position => <option key={position.value} value={position.value}>{position.label}</option>)}</select></FormField>}
+          {(role === 'teacher' || role === 'department_head') && <FormField label="Ish hissasi" htmlFor="employment-share" error={errors.employmentShare?.message} hint="Ixtiyoriy. Masalan: 0.25 — chorak (25%), 0.5 — yarim (50%), 0.75 — to‘rtdan uch (75%), 1 — to‘liq hissa (100%). Kasrni nuqta bilan kiriting. Qiymat xodim hisobiga tegishli.">
+            <input id="employment-share" className={inputClass} type="number" min="0" step="any" inputMode="decimal" placeholder="Masalan, 0.25 yoki 0.75" {...register('employmentShare', { validate: value => !value || (Number.isFinite(Number(value)) && Number(value) >= 0) || 'Manfiy bo‘lmagan son kiriting.' })} />
           </FormField>}
+
+          {(role === 'teacher' || role === 'department_head') && <><EmploymentPreview position={positionValue} share={shareValue} positions={academicPositions} />{positionsError && <p role="alert" className="text-sm text-rose-700">{positionsError} <button type="button" onClick={refreshPositions} className="underline">Qayta urinish</button></p>}</>}
 
           {role === 'department_head' && <FormField label="Boshqariladigan kafedra" required error={errors.managedDepartmentId?.message}><select className={selectClass} {...register('managedDepartmentId')}><option value="">Kafedrani tanlang</option>{departments.filter((d) => d.isActive).map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select></FormField>}
 
@@ -282,7 +296,7 @@ export default function EditAccountDialog({
                   const isInactive = group.isActive === false
                   return (
                     <option value={group.id} key={group.id} disabled={isInactive && !isCurrent}>
-                      {group.name}{isInactive ? ' · nofaol' : ''}
+                      {groupLabel(group)}{isInactive ? ' · nofaol' : ''}
                     </option>
                   )
                 })}

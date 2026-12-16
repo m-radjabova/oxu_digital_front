@@ -1,3 +1,5 @@
+import GavelOutlinedIcon from '@mui/icons-material/GavelOutlined'
+import PaymentsOutlinedIcon from '@mui/icons-material/PaymentsOutlined'
 import BarChartOutlinedIcon from '@mui/icons-material/BarChartOutlined'
 import type { SvgIconComponent } from '@mui/icons-material'
 import SpaceDashboardOutlinedIcon from '@mui/icons-material/SpaceDashboardOutlined'
@@ -27,13 +29,18 @@ export interface NavItem {
 }
 
 export const NAV_ITEMS: NavItem[] = [
-  { path: 'dashboard', title: 'Dashboard', short: 'Asosiy', icon: SpaceDashboardOutlinedIcon, roles: ['admin', 'teacher', 'student', 'department_head'], section: 'main', tab: true },
+  { path: 'academic-positions', title: 'O‘qituvchi turlari', short: 'Lavozimlar', icon: PeopleAltOutlinedIcon, roles: ['admin'], section: 'manage' },
+  { path: 'dashboard', title: 'Dashboard', short: 'Asosiy', icon: SpaceDashboardOutlinedIcon, roles: ['admin', 'teacher', 'student', 'department_head', 'scientific_department'], section: 'main', tab: true },
+  { path: 'salary', title: 'Maosh va ustamalar', short: 'Maosh', icon: PaymentsOutlinedIcon, roles: ['teacher', 'department_head'], section: 'main' },
+  { path: 'penalties', title: 'Jarimalarim', short: 'Jarimalar', icon: GavelOutlinedIcon, roles: ['teacher', 'department_head'], section: 'main' },
+  { path: 'bonuses', title: 'Ustamalar', short: 'Ustamalar', icon: PaymentsOutlinedIcon, roles: ['scientific_department'], section: 'main', tab: true },
   { path: 'calendar', title: 'Kalendar', short: 'Kalendar', icon: CalendarMonthOutlinedIcon, roles: ['admin', 'teacher', 'student'], section: 'main' },
   { path: 'schedule', title: 'Dars jadvali', short: 'Jadval', icon: CalendarMonthOutlinedIcon, roles: ['admin', 'teacher', 'student'], section: 'main', tab: true },
-  { path: 'mentorship', title: 'Ustoz-shogird', short: 'Ustoz-shogird', icon: GroupsOutlinedIcon, roles: ['admin', 'teacher'], section: 'main' },
-  { path: 'open-lessons', title: 'Ochiq va sayyor darslar', short: 'Ochiq darslar', icon: MenuBookOutlinedIcon, roles: ['admin', 'teacher'], section: 'main' },
+  { path: 'mentorship', title: 'Ustoz-shogird', short: 'Ustoz-shogird', icon: GroupsOutlinedIcon, roles: ['scientific_department', 'teacher'], section: 'main' },
+  { path: 'open-lessons', title: 'Ochiq va sayyor darslar', short: 'Ochiq darslar', icon: MenuBookOutlinedIcon, roles: ['scientific_department', 'teacher'], section: 'main' },
+  { path: 'social-submissions', title: 'Instagram / YouTube', short: 'Ijtimoiy tarmoq', icon: MenuBookOutlinedIcon, roles: ['scientific_department', 'teacher', 'department_head'], section: 'main' },
   { path: 'research-rating', title: 'Ilmiy hujjatlarim', short: 'Reyting', icon: EmojiEventsOutlinedIcon, roles: ['teacher'], section: 'main' },
-  { path: 'research', title: 'Ilmiy hujjatlar', short: 'Hujjatlar', icon: FolderOpenOutlinedIcon, roles: ['admin'], section: 'manage' },
+  { path: 'research', title: 'Ilmiy hujjatlar', short: 'Hujjatlar', icon: FolderOpenOutlinedIcon, roles: ['scientific_department'], section: 'manage' },
   { path: 'documents', title: 'Hujjatlarim', short: 'Hujjatlar', icon: FolderOpenOutlinedIcon, roles: ['teacher'], section: 'main' },
   { path: 'workload', title: 'Mening yuklamalarim', short: 'Yuklama', icon: AccessTimeOutlinedIcon, roles: ['teacher'], section: 'main' },
   { path: 'availability', title: 'Band vaqtlarim', short: 'Band vaqt', icon: EventBusyOutlinedIcon, roles: ['teacher'], section: 'main', tab: true },
@@ -48,7 +55,7 @@ export const NAV_ITEMS: NavItem[] = [
   { path: 'nb', title: 'NB resurslar', short: 'NB resurslar', icon: FolderOpenOutlinedIcon, roles: ['teacher'], section: 'main' },
   { path: 'staff', title: 'Kafedra xodimlari', short: 'Xodimlar', icon: GroupsOutlinedIcon, roles: ['department_head'], section: 'main' },
   { path: 'limits', title: 'Kafedra limitlari', short: 'Limitlar', icon: BarChartOutlinedIcon, roles: ['department_head'], section: 'main' },
-  { path: 'profile', title: 'Profil', short: 'Profil', icon: AccountCircleOutlinedIcon, roles: ['admin', 'teacher', 'student', 'department_head'], section: 'account', tab: true },
+  { path: 'profile', title: 'Profil', short: 'Profil', icon: AccountCircleOutlinedIcon, roles: ['admin', 'teacher', 'student', 'department_head', 'scientific_department'], section: 'account', tab: true },
 ]
 
 export const NAV_SECTIONS: { key: NavItem['section']; title: string }[] = [
@@ -58,6 +65,7 @@ export const NAV_SECTIONS: { key: NavItem['section']; title: string }[] = [
 ]
 
 export const ROLE_LABELS: Record<Role, string> = {
+  scientific_department: 'Ilmiy bo‘lim',
   department_head: 'Kafedra mudiri',
   admin: 'Administrator',
   teacher: 'O‘qituvchi',
@@ -65,5 +73,9 @@ export const ROLE_LABELS: Record<Role, string> = {
 }
 
 export function navItemsFor(role: Role) {
-  return NAV_ITEMS.filter((item) => item.roles.includes(role)).map((item) => role === 'department_head' && item.path === 'dashboard' ? { ...item, title: 'O‘qituvchilar reytingi', short: 'Reyting' } : item)
+  return NAV_ITEMS.filter((item) => item.roles.includes(role)).map((item) => {
+    if (role === 'department_head' && item.path === 'dashboard') return { ...item, title: 'O‘qituvchilar reytingi', short: 'Reyting' }
+    if (['teacher', 'department_head'].includes(role) && item.path === 'profile') return { ...item, title: 'Profil' }
+    return item
+  })
 }

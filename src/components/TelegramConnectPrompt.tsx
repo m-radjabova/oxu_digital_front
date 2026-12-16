@@ -15,6 +15,7 @@ import { buttonClass } from './ui/buttonStyles'
 import Modal from './ui/Modal'
 
 const BENEFITS: Record<Role, { icon: typeof TelegramIcon; title: string; text: string }[]> = {
+  scientific_department: [],
   department_head: [
     { icon: ShieldRoundedIcon, title: 'Xavfsiz kirish', text: 'Hisobingizni Telegram bilan bog‘lang.' },
   ],
@@ -63,7 +64,7 @@ export default function TelegramConnectPrompt() {
     }
   }
 
-  if (!user) return null
+  if (!user || user.role === 'admin') return null
 
   return (
     <Modal open={promptOpen} onClose={closePrompt} placement="center" size="md" scrollable ariaLabel="Telegram botga ulanish">

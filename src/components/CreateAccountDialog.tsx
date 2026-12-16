@@ -1,3 +1,7 @@
+import EmploymentPreview from './EmploymentPreview'
+import useAcademicPositions from '../hooks/useAcademicPositions'
+import type { AcademicPosition } from '../types'
+import { groupLabel } from '../utils/groups'
 import MenuBookRoundedIcon from '@mui/icons-material/MenuBookRounded'
 import GroupsRoundedIcon from '@mui/icons-material/GroupsRounded'
 import { useState, type ReactNode } from 'react'
@@ -25,9 +29,10 @@ interface AccountValues {
   name: string
   email: string
   password: string
-  role: 'teacher' | 'student' | 'department_head'
+  role: 'teacher' | 'student' | 'department_head' | 'scientific_department'
   groupId: string
   managedDepartmentId: string
+  academicPosition: AcademicPosition | ''
   employmentShare: string
 }
 
@@ -53,6 +58,7 @@ export default function CreateAccountDialog({
   onCreate: (values: UserInput) => Promise<unknown>
 }) {
   const toast = useToast()
+  const { items: academicPositions, loading: positionsLoading, error: positionsError, refresh: refreshPositions } = useAcademicPositions()
   const [showPassword, setShowPassword] = useState(false)
   const [subjectIds, setSubjectIds] = useState<string[]>([])
   const [directionIds, setDirectionIds] = useState<string[]>([])
@@ -66,9 +72,11 @@ export default function CreateAccountDialog({
     clearErrors,
     control,
     formState: { errors, isSubmitting },
-  } = useForm<AccountValues>({ defaultValues: { name: '', email: '', password: '', role: 'teacher', groupId: '', managedDepartmentId: '', employmentShare: '' } })
+  } = useForm<AccountValues>({ defaultValues: { name: '', email: '', password: '', role: 'teacher', groupId: '', managedDepartmentId: '', employmentShare: '', academicPosition: '' } })
 
   const role = useWatch({ control, name: 'role' }) || 'teacher'
+  const positionValue = useWatch({ control, name: 'academicPosition' }) || ''
+  const shareValue = useWatch({ control, name: 'employmentShare' }) || ''
   const activeGroups = groups.filter((group) => group.isActive !== false)
 
   function handleClose() {
@@ -94,6 +102,8 @@ export default function CreateAccountDialog({
   }
 
   async function submit(values: AccountValues) {
+    if (['teacher', 'department_head'].includes(values.role) && !values.academicPosition) { setError('academicPosition', { message: 'Lavozimni tanlang.' }); return }
+    if (['teacher', 'department_head'].includes(values.role) && !values.employmentShare.trim()) { setError('employmentShare', { message: 'Ish hissasini kiriting.' }); return }
     if (values.role === 'teacher' && !directionIds.length) {
       setError('root', { type: 'manual', message: 'O‘qituvchi uchun kamida bitta yo‘nalishni tanlang.' })
       return
@@ -110,7 +120,8 @@ export default function CreateAccountDialog({
         email: values.email.trim(),
         password: values.password,
         role: values.role,
-      employmentShare: values.role === 'student' || !values.employmentShare.trim() ? null : Number(values.employmentShare),
+      academicPosition: !['teacher', 'department_head'].includes(values.role) ? null : values.academicPosition || null,
+      employmentShare: !['teacher', 'department_head'].includes(values.role) || !values.employmentShare.trim() ? null : Number(values.employmentShare),
         managedDepartmentId: values.role === 'department_head' ? values.managedDepartmentId : undefined,
         groupId: values.role === 'student' ? values.groupId : undefined,
         subjectIds: values.role === 'teacher' ? subjectIds : undefined,
@@ -124,7 +135,7 @@ export default function CreateAccountDialog({
   }
 
   function startAnother() {
-    reset({ name: '', email: '', password: '', role, groupId: '', managedDepartmentId: '', employmentShare: '' })
+    reset({ name: '', email: '', password: '', role, groupId: '', managedDepartmentId: '', employmentShare: '', academicPosition: '' })
     setSubjectIds([])
     setDirectionIds([])
     setShowPassword(false)
@@ -171,14 +182,14 @@ export default function CreateAccountDialog({
       placement="right"
       eyebrow="Foydalanuvchilar"
       title="Yangi hisob"
-      description="O‘qituvchi yoki talaba uchun kirish ma’lumotlarini yarating. Parol xavfsiz xeshlangan holda saqlanadi."
+      description="Foydalanuvchi rolini tanlang va hisob ma’lumotlarini kiriting."
       icon={<PersonAddAltRoundedIcon />}
     >
       <form onSubmit={handleSubmit(submit)} className="flex min-h-0 flex-1 flex-col justify-between" noValidate>
         <div className="grid gap-5 px-6 py-6 sm:px-8 sm:py-7">
           <div>
             <span className="block text-[13px] font-semibold text-slate-700">Foydalanuvchi turi</span>
-            <div className="mt-2 grid grid-cols-1 gap-1 rounded-xl bg-slate-100 sm:grid-cols-3 p-1" role="group" aria-label="Foydalanuvchi turi">
+            <div className="mt-2 grid grid-cols-1 gap-1 rounded-xl bg-slate-100 sm:grid-cols-2 p-1" role="group" aria-label="Foydalanuvchi turi">
               <RoleOption
                 active={role === 'teacher'}
                 tone="text-brand-700"
@@ -187,6 +198,7 @@ export default function CreateAccountDialog({
                 disabled={isSubmitting}
                 onClick={() => { setValue('role', 'teacher'); clearErrors() }}
               />
+              <RoleOption active={role === 'scientific_department'} tone="text-indigo-700" icon={<SchoolRoundedIcon sx={{ fontSize: 17 }} />} label="Ilmiy bo‘lim" disabled={isSubmitting} onClick={() => { setValue('role', 'scientific_department'); clearErrors() }} />
               <RoleOption active={role === 'department_head'} tone="text-emerald-700" icon={<SchoolRoundedIcon sx={{ fontSize: 17 }} />} label="Kafedra mudiri" disabled={isSubmitting} onClick={() => { setValue('role', 'department_head'); clearErrors() }} />
               <RoleOption
                 active={role === 'student'}
@@ -319,9 +331,12 @@ export default function CreateAccountDialog({
             </>
           )}
 
-          {role !== 'student' && <FormField label="Shtat hissasi" htmlFor="employment-share" error={errors.employmentShare?.message} hint="Ixtiyoriy. Masalan: 1 — to‘liq shtat, 0.5 — yarim shtat. Qiymat xodim hisobiga tegishli.">
-            <input id="employment-share" className={inputClass} type="number" min="0" step="any" inputMode="decimal" placeholder="Masalan, 1 yoki 0.5" {...register('employmentShare', { validate: value => !value || (Number.isFinite(Number(value)) && Number(value) >= 0) || 'Manfiy bo‘lmagan son kiriting.' })} />
+          {(role === 'teacher' || role === 'department_head') && <FormField label="O‘qituvchi lavozimi" error={errors.academicPosition?.message}><select disabled={positionsLoading || !!positionsError} className={selectClass} {...register('academicPosition')}><option value="">Lavozimni tanlang</option>{academicPositions.map(position => <option key={position.value} value={position.value}>{position.label}</option>)}</select></FormField>}
+          {(role === 'teacher' || role === 'department_head') && <FormField label="Ish hissasi" htmlFor="employment-share" error={errors.employmentShare?.message} hint="Masalan: 0.25 — chorak (25%), 0.5 — yarim (50%), 0.75 — to‘rtdan uch (75%), 1 — to‘liq hissa (100%). Kasrni nuqta bilan kiriting.">
+            <input id="employment-share" className={inputClass} type="number" min="0" step="any" inputMode="decimal" placeholder="Masalan, 0.25 yoki 0.75" {...register('employmentShare', { validate: value => !value || (Number.isFinite(Number(value)) && Number(value) >= 0) || 'Manfiy bo‘lmagan son kiriting.' })} />
           </FormField>}
+
+          {(role === 'teacher' || role === 'department_head') && <><EmploymentPreview position={positionValue} share={shareValue} positions={academicPositions} />{positionsError && <p role="alert" className="text-sm text-rose-700">{positionsError} <button type="button" onClick={refreshPositions} className="underline">Qayta urinish</button></p>}</>}
 
           {role === 'department_head' && <FormField label="Boshqariladigan kafedra" required error={errors.managedDepartmentId?.message}><select className={selectClass} {...register('managedDepartmentId')}><option value="">Kafedrani tanlang</option>{departments.filter((d) => d.isActive).map((d) => <option key={d.id} value={d.id}>{d.name}</option>)}</select></FormField>}
 
@@ -335,7 +350,7 @@ export default function CreateAccountDialog({
                 {...register('groupId')}
               >
                 <option value="">Guruhni tanlang</option>
-                {activeGroups.map((group) => <option value={group.id} key={group.id}>{group.name}</option>)}
+                {activeGroups.map((group) => <option value={group.id} key={group.id}>{groupLabel(group)}</option>)}
               </select>
             </FormField>
           )}

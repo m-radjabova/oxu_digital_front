@@ -1,0 +1,3 @@
+export default function ProcessGuide({ steps }: { steps: { title: string; detail: string }[] }) {
+  return <ol aria-label="Jarayon bosqichlari" className="mb-6 grid gap-4 border-b border-slate-200 pb-5 sm:grid-cols-3">{steps.map((step, index) => <li key={step.title} className="flex min-w-0 items-start gap-3"><span aria-hidden="true" className="mt-0.5 grid size-6 shrink-0 place-items-center rounded-full bg-brand-50 text-xs font-semibold text-brand-700">{index + 1}</span><div><p className="text-sm font-medium text-slate-800">{step.title}</p><p className="mt-1 text-xs leading-5 text-slate-500">{step.detail}</p></div></li>)}</ol>
+}

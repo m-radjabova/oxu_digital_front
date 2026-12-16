@@ -41,7 +41,7 @@ export function Th({ className = '', icon, children, ...rest }: ThHTMLAttributes
 }
 
 export function Tr({ className = '', ...rest }: HTMLAttributes<HTMLTableRowElement>) {
-  return <tr className={`group/row transition-colors hover:bg-surface-muted focus-within:bg-surface-muted ${className}`} {...rest} />
+  return <tr className={`group/row transition-colors hover:bg-brand-50/40 focus-within:bg-brand-50/40 ${className}`} {...rest} />
 }
 
 export function Td({ className = '', ...rest }: TdHTMLAttributes<HTMLTableCellElement>) {
@@ -92,7 +92,7 @@ export function RowAction({
   children: ReactNode
 }) {
   const tones = {
-    neutral: 'border-brand-100 bg-brand-50/50 text-brand-700 hover:border-brand-200 hover:bg-brand-100',
+    neutral: 'border-slate-200 bg-surface text-slate-600 hover:border-brand-200 hover:bg-brand-50 hover:text-brand-700',
     danger: 'border-rose-100 bg-rose-50/50 text-rose-700 hover:border-rose-200 hover:bg-rose-100',
     success: 'border-emerald-100 bg-emerald-50/50 text-emerald-700 hover:border-emerald-200 hover:bg-emerald-100',
   }

@@ -9,6 +9,8 @@ import { cabinetRoleFor } from '../../utils/cabinet'
 import type { User } from '../../types'
 import ConfirmDialog from '../ui/ConfirmDialog'
 import StructureNavigation from '../StructureNavigation'
+import MentorshipNavigation from '../MentorshipNavigation'
+import BonusNavigation from '../BonusNavigation'
 import SubjectNavigation from '../SubjectNavigation'
 import ScheduleNavigation from '../ScheduleNavigation'
 import { NAV_SECTIONS, ROLE_LABELS, navItemsFor } from './navigation'
@@ -159,6 +161,10 @@ export default function Sidebar({
 
                   ) : path === 'structure' ? (
                     <StructureNavigation key={path} collapsed={collapsed} onClose={onClose} />
+                  ) : path === 'mentorship' && cabinetRole === 'scientific_department' ? (
+                    <MentorshipNavigation key={path} collapsed={collapsed} onClose={onClose} />
+                  ) : path === 'bonuses' && cabinetRole === 'scientific_department' ? (
+                    <BonusNavigation key={path} collapsed={collapsed} onClose={onClose} />
                   ) : path === 'subjects' ? (
                     <SubjectNavigation key={path} collapsed={collapsed} onClose={onClose} />
                   ) : (
@@ -212,7 +218,7 @@ export default function Sidebar({
                               <Icon sx={{ fontSize: 20 }} />
                             </span>
                             <span className={`truncate ${hideWhenCollapsed}`}>{title}</span>
-                            {pendingPath === path && <span role="status" aria-label="Sahifa yuklanmoqda" className="ml-auto size-4 shrink-0 animate-spin rounded-full border-2 border-brand-300 border-t-brand-700 motion-reduce:animate-none" />}
+                            {pendingPath === path && <span role="status" aria-label="Sahifa yuklanmoqda" className={`ml-auto size-4 shrink-0 animate-spin rounded-full border-2 border-brand-300 border-t-brand-700 motion-reduce:animate-none ${collapsed ? 'lg:absolute lg:right-0 lg:top-0 lg:size-3' : ''}`} />}
                           </>
                         )}
                       </NavLink>

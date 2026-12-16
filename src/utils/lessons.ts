@@ -1,3 +1,4 @@
+import { groupLabel } from './groups'
 import type { Lesson, LessonType } from '../types'
 
 export const LESSON_TYPES: { value: LessonType; label: string; short: string; hint: string }[] = [
@@ -18,7 +19,7 @@ export function lessonTypeShort(type?: LessonType) {
 
 // Ma’ruzada guruhlar bir nechta bo‘lishi mumkin — kartada nomlar vergul bilan chiqadi.
 export function lessonGroupNames(lesson?: Pick<Lesson, 'groups'> | null) {
-  const names = (lesson?.groups || []).map((group) => group.name).filter(Boolean)
+  const names = (lesson?.groups || []).map((group) => groupLabel(group)).filter(Boolean)
   return names.length ? names.join(', ') : 'Guruh belgilanmagan'
 }
 
@@ -48,7 +49,7 @@ export function busyGroupIdsAtSlot(
     if (lesson.id === excludeLessonId) continue
     if (lesson.dayOfWeek !== dayOfWeek || lesson.period !== period) continue
     for (const group of lesson.groups) {
-      busy.set(group.id, `${group.name} bu parada ${lesson.subject.name} darsiga biriktirilgan`)
+      busy.set(group.id, `${groupLabel(group)} bu parada ${lesson.subject.name} darsiga biriktirilgan`)
     }
   }
   return busy

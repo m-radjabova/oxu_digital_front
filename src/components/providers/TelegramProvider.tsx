@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import TelegramContext, { type TelegramStatus } from '../../context/TelegramContext'
 import useToast from '../../hooks/useToast'
+import useAuth from '../../hooks/useAuth'
 import { api } from '../../lib/api'
 
 interface TelegramLinkCode {
@@ -23,6 +24,8 @@ function errorMessage(error: unknown, fallback: string) {
 
 export default function TelegramProvider({ children }: { children: ReactNode }) {
   const toast = useToast()
+  const { user } = useAuth()
+  const canShowPrompt = Boolean(user) && user?.role !== 'admin'
   const [status, setStatus] = useState<TelegramStatus | null>(null)
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState('')
@@ -74,13 +77,13 @@ export default function TelegramProvider({ children }: { children: ReactNode }) 
 
   // Kirgandan keyin Telegram ulanmagan bo‘lsa — ulash taklifini bir marta ochamiz.
   useEffect(() => {
-    if (autoPromptChecked.current || isLoading || !status) return
+    if (!canShowPrompt || autoPromptChecked.current || isLoading || !status) return
     autoPromptChecked.current = true
     if (status.linked || isInsideTelegram) return
     if (sessionStorage.getItem(promptDismissKey())) return
     const timer = window.setTimeout(() => setPromptOpen(true), 700)
     return () => window.clearTimeout(timer)
-  }, [isInsideTelegram, isLoading, status])
+  }, [canShowPrompt, isInsideTelegram, isLoading, status])
 
   // Havola yaratilgach bot orqali tasdiqlanishini kutamiz.
   useEffect(() => {
@@ -140,7 +143,7 @@ export default function TelegramProvider({ children }: { children: ReactNode }) 
     }
   }, [toast])
 
-  const openPrompt = useCallback(() => setPromptOpen(true), [])
+  const openPrompt = useCallback(() => { if (canShowPrompt) setPromptOpen(true) }, [canShowPrompt])
   const closePrompt = useCallback(() => {
     sessionStorage.setItem(promptDismissKey(), '1')
     setPromptOpen(false)
@@ -153,13 +156,13 @@ export default function TelegramProvider({ children }: { children: ReactNode }) 
     linkUrl,
     isMutating,
     isInsideTelegram,
-    promptOpen,
+    promptOpen: canShowPrompt && promptOpen,
     openPrompt,
     closePrompt,
     refresh: fetchStatus,
     createLink,
     unlink,
-  }), [closePrompt, createLink, error, fetchStatus, isInsideTelegram, isLoading, isMutating, linkUrl, openPrompt, promptOpen, status, unlink])
+  }), [canShowPrompt, closePrompt, createLink, error, fetchStatus, isInsideTelegram, isLoading, isMutating, linkUrl, openPrompt, promptOpen, status, unlink])
 
   return <TelegramContext.Provider value={value}>{children}</TelegramContext.Provider>
 }

@@ -1,3 +1,5 @@
+import LessonSubstitutionForm from './LessonSubstitutionForm'
+import { groupLabel } from '../utils/groups'
 import CategoryRoundedIcon from '@mui/icons-material/CategoryRounded'
 import MenuBookRoundedIcon from '@mui/icons-material/MenuBookRounded'
 import PersonRoundedIcon from '@mui/icons-material/PersonRounded'
@@ -36,6 +38,13 @@ const DAYS = [
 ]
 
 type SubjectLoadSummary = { groupId: string; types: { type: LessonType; allocated: number; planned: number; remaining: number; completed: number }[] }
+type SlotSuggestion = {
+  weekStart: string
+  dayOfWeek: number
+  period: number
+  date: string
+  room: { id: string; name: string; capacity: number }
+}
 
 export default function LessonDialog({
   day,
@@ -73,6 +82,8 @@ export default function LessonDialog({
   onDelete?: () => void
 }) {
   const [confirmDelete, setConfirmDelete] = useState(false)
+  const [substitutionOpen, setSubstitutionOpen] = useState(false)
+  const [substitutionBusy, setSubstitutionBusy] = useState(false)
   const [groupsError, setGroupsError] = useState('')
   const { control, register, handleSubmit, setValue, formState: { errors, isSubmitting } } = useForm<LessonInput>({
     defaultValues: {
@@ -91,11 +102,18 @@ export default function LessonDialog({
   const selectedType = (useWatch({ control, name: 'type' }) || 'lecture') as LessonType
   const selectedGroupIds = useWatch({ control, name: 'groupIds' }) || []
   const selectedRoomId = useWatch({ control, name: 'roomId' }) || ''
+  const selectedDayOfWeek = useWatch({ control, name: 'dayOfWeek' }) || day
+  const selectedPeriod = useWatch({ control, name: 'period' }) || period
+  const selectedWeekStart = useWatch({ control, name: 'weekStart' }) || weekStart
   const [selectedBuildingId, setSelectedBuildingId] = useState(lesson?.roomId?.building.id || '')
   const [buildings, setBuildings] = useState<Building[]>([])
   const [roomsLoadedQuery, setRoomsLoadedQuery] = useState('')
   const [roomLoadFailure, setRoomLoadFailure] = useState<{ query: string; error: string } | null>(null)
   const [roomRefreshVersion, setRoomRefreshVersion] = useState(0)
+  const [slotSuggestions, setSlotSuggestions] = useState<SlotSuggestion[]>([])
+  const [slotSuggestionsLoading, setSlotSuggestionsLoading] = useState(false)
+  const [slotSuggestionsError, setSlotSuggestionsError] = useState('')
+  const [lessonHistory, setLessonHistory] = useState<{ id: string; actor: { name: string } | null; action: string; changes: { field: string; from: unknown; to: unknown }[]; note: string; createdAt: string }[]>([])
   const [subjectLoadResult, setSubjectLoadResult] = useState<{ key: string; loads: SubjectLoadSummary[]; error: string } | null>(null)
   const subjectLoadGroups = selectedGroupIds.join(',')
   const subjectLoadKey = selectedSubjectId && subjectLoadGroups ? `${selectedSubjectId}:${subjectLoadGroups}` : ''
@@ -164,12 +182,12 @@ export default function LessonDialog({
     () => busyGroupIdsAtSlot(lessons, { dayOfWeek: day, period, excludeLessonId: lesson?.id }),
     [day, lesson?.id, lessons, period],
   )
-  const dayLabel = DAYS.find((item) => item.value === (lesson?.dayOfWeek || day))?.label
-  const lessonPeriod = lesson?.period || period
-  const lessonWeekStart = lesson?.weekStart || weekStart
+  const dayLabel = DAYS.find((item) => item.value === (lesson?.dayOfWeek || selectedDayOfWeek))?.label
+  const lessonPeriod = lesson?.period || selectedPeriod
+  const lessonWeekStart = lesson?.weekStart || selectedWeekStart
   const roomQueryParams = new URLSearchParams({
     weekStart: lessonWeekStart,
-    dayOfWeek: String(lesson?.dayOfWeek || day),
+    dayOfWeek: String(lesson?.dayOfWeek || selectedDayOfWeek),
     period: String(lessonPeriod),
   })
   if (lesson?.id) roomQueryParams.set('excludeLessonId', lesson.id)
@@ -195,6 +213,38 @@ export default function LessonDialog({
     return () => { active = false }
   }, [selectedSubjectId, subjectLoadGroups, subjectLoadKey])
 
+  useEffect(() => {
+    if (!selectedSubjectId || !selectedTeacherId || !selectedGroupIds.length || isPastOrToday) {
+      setSlotSuggestions([])
+      setSlotSuggestionsError('')
+      return
+    }
+    const controller = new AbortController()
+    const params = new URLSearchParams({
+      subjectId: selectedSubjectId,
+      teacherId: selectedTeacherId,
+      groupIds: selectedGroupIds.join(','),
+      weekStart: lessonWeekStart,
+      dayOfWeek: String(day),
+      period: String(period),
+      type: selectedType,
+    })
+    if (lesson?.id) params.set('excludeLessonId', lesson.id)
+    setSlotSuggestionsLoading(true)
+    setSlotSuggestionsError('')
+    api<{ items: SlotSuggestion[] }>(`/lessons/slot-suggestions?${params}`, { signal: controller.signal })
+      .then((result) => {
+        if (!controller.signal.aborted) setSlotSuggestions(result.items)
+      })
+      .catch((requestError) => {
+        if (!controller.signal.aborted) setSlotSuggestionsError(requestError instanceof Error ? requestError.message : 'Bo‘sh paralarni topib bo‘lmadi.')
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) setSlotSuggestionsLoading(false)
+      })
+    return () => controller.abort()
+  }, [day, isPastOrToday, lesson?.id, lessonWeekStart, period, selectedGroupIds, selectedSubjectId, selectedTeacherId, selectedType])
+
   useEffect(() => subscribeToRealtime((event) => {
     if (
       event.type === 'reconnected' ||
@@ -204,6 +254,16 @@ export default function LessonDialog({
       setRoomRefreshVersion((version) => version + 1)
     }
   }), [])
+
+  useEffect(() => {
+    if (!lesson?.id) {
+      setLessonHistory([])
+      return
+    }
+    api<{ items: typeof lessonHistory }>(`/workspace/history?entityType=lesson&entityId=${lesson.id}`)
+      .then((result) => setLessonHistory(result.items))
+      .catch(() => setLessonHistory([]))
+  }, [lesson?.id])
 
   useEffect(() => {
     let active = true
@@ -255,6 +315,15 @@ export default function LessonDialog({
     setValue('groupIds', nextGroupIds, { shouldDirty: true })
   }
 
+  function chooseSlotSuggestion(suggestion: SlotSuggestion) {
+    setValue('weekStart', suggestion.weekStart)
+    setValue('dayOfWeek', suggestion.dayOfWeek)
+    setValue('period', suggestion.period)
+    setValue('roomId', suggestion.room.id)
+    const roomBuilding = buildings.find((building) => building.rooms.some((room) => room.id === suggestion.room.id))
+    if (roomBuilding) setSelectedBuildingId(roomBuilding.id)
+  }
+
   function submitLesson(values: LessonInput) {
     const groupIds = values.groupIds || []
     const type = values.type || 'lecture'
@@ -280,7 +349,7 @@ export default function LessonDialog({
   }
 
   function handleClose() {
-    if (pending) return
+    if (pending || substitutionBusy) return
     if (confirmDelete) {
       setConfirmDelete(false)
       return
@@ -293,14 +362,29 @@ export default function LessonDialog({
       <Modal
         open
         onClose={handleClose}
-        size="wide"
+        size={substitutionOpen ? 'md' : 'wide'}
         placement="right"
-        eyebrow={lesson ? 'Jadvalni tahrirlash' : 'Yangi dars'}
-        title={lesson ? 'Dars ma’lumotlari' : 'Dars biriktirish'}
+        eyebrow={substitutionOpen ? 'O‘rinbosarlik' : lesson ? 'Jadvalni tahrirlash' : 'Yangi dars'}
+        title={substitutionOpen ? 'Dars o‘qituvchisini almashtirish' : lesson ? 'Dars ma’lumotlari' : 'Dars biriktirish'}
         description={`${dayLabel}, ${lessonPeriod}-para${weekLabel ? ` · ${weekLabel}` : ''}`}
         icon={<EventNoteRoundedIcon />}
       >
-        {isMissingReferences ? (
+        {lesson && !substitutionOpen && <div className="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 bg-surface-muted/50 px-5 py-4"><div><p className="text-sm font-semibold text-slate-800">Darsni boshqa o‘qituvchi o‘tadimi?</p><p className="mt-1 text-xs text-slate-500">{isPastOrToday ? 'Faqat kelgusi kundagi dars uchun almashtirish mumkin.' : 'Kafedra mudiri xabari asosida admin o‘rinbosarni belgilaydi.'}</p></div><Button variant="secondary" disabled={pending || isPastOrToday} onClick={() => setSubstitutionOpen(true)}>Dars o‘qituvchisini almashtirish</Button></div>}
+        {lesson && lessonHistory.length > 0 && !substitutionOpen && (
+          <details className="border-b border-slate-200 px-5 py-3">
+            <summary className="cursor-pointer text-sm font-bold text-slate-700">O‘zgarishlar tarixi ({lessonHistory.length})</summary>
+            <div className="mt-3 grid max-h-40 gap-2 overflow-auto">
+              {lessonHistory.map((item) => (
+                <div key={item.id} className="rounded-xl border border-slate-100 bg-surface-muted px-3 py-2 text-xs text-slate-600">
+                  <p className="font-semibold text-slate-800">{item.actor?.name || 'Tizim'} · {new Intl.DateTimeFormat('uz-UZ', { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(item.createdAt))}</p>
+                  <p className="mt-1">{item.changes.map((change) => `${change.field}: ${change.from ?? '—'} → ${change.to ?? '—'}`).join(' · ')}</p>
+                  {item.note && <p className="mt-1">{item.note}</p>}
+                </div>
+              ))}
+            </div>
+          </details>
+        )}
+        {substitutionOpen && lesson ? <LessonSubstitutionForm lesson={lesson} teachers={teachers} onBusy={setSubstitutionBusy} onDone={onClose} onBack={() => setSubstitutionOpen(false)} /> : isMissingReferences ? (
           <div className="flex min-h-0 flex-1 flex-col justify-between p-6 sm:p-8">
             <div className="rounded-2xl border border-amber-200 bg-amber-50 p-5 text-sm leading-6 text-amber-900">
               <p className="flex items-center gap-2 font-bold text-base">
@@ -348,6 +432,42 @@ export default function LessonDialog({
                   </span>
                 )}
               </div>
+
+              {!lesson && selectedSubjectId && selectedTeacherId && selectedGroupIds.length > 0 && (
+                <section aria-label="Bo‘sh para takliflari" className="rounded-2xl border border-brand-200 bg-brand-50/50 p-4 sm:p-5">
+                  <div className="flex items-start justify-between gap-3">
+                    <div>
+                      <h3 className="text-sm font-bold text-slate-900">Eng yaqin bo‘sh paralar</h3>
+                      <p className="mt-1 text-xs leading-5 text-slate-600">O‘qituvchi, guruh, xona va band tadbirlar tekshirilib taklif qilindi.</p>
+                    </div>
+                    {slotSuggestionsLoading && <Spinner className="size-4 text-brand-700" />}
+                  </div>
+                  {slotSuggestionsError ? (
+                    <p role="alert" className="mt-3 text-xs text-rose-700">{slotSuggestionsError}</p>
+                  ) : slotSuggestions.length ? (
+                    <div className="mt-3 grid gap-2 sm:grid-cols-3">
+                      {slotSuggestions.map((suggestion) => {
+                        const date = new Intl.DateTimeFormat('uz-UZ', { day: 'numeric', month: 'long' }).format(new Date(`${suggestion.date}T12:00:00`))
+                        const dayName = DAYS.find((item) => item.value === suggestion.dayOfWeek)?.label
+                        return (
+                          <button
+                            key={`${suggestion.weekStart}-${suggestion.dayOfWeek}-${suggestion.period}-${suggestion.room.id}`}
+                            type="button"
+                            onClick={() => chooseSlotSuggestion(suggestion)}
+                            className="rounded-xl border border-brand-200 bg-surface p-3 text-left shadow-sm transition hover:border-brand-400 hover:shadow-card focus-visible:outline-2 focus-visible:outline-focus-ring"
+                          >
+                            <span className="block text-xs font-semibold text-brand-700">{dayName} · {suggestion.period}-para</span>
+                            <span className="mt-1 block text-sm font-bold text-slate-900">{date}</span>
+                            <span className="mt-1 block text-xs text-slate-600">{suggestion.room.name} · {suggestion.room.capacity} o‘rin</span>
+                          </button>
+                        )
+                      })}
+                    </div>
+                  ) : !slotSuggestionsLoading ? (
+                    <p className="mt-3 text-xs text-slate-600">Yaqin 2 haftada mos bo‘sh para topilmadi.</p>
+                  ) : null}
+                </section>
+              )}
 
               {isPastOrToday && (
                 <div className="rounded-2xl border border-amber-300 bg-amber-50 p-3.5 text-xs leading-5 text-amber-900 shadow-sm">
@@ -494,7 +614,7 @@ export default function LessonDialog({
                       const busyHint = slotBusyGroups.get(item.id)
                       return {
                         id: item.id,
-                        label: `${item.name} · ${item.year}-kurs`,
+                        label: `${groupLabel(item)} · ${item.year}-kurs`,
                         hint: item.isActive === false
                           ? 'Nofaol guruh'
                           : !alreadySelected && busyHint
@@ -523,7 +643,7 @@ export default function LessonDialog({
                       const busyHint = slotBusyGroups.get(item.id)
                       return (
                         <option value={item.id} key={item.id} disabled={!alreadySelected && Boolean(busyHint)}>
-                          {item.name} · {item.year}-kurs{item.isActive === false ? ' · nofaol' : ''}
+                          {groupLabel(item)} · {item.year}-kurs{item.isActive === false ? ' · nofaol' : ''}
                           {!alreadySelected && busyHint ? ' · bu parada band' : ''}
                         </option>
                       )
@@ -545,7 +665,7 @@ export default function LessonDialog({
                         const group = groups.find((entry) => entry.id === item.groupId)
                         const load = item.types.find((entry) => entry.type === selectedType)
                         return <p key={item.groupId} className={`text-xs ${load && load.remaining < 2 ? 'font-bold text-rose-700' : 'text-sky-800'}`}>
-                          {group?.name || 'Guruh'} — rejalashtirilgan: {load?.planned ?? 0} / {load?.allocated ?? 0} soat · qoldi: {load?.remaining ?? 0} soat
+                          {group ? groupLabel(group) : 'Guruh'} — rejalashtirilgan: {load?.planned ?? 0} / {load?.allocated ?? 0} soat · qoldi: {load?.remaining ?? 0} soat
                         </p>
                       })}
                     </div>

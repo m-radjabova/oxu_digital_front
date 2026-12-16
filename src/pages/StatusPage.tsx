@@ -9,7 +9,6 @@ import useAuth from '../hooks/useAuth'
 
 type StatusCode = 401 | 403 | 500
 
-
 const STATUS_CONTENT: Record<StatusCode, {
   label: string
   title: string
@@ -42,7 +41,6 @@ const STATUS_CONTENT: Record<StatusCode, {
     iconClass: 'bg-rose-50 text-rose-600 ring-rose-100',
   },
 }
-
 
 export default function StatusPage({ status }: { status: StatusCode }) {
   const navigate = useNavigate()

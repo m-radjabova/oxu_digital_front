@@ -1,3 +1,5 @@
+import useAuth from '../hooks/useAuth'
+import { PERIODS } from '../utils/periods'
 import { calendarStyles } from './calendarStyles'
 import { useEffect, useState, type FormEvent } from 'react'
 import { api } from '../lib/api'
@@ -14,7 +16,7 @@ import ChevronRightRoundedIcon from '@mui/icons-material/ChevronRightRounded'
 import EventNoteRoundedIcon from '@mui/icons-material/EventNoteRounded'
 import GlobalStyles from '@mui/material/GlobalStyles'
 
-type Event = { id: string; title: string; date: string; type: 'lesson' | 'conference' | 'deadline'; description: string }
+type Event = { id: string; title: string; date: string; type: 'lesson' | 'conference' | 'deadline'; description: string; period?: number | null }
 const labels = { lesson: 'Darslar', conference: 'Konferensiyalar', deadline: 'Muhim muddatlar' }
 const weekdays = ['Du', 'Se', 'Chor', 'Pay', 'Ju', 'Sha', 'Yak']
 const dateKey = (d: Date) => d.toISOString().slice(0, 10)
@@ -27,7 +29,10 @@ const orderEvents = (a: Event, b: Event) => a.date.localeCompare(b.date) || (Num
 
 
 export default function CalendarPage() {
+  const { user } = useAuth()
+  const canBlock = user?.role === 'teacher' || user?.role === 'department_head'
   const today = getTodayDateKey()
+  const earliestDate = shift(today, 1)
   const [anchor, setAnchor] = useState(today)
   const [selected, setSelected] = useState(today)
   const [view, setView] = useState<'week' | 'month'>('month')
@@ -43,6 +48,7 @@ export default function CalendarPage() {
   const [date, setDate] = useState(today)
   const [type, setType] = useState<'conference' | 'deadline'>('conference')
   const [description, setDescription] = useState('')
+  const [period, setPeriod] = useState('')
   const d = asDate(anchor)
   const monthStart = `${anchor.slice(0, 7)}-01`
   const monthEnd = dateKey(new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + 1, 0)))
@@ -67,11 +73,13 @@ export default function CalendarPage() {
     const next = view === 'week' ? shift(anchor, n * 7) : dateKey(new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth() + n, 1)))
     setAnchor(next); setSelected(next)
   }
-  function add() { setDate(selected); setTitle(''); setDescription(''); setFormError(''); setFormOpen(true) }
+  function add(dateToAdd: string) { if (dateToAdd <= getTodayDateKey()) return; setDate(dateToAdd); setTitle(''); setDescription(''); setPeriod(''); setFormError(''); setFormOpen(true) }
   async function save(e: FormEvent) {
-    e.preventDefault(); if (!title.trim()) { setFormError('Tadbir nomini kiriting.'); return }
+    e.preventDefault(); if (date <= getTodayDateKey()) { setFormError('Tadbirni faqat ertangi yoki undan keyingi kunga qo‘shish mumkin.'); return }
+    if (canBlock && type === 'conference' && !period) { setFormError('Tadbir jadvalda ko‘rinishi uchun parani tanlang.'); return }
+    if (!title.trim()) { setFormError('Tadbir nomini kiriting.'); return }
     setBusy(true); setFormError('')
-    try { await api('/workspace/calendar', { method: 'POST', body: JSON.stringify({ title: title.trim(), date, type, description }) }); setAnchor(date); setSelected(date); setVersion((v) => v + 1); setFormOpen(false); setMessage('Tadbir kalendarga qo‘shildi.') }
+    try { await api('/workspace/calendar', { method: 'POST', body: JSON.stringify({ title: title.trim(), date, type, description, period: period ? Number(period) : null }) }); setAnchor(date); setSelected(date); setVersion((v) => v + 1); setFormOpen(false); setMessage('Tadbir kalendarga qo‘shildi.') }
     catch (e) { setFormError(e instanceof Error ? e.message : 'Saqlab bo‘lmadi.') }
     finally { setBusy(false) }
   }
@@ -84,7 +92,7 @@ export default function CalendarPage() {
   }
   const periodTitle = view === 'month' ? `${UZ_MONTHS[d.getUTCMonth()]} ${d.getUTCFullYear()}` : `${fullDate(first)} — ${fullDate(last)}`
   return <><GlobalStyles styles={calendarStyles} /><div className="teacher-calendar mx-auto max-w-[1600px] space-y-5 px-3 pb-8 sm:px-5">
-    <PageHeading eyebrow="Shaxsiy reja" title="Kalendar" description="Darslaringiz va muhim sanalar — bir joyda." icon={<CalendarMonthOutlinedIcon />} action={<Button startIcon={<AddRoundedIcon />} onClick={add}>Tadbir qo‘shish</Button>} />
+    <PageHeading eyebrow="Shaxsiy reja" title="Kalendar" description="Darslaringiz va muhim sanalar — bir joyda." icon={<CalendarMonthOutlinedIcon />} action={<Button startIcon={<AddRoundedIcon />} onClick={() => add(selected < earliestDate ? earliestDate : selected)}>Tadbir qo‘shish</Button>} />
     {message && <div role="status" className="cal-message">{message}<button aria-label="Xabarni yopish" onClick={() => setMessage('')}>×</button></div>}
     <div className="cal-layout">
       <section className="cal-board" aria-label="Kalendar">
@@ -109,11 +117,11 @@ export default function CalendarPage() {
       </section>
       <aside className="cal-agenda">
         <div className="cal-agenda-heading"><span className="cal-eyebrow">{selected === today ? 'Bugungi reja' : 'Tanlangan kun'}</span><h2>{fullDate(selected)}</h2><span className="cal-muted">{loading ? <Skeleton className="mt-2 h-3 w-28" /> : `${dayEvents.length} ta dars va tadbir`}</span></div>
-        <div className="cal-agenda-list">{loading ? <div role="status" aria-live="polite" className="cal-agenda-skeleton"><span className="sr-only">Kun rejasi yuklanmoqda</span>{[0, 1, 2].map((n) => <div className="cal-agenda-event space-y-3" key={n}><Skeleton className="h-2.5 w-16" /><Skeleton className="h-3.5 w-4/5" /><Skeleton className="h-3 w-full" /><Skeleton className="h-3 w-2/3" /></div>)}</div> : !dayEvents.length ? <div className="cal-empty"><EventNoteRoundedIcon /><h3>{filter === 'all' ? 'Bu kun uchun reja yo‘q' : 'Bu turdagi tadbir yo‘q'}</h3><p>Konferensiya yoki muhim muddatni kalendarga qo‘shishingiz mumkin.</p></div> : dayEvents.map((e) => <article key={`${e.type}-${e.id}`} className={`cal-agenda-event ${e.type}`}><span className="cal-event-label"><i className={`cal-dot ${e.type}`} />{e.type === 'lesson' ? 'Dars' : e.type === 'conference' ? 'Konferensiya' : 'Muhim muddat'}</span><h3>{e.title}</h3><p>{e.description || 'Izoh kiritilmagan'}</p>{e.type !== 'lesson' && <button className="cal-delete" onClick={() => setDeleting(e)}>O‘chirish</button>}</article>)}</div>
-        <Button variant="secondary" startIcon={<AddRoundedIcon />} onClick={add}>Shu kunga tadbir qo‘shish</Button><p className="cal-private">Shaxsiy tadbirlar faqat sizga ko‘rinadi.</p>
+        <div className="cal-agenda-list">{loading ? <div role="status" aria-live="polite" className="cal-agenda-skeleton"><span className="sr-only">Kun rejasi yuklanmoqda</span>{[0, 1, 2].map((n) => <div className="cal-agenda-event space-y-3" key={n}><Skeleton className="h-2.5 w-16" /><Skeleton className="h-3.5 w-4/5" /><Skeleton className="h-3 w-full" /><Skeleton className="h-3 w-2/3" /></div>)}</div> : !dayEvents.length ? <div className="cal-empty"><EventNoteRoundedIcon /><h3>{filter === 'all' ? 'Bu kun uchun reja yo‘q' : 'Bu turdagi tadbir yo‘q'}</h3><p>{selected < earliestDate ? 'Tadbirni faqat ertangi yoki undan keyingi kunga qo‘shish mumkin.' : 'Konferensiya yoki muhim muddatni kalendarga qo‘shishingiz mumkin.'}</p></div> : dayEvents.map((e) => <article key={`${e.type}-${e.id}`} className={`cal-agenda-event ${e.type}`}><span className="cal-event-label"><i className={`cal-dot ${e.type}`} />{e.type === 'lesson' ? 'Dars' : e.type === 'conference' ? 'Konferensiya' : 'Muhim muddat'}</span><h3>{e.title}</h3>{e.period && <p>{e.period}-para · jadvalda band</p>}<p>{e.description || 'Izoh kiritilmagan'}</p>{e.type !== 'lesson' && <button className="cal-delete" onClick={() => setDeleting(e)}>O‘chirish</button>}</article>)}</div>
+        <Button variant="secondary" startIcon={<AddRoundedIcon />} disabled={selected < earliestDate} onClick={() => add(selected)}>Shu kunga tadbir qo‘shish</Button>{selected < earliestDate && <p className="cal-private">Tadbirni faqat ertangi yoki undan keyingi kunga qo‘shish mumkin. Ertangi yoki undan keyingi kunni tanlang.</p>}<p className="cal-private">{canBlock ? 'Tadbir tafsilotlari shaxsiy. Para tanlansa, administrator faqat band vaqtni ko‘radi.' : 'Bu yerga qo‘shilgan tadbir shaxsiy rejangizga tegishli; o‘qituvchi jadvalini band qilmaydi.'}</p>
       </aside>
     </div>
-    <Modal open={formOpen} onClose={() => { if (!busy) setFormOpen(false) }} title="Yangi tadbir" description="Konferensiya yoki muhim muddatni rejalashtiring." icon={<CalendarMonthOutlinedIcon />} size="sm"><form onSubmit={save} className="space-y-4 p-5">{formError && <p role="alert" className="text-sm text-rose-600">{formError}</p>}<label className="block text-sm font-semibold">Tadbir nomi<input autoFocus required placeholder="Masalan, ilmiy konferensiya" maxLength={160} value={title} onChange={(e) => setTitle(e.target.value)} className={inputClass} /></label><div className="grid grid-cols-2 gap-3"><label className="block text-sm font-semibold">Sana<input required type="date" value={date} onChange={(e) => setDate(e.target.value)} className={inputClass} /></label><label className="block text-sm font-semibold">Turi<select value={type} onChange={(e) => setType(e.target.value as typeof type)} className={selectClass}><option value="conference">Konferensiya</option><option value="deadline">Muhim muddat</option></select></label></div><label className="block text-sm font-semibold">Izoh <span className="font-normal text-slate-400">(ixtiyoriy)</span><textarea placeholder="Manzil yoki qo‘shimcha ma’lumot" maxLength={1000} rows={3} value={description} onChange={(e) => setDescription(e.target.value)} className={inputClass} /></label><div className="flex justify-end gap-2"><Button type="button" variant="secondary" disabled={busy} onClick={() => setFormOpen(false)}>Bekor qilish</Button><Button type="submit" loading={busy}>Saqlash</Button></div></form></Modal>
+    <Modal open={formOpen} onClose={() => { if (!busy) setFormOpen(false) }} title="Yangi tadbir" description="Konferensiya yoki muhim muddatni rejalashtiring." icon={<CalendarMonthOutlinedIcon />} size="sm"><form onSubmit={save} className="space-y-4 p-5">{formError && <p role="alert" className="text-sm text-rose-600">{formError}</p>}<label className="block text-sm font-semibold">Tadbir nomi<input autoFocus required placeholder="Masalan, ilmiy konferensiya" maxLength={160} value={title} onChange={(e) => setTitle(e.target.value)} className={inputClass} /></label><div className="grid grid-cols-2 gap-3"><label className="block text-sm font-semibold">Sana<input required type="date" min={earliestDate} value={date} onChange={(e) => setDate(e.target.value)} className={inputClass} /></label><label className="block text-sm font-semibold">Turi<select value={type} onChange={(e) => setType(e.target.value as typeof type)} className={selectClass}><option value="conference">Konferensiya</option><option value="deadline">Muhim muddat</option></select></label></div>{canBlock && <label className="block text-sm font-semibold">Dars jadvalidagi vaqt<select value={period} onChange={e => setPeriod(e.target.value)} className={selectClass}><option value="">{type === 'conference' ? 'Parani tanlang' : 'Para tanlanmagan — jadvalni band qilmaydi'}</option>{PERIODS.map(p => <option key={p.number} value={p.number}>{p.number}-para · {p.start}–{p.end}</option>)}</select><span className="mt-1 block text-xs font-normal leading-5 text-slate-500">Konferensiya uchun para tanlash majburiy. Para tanlasangiz, shu vaqtda sizga dars qo‘yib bo‘lmaydi. Dars mavjud paraga tadbir qo‘shib bo‘lmaydi.</span></label>}<label className="block text-sm font-semibold">Izoh <span className="font-normal text-slate-400">(ixtiyoriy)</span><textarea placeholder="Manzil yoki qo‘shimcha ma’lumot" maxLength={1000} rows={3} value={description} onChange={(e) => setDescription(e.target.value)} className={inputClass} /></label><div className="flex justify-end gap-2"><Button type="button" variant="secondary" disabled={busy} onClick={() => setFormOpen(false)}>Bekor qilish</Button><Button type="submit" loading={busy}>Saqlash</Button></div></form></Modal>
     <Modal open={Boolean(deleting)} onClose={() => { if (!busy) setDeleting(null) }} title="Tadbirni o‘chirish" size="sm"><div className="space-y-4 p-5"><p>“{deleting?.title}” tadbirini o‘chirmoqchimisiz?</p><div className="flex justify-end gap-2"><Button variant="secondary" disabled={busy} onClick={() => setDeleting(null)}>Bekor qilish</Button><Button loading={busy} onClick={() => void remove()}>O‘chirish</Button></div></div></Modal>
   </div></>
 }

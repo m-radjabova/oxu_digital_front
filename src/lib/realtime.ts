@@ -10,6 +10,9 @@ export type RealtimeEvent =
   | { type: 'attendance:changed'; lessonId: string; date: string }
   | { type: 'teacher-availability:changed'; teacherId: string; weekStart: string }
   | { type: 'rooms:changed' }
+  | { type: 'employment:changed' }
+  | { type: 'salary:changed' }
+  | { type: 'mentorship:changed' }
   | { type: 'reconnected' }
 
 type RealtimeListener = (event: RealtimeEvent) => void
@@ -25,6 +28,9 @@ function isRealtimeEvent(value: unknown): value is RealtimeEvent {
     || type === 'attendance:changed'
     || type === 'teacher-availability:changed'
     || type === 'rooms:changed'
+    || type === 'employment:changed'
+    || type === 'salary:changed'
+    || type === 'mentorship:changed'
 }
 
 function publish(event: RealtimeEvent) {

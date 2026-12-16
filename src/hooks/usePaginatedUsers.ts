@@ -27,30 +27,32 @@ export interface UserInput {
   name: string
   email: string
   password: string
-  role: 'teacher' | 'student' | 'department_head'
+  role: 'teacher' | 'student' | 'department_head' | 'scientific_department'
   managedDepartmentId?: string
   groupId?: string
   subjectIds?: string[]
   directionIds?: string[]
+  academicPosition?: import('../types').AcademicPosition | null
   employmentShare?: number | null
 }
 
 export interface UserUpdateInput {
   name: string
   email: string
-  role: 'teacher' | 'student' | 'department_head'
+  role: 'teacher' | 'student' | 'department_head' | 'scientific_department'
   managedDepartmentId?: string
   groupId?: string
   password?: string
   subjectIds?: string[]
   directionIds?: string[]
+  academicPosition?: import('../types').AcademicPosition | null
   employmentShare?: number | null
 }
 
 const EMPTY_PAGE: UserPageResult = { items: [], page: 1, limit: PAGE_SIZE, total: 0, totalPages: 0 }
 
 export function usePaginatedUsers(
-  role: 'teacher' | 'student' | 'department_head' | undefined,
+  role: 'teacher' | 'student' | 'department_head' | 'scientific_department' | undefined,
   page: number,
   filters: { facultyId?: string; departmentId?: string; directionId?: string; search?: string; isActive?: string } = {},
 ) {

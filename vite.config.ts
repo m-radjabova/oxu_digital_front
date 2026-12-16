@@ -29,6 +29,7 @@ export default defineConfig({
       '/department-head': 'http://127.0.0.1:5050',
       '/articles': 'http://127.0.0.1:5050',
       '/auth': 'http://127.0.0.1:5050',
+      '/academic-positions': 'http://127.0.0.1:5050',
       '/academic-structure': 'http://127.0.0.1:5050',
       '/attendance': 'http://127.0.0.1:5050',
       '/users': 'http://127.0.0.1:5050',

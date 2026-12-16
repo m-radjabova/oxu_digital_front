@@ -3,6 +3,11 @@ import { createContext } from 'react'
 export interface TelegramStatus {
   linked: boolean
   botUrl: string | null
+  preferences?: {
+    lessonImmediate: boolean
+    salaryDaily: boolean
+    researchDaily: boolean
+  }
   lessonReminder?: {
     enabled: boolean
     minutesBefore: number

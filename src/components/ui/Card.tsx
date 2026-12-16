@@ -2,7 +2,7 @@ import type { HTMLAttributes, ReactNode } from 'react'
 import IconTile from './IconTile'
 
 export default function Card({ className = '', ...rest }: HTMLAttributes<HTMLDivElement>) {
-  return <div className={`oxu-surface min-w-0 rounded-panel border border-slate-200 bg-surface shadow-xs ${className}`} {...rest} />
+  return <div className={`oxu-surface min-w-0 rounded-panel border border-slate-200 bg-surface shadow-card ${className}`} {...rest} />
 }
 
 export function SectionHeader({
@@ -20,7 +20,7 @@ export function SectionHeader({
     <div className="flex flex-wrap items-start justify-between gap-3">
       <div className="flex min-w-0 items-start gap-2.5">
         {icon && (
-          <IconTile className="size-10 bg-brand-50 text-brand-700">
+          <IconTile className="size-10 border border-brand-100 bg-brand-50 text-brand-700">
             {icon}
           </IconTile>
         )}

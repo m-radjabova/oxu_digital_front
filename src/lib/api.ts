@@ -1,7 +1,7 @@
 const API_PREFIX = import.meta.env.DEV ? '' : '/api'
 const inFlightRequests = new Map<string, Promise<unknown>>()
 let readRevision = 0
-const allowedApiPath = /^\/(?:nb|mentorship|open-lessons|auth|academic-structure|attendance|users|groups|subjects|lessons|buildings|rooms|teacher-availability|telegram|articles|department-head|research|workspace)(?:\/|$)/
+const allowedApiPath = /^\/(?:nb|mentorship|open-lessons|auth|academic-positions|academic-structure|attendance|users|groups|subjects|lessons|buildings|rooms|teacher-availability|telegram|articles|department-head|research|workspace)(?:\/|$)/
 
 export const API_ERROR_EVENT = 'oxu:api-error'
 
@@ -27,7 +27,7 @@ function getErrorMessage(status: number, message?: string, auth = true) {
   if (status === 404) return message || 'Kerakli ma’lumot topilmadi.'
   if (status === 429) return 'Juda ko‘p urinish bo‘ldi. Biroz kutib, qayta urinib ko‘ring.'
   if (status === 503 && message) return message
-  if (status >= 500) return 'Kutilmagan muammo yuz berdi. Birozdan keyin qayta urinib ko‘ring.'
+  if (status >= 500) return 'Kutilmagan muammo yuz berdi. Qayta urinib ko‘ring.'
   if (status === 400 && !message) return 'Kiritilgan ma’lumotlarni tekshirib, qayta urinib ko‘ring.'
   return message || 'So‘rovni bajarib bo‘lmadi. Qayta urinib ko‘ring.'
 }

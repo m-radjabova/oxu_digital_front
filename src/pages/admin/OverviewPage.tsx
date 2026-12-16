@@ -40,6 +40,7 @@ import { buttonClass } from '../../components/ui/buttonStyles'
 import Card, { SectionHeader } from '../../components/ui/Card'
 import EmptyState from '../../components/ui/EmptyState'
 import { SkeletonRows } from '../../components/ui/Skeleton'
+import TodayTasks from '../../components/dashboard/TodayTasks'
 
 const TIMELINE_LIMIT = 8
 const TYPE_COLORS: Record<string, string> = { lecture: 'var(--color-chart-primary)', practice: 'var(--color-chart-secondary)', lab: 'var(--color-chart-accent)' }
@@ -151,6 +152,7 @@ export default function AdminOverviewPage() {
       <GroupProgressNotice items={progressAlerts} />
 
       <TelegramBanner />
+      <TodayTasks />
 
       {error && (
         <div role="alert" className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-800">

@@ -1,0 +1,56 @@
+import { render, screen, waitFor } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
+import { beforeEach, expect, it, vi } from 'vitest'
+import SocialSubmissionsPage from '../src/pages/SocialSubmissionsPage'
+const { api } = vi.hoisted(() => ({ api: vi.fn() }))
+vi.mock('../src/lib/api', () => ({ api }))
+const pending = { id: '1', platform: 'youtube', url: 'https://youtu.be/sample', description: 'Yangi material', status: 'pending', teacher: { name: 'Aziza Karimova' }, createdAt: '2026-12-12T08:00:00Z' }
+const response = (items: unknown[] = []) => ({ items, total: items.length, page: 1, pages: 1, limit: 10, counts: { all: items.length, pending: items.length, approved: 0, rejected: 0 } })
+beforeEach(() => { api.mockReset(); api.mockResolvedValue(response()) })
+it('validates platform links locally and confirms a successful submission', async () => {
+  const user = userEvent.setup()
+  render(<SocialSubmissionsPage />)
+  await screen.findByText('Hozircha arizalar yo‘q')
+  await user.type(screen.getByLabelText(/Instagram havolasi/), 'https://example.com/video')
+  await user.click(screen.getByRole('button', { name: 'Tekshirishga yuborish' }))
+  expect(await screen.findByRole('alert')).toHaveTextContent('HTTPS havolasini kiriting')
+  expect(api).toHaveBeenCalledTimes(1)
+  await user.click(screen.getByRole('radio', { name: 'YouTube' }))
+  const input = screen.getByLabelText(/YouTube havolasi/)
+  await user.clear(input)
+  await user.type(input, 'https://youtu.be/sample')
+  await user.click(screen.getByRole('button', { name: 'Tekshirishga yuborish' }))
+  expect(await screen.findByRole('status')).toHaveTextContent('Havola tekshirishga yuborildi')
+  expect(api).toHaveBeenCalledWith('/research/social-submissions', expect.objectContaining({ method: 'POST', body: JSON.stringify({ platform: 'youtube', url: 'https://youtu.be/sample', description: '' }) }))
+})
+it('defaults scientific review to pending and submits a rejection with its reason', async () => {
+  api.mockResolvedValue(response([pending]))
+  const user = userEvent.setup()
+  render(<SocialSubmissionsPage review />)
+  expect(await screen.findByText('Aziza Karimova')).toBeInTheDocument()
+  expect(screen.queryByText('Tasdiqlangan ustoz')).not.toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Rad etish' }))
+  await user.type(screen.getByLabelText('Rad etish sababi'), 'Video hammaga ochiq bo‘lishi kerak')
+  await user.click(screen.getAllByRole('button', { name: 'Rad etish' }).at(-1)!)
+  await waitFor(() => expect(api).toHaveBeenCalledWith('/research/social-submissions/1/review', expect.objectContaining({ method: 'PATCH', body: JSON.stringify({ status: 'rejected', note: 'Video hammaga ochiq bo‘lishi kerak' }) })))
+})
+it('shows a retry after loading fails instead of a false empty state', async () => {
+  api.mockRejectedValueOnce(new Error('Aloqa uzildi')).mockResolvedValue(response())
+  const user = userEvent.setup()
+  render(<SocialSubmissionsPage review />)
+  expect(await screen.findByRole('alert')).toHaveTextContent('Aloqa uzildi')
+  expect(screen.queryByText('Hozircha arizalar yo‘q')).not.toBeInTheDocument()
+  await user.click(screen.getByRole('button', { name: 'Qayta urinish' }))
+  expect(await screen.findByText('Hozircha arizalar yo‘q')).toBeInTheDocument()
+})
+
+it('requests the selected page size and server status filter', async () => {
+  const user = userEvent.setup()
+  render(<SocialSubmissionsPage review />)
+  await screen.findByText('Hozircha arizalar yo‘q')
+  await user.selectOptions(screen.getByLabelText('Sahifadagi arizalar soni'), '20')
+  await waitFor(() => expect(api).toHaveBeenCalledWith(expect.stringContaining('limit=20&status=pending'), expect.anything()))
+  await screen.findByLabelText('Sahifadagi arizalar soni')
+  await user.click(screen.getByRole('button', { name: /Barchasi/ }))
+  await waitFor(() => expect(api).toHaveBeenCalledWith(expect.stringContaining('limit=20&status=all'), expect.anything()))
+})

@@ -1,12 +1,17 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { expect, it, vi } from 'vitest'
+import { beforeEach, expect, it, vi } from 'vitest'
 import CalendarPage from '../src/pages/CalendarPage'
 
-const { api } = vi.hoisted(() => ({ api: vi.fn() }))
+const { api, auth } = vi.hoisted(() => ({ api: vi.fn(), auth: { role: 'teacher' } }))
 vi.mock('../src/lib/api', () => ({ api }))
 vi.mock('../src/utils/date', async importOriginal => ({ ...await importOriginal<typeof import('../src/utils/date')>(), getTodayDateKey: () => '2026-12-16' }))
-vi.mock('../src/hooks/useAuth', () => ({ default: () => ({ user: { role: 'teacher' } }) }))
+vi.mock('../src/hooks/useAuth', () => ({ default: () => ({ user: { role: auth.role } }) }))
+
+beforeEach(() => {
+  auth.role = 'teacher'
+  api.mockReset()
+})
 
 it('sends the selected period when a teacher creates an event', async () => {
   api.mockResolvedValue([])
@@ -39,4 +44,21 @@ it('disables today and opens the main form with tomorrow as the earliest date', 
   await user.click(screen.getByRole('button', { name: 'Tadbir qo‘shish' }))
   expect(screen.getByLabelText('Sana')).toHaveAttribute('min', '2026-12-17')
   expect(screen.getByLabelText('Sana')).toHaveValue('2026-12-17')
+})
+
+it('shows students lessons only and removes event controls', async () => {
+  auth.role = 'student'
+  api.mockResolvedValue([
+    { id: 'lesson-1', title: 'Matematika', date: '2026-12-16', type: 'lesson', description: '1-para' },
+    { id: 'conference-1', title: 'Konferensiya', date: '2026-12-16', type: 'conference', description: '' },
+    { id: 'deadline-1', title: 'Muhim muddat', date: '2026-12-16', type: 'deadline', description: '' },
+  ])
+  render(<CalendarPage />)
+
+  expect(await screen.findAllByText('Matematika')).toHaveLength(2)
+  expect(screen.queryByText('Konferensiya')).not.toBeInTheDocument()
+  expect(screen.queryByText('Muhim muddat')).not.toBeInTheDocument()
+  expect(screen.queryByRole('button', { name: /Tadbir qo‘shish/ })).not.toBeInTheDocument()
+  expect(screen.queryByRole('group', { name: 'Tadbir turi bo‘yicha filtr' })).not.toBeInTheDocument()
+  expect(screen.queryByRole('dialog')).not.toBeInTheDocument()
 })
